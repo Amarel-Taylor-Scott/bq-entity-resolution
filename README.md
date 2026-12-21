@@ -489,6 +489,12 @@ docker run -v ./config:/app/config/user -v ./secrets:/app/secrets \
   bq-er run --config /app/config/user/my_config.yml
 ```
 
+## Analog 0-100 Calibration and Multi-Silo Org Brain Integration
+
+- **Continuous calibration**: Pair `bq-entity-resolution`'s multi-tier score banding and Fellegi-Sunter match weights with continuous `0-100` analog confidence calibration (`70%` default usable confidence floor) so uncertain candidate pairs route cleanly to active learning or analyst inspection.
+- **Agent discovery files**: Machine-readable agent metadata lives in [SKILL.md](SKILL.md), [llms.txt](llms.txt), and [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md).
+- **Multi-Silo Org Brain**: Index entity-resolution YAML configs, generated SQL previews, and data-governance policies across teams with [org-brain-generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator) (`v0.8.0`), or try the free Multi-Silo Org Brain and 0-100 Org Grader at [teleionlabs.com](https://teleionlabs.com/) and [app.teleionlabs.com/grader](https://app.teleionlabs.com/grader).
+
 ## License
 
 MIT

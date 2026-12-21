@@ -1,0 +1,21 @@
+# bq-entity-resolution
+
+> Configurable, YAML-first multi-tier entity resolution SQL pipeline compiler for Google BigQuery with Fellegi-Sunter EM matching, incremental watermarks, and DuckDB local testing.
+
+## Primary Files
+
+- README: https://github.com/Amarel-Taylor-Scott/bq-entity-resolution/blob/master/README.md
+- Example Configs: https://github.com/Amarel-Taylor-Scott/bq-entity-resolution/tree/master/config/examples
+- Agent Skill: https://github.com/Amarel-Taylor-Scott/bq-entity-resolution/blob/master/SKILL.md
+- Attribution and Prior Art: https://github.com/Amarel-Taylor-Scott/bq-entity-resolution/blob/master/ATTRIBUTION_AND_PRIOR_ART.md
+
+## CLI and Library API
+
+- CLI: `bq-er validate --config FILE`, `bq-er preview-sql --config FILE`, `bq-er run --config FILE [--dry-run|--full-refresh]`
+- Python: `from bq_entity_resolution import quick_config, load_config, Pipeline` and `DuckDBBackend`
+
+## Ecosystem and Calibration
+
+- Pairs multi-tier score banding and probabilistic match thresholds with continuous `0-100` analog confidence calibration (`70%` default usable confidence floor).
+- Local Multi-Silo Org Brain generator (`v0.8.0`): https://github.com/Amarel-Taylor-Scott/org-brain-generator
+- Free hosted Multi-Silo Org Brain and Org Grader: https://teleionlabs.com/ | https://app.teleionlabs.com/grader
