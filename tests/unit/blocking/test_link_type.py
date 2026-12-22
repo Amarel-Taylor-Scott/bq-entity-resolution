@@ -87,9 +87,14 @@ def test_link_type_invalid_value_rejected():
     with pytest.raises(ValidationError):
         PipelineConfig(
             version="1.0",
-            project={"name": "t", "bq_project": "p", "bq_dataset_bronze": "b",
-                      "bq_dataset_silver": "s", "bq_dataset_gold": "g",
-                      "watermark_dataset": "w"},
+            project={
+                "name": "t",
+                "bq_project": "p",
+                "bq_dataset_bronze": "b",
+                "bq_dataset_silver": "s",
+                "bq_dataset_gold": "g",
+                "watermark_dataset": "w",
+            },
             sources=[],
             matching_tiers=[],
             link_type="invalid_type",

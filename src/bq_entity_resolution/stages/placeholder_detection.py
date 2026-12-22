@@ -126,18 +126,21 @@ class PlaceholderDetectionStage(Stage):
                 except Exception as exc:
                     logger.warning(
                         "Skipping placeholder scan for column '%s': %s",
-                        col.name, exc,
+                        col.name,
+                        exc,
                     )
                     continue
 
                 # Avoid duplicates
                 if not any(sc.column_name == col.name for sc in scan_columns):
                     pattern_type = role.split("_")[0] if "_" in role else role
-                    scan_columns.append(PlaceholderScanColumn(
-                        column_name=col.name,
-                        pattern_type=pattern_type,
-                        detection_sql=detection_sql,
-                    ))
+                    scan_columns.append(
+                        PlaceholderScanColumn(
+                            column_name=col.name,
+                            pattern_type=pattern_type,
+                            detection_sql=detection_sql,
+                        )
+                    )
 
         if scan_columns:
             for source in config.sources:

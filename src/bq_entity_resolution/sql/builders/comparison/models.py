@@ -14,6 +14,7 @@ from bq_entity_resolution.sql.utils import validate_identifier, validate_table_r
 @dataclass(frozen=True)
 class ComparisonLevel:
     """A single comparison level (for Fellegi-Sunter)."""
+
     label: str
     sql_expr: str | None  # None = ELSE clause
     log_weight: float = 0.0
@@ -25,6 +26,7 @@ class ComparisonLevel:
 @dataclass(frozen=True)
 class ComparisonDef:
     """A comparison definition."""
+
     name: str
     sql_expr: str = ""  # For sum-based scoring
     weight: float = 1.0
@@ -37,6 +39,7 @@ class ComparisonDef:
 @dataclass(frozen=True)
 class HardNegative:
     """A hard negative rule."""
+
     sql_condition: str
     action: str  # disqualify or penalize
     penalty: float = 0.0
@@ -45,6 +48,7 @@ class HardNegative:
 @dataclass(frozen=True)
 class SoftSignal:
     """A soft signal bonus."""
+
     sql_condition: str
     bonus: float = 0.0
 
@@ -52,6 +56,7 @@ class SoftSignal:
 @dataclass(frozen=True)
 class HardPositive:
     """A hard positive rule that boosts or auto-matches pairs."""
+
     sql_condition: str
     action: str = "boost"  # boost, auto_match, elevate_band
     boost: float = 5.0
@@ -64,6 +69,7 @@ class HardPositive:
 @dataclass(frozen=True)
 class ScoreBand:
     """A named score band for match classification."""
+
     name: str
     min_score: float
     max_score: float = 999999.0
@@ -76,6 +82,7 @@ class ScoreBand:
 @dataclass(frozen=True)
 class Threshold:
     """Scoring threshold configuration."""
+
     method: str = "score"
     min_score: float = 0.0
     match_threshold: float | None = None
@@ -85,6 +92,7 @@ class Threshold:
 @dataclass(frozen=True)
 class SumScoringParams:
     """Parameters for sum-based scoring."""
+
     tier_name: str
     tier_index: int
     matches_table: str
@@ -110,14 +118,14 @@ class SumScoringParams:
             validate_table_ref(self.tf_table)
         if self.confidence_method not in ("ratio", "sigmoid"):
             raise ValueError(
-                f"confidence_method must be 'ratio' or 'sigmoid', "
-                f"got '{self.confidence_method}'"
+                f"confidence_method must be 'ratio' or 'sigmoid', got '{self.confidence_method}'"
             )
 
 
 @dataclass(frozen=True)
 class FellegiSunterParams:
     """Parameters for Fellegi-Sunter probabilistic scoring."""
+
     tier_name: str
     tier_index: int
     matches_table: str

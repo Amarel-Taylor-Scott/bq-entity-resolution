@@ -87,7 +87,8 @@ class StagingStage(Stage):
                 getattr(self._config, "scale", None),
                 "staging_clustering",
                 ["entity_uid"],
-            ) or []
+            )
+            or []
         )
 
         params = StagingParams(
@@ -101,9 +102,7 @@ class StagingStage(Stage):
             joins=joins,
             filter=getattr(source, "filter", None),
             watermark=watermark,
-            grace_period_hours=getattr(
-                self._config.incremental, "grace_period_hours", 0
-            ),
+            grace_period_hours=getattr(self._config.incremental, "grace_period_hours", 0),
             full_refresh=full_refresh,
             partition_column=getattr(source, "partition_column", None),
             batch_size=getattr(source, "batch_size", None),

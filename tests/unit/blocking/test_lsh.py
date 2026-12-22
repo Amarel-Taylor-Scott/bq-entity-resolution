@@ -1,6 +1,5 @@
 """Tests for LSH blocking utilities."""
 
-
 from bq_entity_resolution.blocking.lsh import (
     estimate_collision_probability,
     lsh_blocking_condition,

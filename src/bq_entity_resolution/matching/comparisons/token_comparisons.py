@@ -45,9 +45,7 @@ from bq_entity_resolution.matching.comparisons import register
 
 
 @register("dice_coefficient")
-def dice_coefficient(
-    left: str, right: str, min_similarity: float = 0.5, **_: Any
-) -> str:
+def dice_coefficient(left: str, right: str, min_similarity: float = 0.5, **_: Any) -> str:
     """Token Dice coefficient >= threshold.
 
     Dice = 2 * |intersection| / (|left_tokens| + |right_tokens|).
@@ -112,9 +110,7 @@ def dice_coefficient_score(left: str, right: str, **_: Any) -> str:
 
 
 @register("overlap_coefficient")
-def overlap_coefficient(
-    left: str, right: str, min_similarity: float = 0.5, **_: Any
-) -> str:
+def overlap_coefficient(left: str, right: str, min_similarity: float = 0.5, **_: Any) -> str:
     """Token overlap coefficient >= threshold.
 
     Overlap = |intersection| / MIN(|left_tokens|, |right_tokens|).
@@ -186,9 +182,7 @@ def overlap_coefficient_score(left: str, right: str, **_: Any) -> str:
 
 
 @register("monge_elkan")
-def monge_elkan(
-    left: str, right: str, min_similarity: float = 0.7, **_: Any
-) -> str:
+def monge_elkan(left: str, right: str, min_similarity: float = 0.7, **_: Any) -> str:
     """Monge-Elkan similarity >= threshold.
 
     For each token in the left value, finds the best-matching token in the
@@ -261,9 +255,7 @@ def monge_elkan_score(left: str, right: str, **_: Any) -> str:
 
 
 @register("token_sort_ratio")
-def token_sort_ratio(
-    left: str, right: str, min_similarity: float = 0.8, **_: Any
-) -> str:
+def token_sort_ratio(left: str, right: str, min_similarity: float = 0.8, **_: Any) -> str:
     """Token sort ratio >= threshold.
 
     Sorts tokens alphabetically, then computes normalized edit distance

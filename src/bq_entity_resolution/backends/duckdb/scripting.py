@@ -27,10 +27,10 @@ def is_bq_scripting(sql: str) -> bool:
     upper = sql.upper()
     # Match only at the start of a line (with optional leading whitespace)
     return bool(
-        re.search(r'^\s*DECLARE\b', upper, re.MULTILINE)
-        or re.search(r'^\s*SET\s+\w+\s*=', sql, re.IGNORECASE | re.MULTILINE)
-        or re.search(r'^\s*BEGIN\b', upper, re.MULTILINE)
-        or re.search(r'^\s*WHILE\b', upper, re.MULTILINE)
+        re.search(r"^\s*DECLARE\b", upper, re.MULTILINE)
+        or re.search(r"^\s*SET\s+\w+\s*=", sql, re.IGNORECASE | re.MULTILINE)
+        or re.search(r"^\s*BEGIN\b", upper, re.MULTILINE)
+        or re.search(r"^\s*WHILE\b", upper, re.MULTILINE)
     )
 
 
@@ -54,8 +54,9 @@ def execute_bq_scripting(
 
     # Parse DECLARE statements
     for m in re.finditer(
-        r'DECLARE\s+(\w+)\s+(\w+)(?:\s+DEFAULT\s+(.+?))?;',
-        sql, re.IGNORECASE,
+        r"DECLARE\s+(\w+)\s+(\w+)(?:\s+DEFAULT\s+(.+?))?;",
+        sql,
+        re.IGNORECASE,
     ):
         var_name = m.group(1)
         default_val = m.group(3)
@@ -77,8 +78,9 @@ def execute_bq_scripting(
 
     # Extract loop body
     loop_match = re.search(
-        r'(?:WHILE\s+(.+?)\s+DO|LOOP)\s*(.*?)\s*END\s+(?:WHILE|LOOP)',
-        sql, re.IGNORECASE | re.DOTALL,
+        r"(?:WHILE\s+(.+?)\s+DO|LOOP)\s*(.*?)\s*END\s+(?:WHILE|LOOP)",
+        sql,
+        re.IGNORECASE | re.DOTALL,
     )
 
     if not loop_match:
@@ -90,13 +92,13 @@ def execute_bq_scripting(
     loop_body = loop_match.group(2)
 
     # Extract pre-loop and post-loop statements
-    pre_loop = sql[:loop_match.start()]
-    post_loop = sql[loop_match.end():]
+    pre_loop = sql[: loop_match.start()]
+    post_loop = sql[loop_match.end() :]
 
     # Execute pre-loop (non-DECLARE) statements
     for stmt in split_fn(pre_loop):
         stmt = stmt.strip()
-        if not stmt or re.match(r'DECLARE\b', stmt, re.IGNORECASE):
+        if not stmt or re.match(r"DECLARE\b", stmt, re.IGNORECASE):
             continue
         stmt = substitute_vars(stmt, variables)
         result = conn.execute(stmt)
@@ -129,18 +131,19 @@ def execute_bq_scripting(
                 continue
 
             # Handle LEAVE
-            if re.match(r'LEAVE\b', stmt, re.IGNORECASE):
+            if re.match(r"LEAVE\b", stmt, re.IGNORECASE):
                 should_leave = True
                 break
 
             # Skip END IF (artifact of statement splitting)
-            if re.match(r'END\s+IF\b', stmt, re.IGNORECASE):
+            if re.match(r"END\s+IF\b", stmt, re.IGNORECASE):
                 continue
 
             # Handle IF ... THEN ... END IF
             if_match = re.match(
-                r'IF\s+(.+?)\s+THEN\s+(.*?)(?:\s*END\s+IF)?$',
-                stmt, re.IGNORECASE | re.DOTALL,
+                r"IF\s+(.+?)\s+THEN\s+(.*?)(?:\s*END\s+IF)?$",
+                stmt,
+                re.IGNORECASE | re.DOTALL,
             )
             if if_match:
                 cond_sql = substitute_vars(if_match.group(1), variables)
@@ -149,7 +152,7 @@ def execute_bq_scripting(
                     cond_row = cond_result.fetchone()
                     if cond_row is not None and cond_row[0]:
                         body = if_match.group(2).strip()
-                        if re.match(r'LEAVE\b', body, re.IGNORECASE):
+                        if re.match(r"LEAVE\b", body, re.IGNORECASE):
                             should_leave = True
                             break
                 except Exception as e:
@@ -157,9 +160,7 @@ def execute_bq_scripting(
                 continue
 
             # Handle SET var = (expr)
-            set_match = re.match(
-                r'SET\s+(\w+)\s*=\s*(.+)', stmt, re.IGNORECASE
-            )
+            set_match = re.match(r"SET\s+(\w+)\s*=\s*(.+)", stmt, re.IGNORECASE)
             if set_match:
                 var_name = set_match.group(1)
                 expr = substitute_vars(set_match.group(2), variables)
@@ -216,12 +217,10 @@ def _execute_linear(
     total_rows = 0
     for stmt in split_fn(sql):
         stmt = stmt.strip()
-        if not stmt or re.match(r'DECLARE\b', stmt, re.IGNORECASE):
+        if not stmt or re.match(r"DECLARE\b", stmt, re.IGNORECASE):
             continue
         # Handle SET var = expr
-        set_match = re.match(
-            r'SET\s+(\w+)\s*=\s*(.+)', stmt, re.IGNORECASE
-        )
+        set_match = re.match(r"SET\s+(\w+)\s*=\s*(.+)", stmt, re.IGNORECASE)
         if set_match:
             var_name = set_match.group(1)
             expr = substitute_vars(set_match.group(2), variables)
@@ -253,10 +252,10 @@ def substitute_vars(sql: str, variables: dict[str, object]) -> str:
             replacement = "NULL"
         elif isinstance(value, str):
             # Escape single quotes to prevent SQL injection in local testing
-            replacement = f"'{value.replace(chr(39), chr(39)+chr(39))}'"
+            replacement = f"'{value.replace(chr(39), chr(39) + chr(39))}'"
         else:
             replacement = str(value)
-        sql = re.sub(rf'\b{re.escape(var_name)}\b', replacement, sql)
+        sql = re.sub(rf"\b{re.escape(var_name)}\b", replacement, sql)
     return sql
 
 

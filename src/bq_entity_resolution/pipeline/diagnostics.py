@@ -40,9 +40,7 @@ def diagnose_empty_blocking(
 ) -> Diagnosis:
     """Diagnose why blocking produced zero candidates."""
     key_list = ", ".join(blocking_keys)
-    null_checks = ", ".join(
-        f"COUNTIF({k} IS NULL) AS {k}_nulls" for k in blocking_keys
-    )
+    null_checks = ", ".join(f"COUNTIF({k} IS NULL) AS {k}_nulls" for k in blocking_keys)
 
     causes = [
         f"Blocking key(s) [{key_list}] may have all NULL values",
@@ -64,9 +62,7 @@ def diagnose_empty_blocking(
             "link_type='link_only' requires records from different sources; "
             "check that source_name has at least 2 distinct values"
         )
-        checks.append(
-            f"SELECT DISTINCT source_name FROM `{source_table}`"
-        )
+        checks.append(f"SELECT DISTINCT source_name FROM `{source_table}`")
 
     return Diagnosis(
         message=f"Empty blocking results for tier '{tier_name}'",
@@ -90,17 +86,11 @@ def diagnose_empty_matches(
     scores_table = candidates_table.replace("candidates", "scores")
     checks = [
         f"SELECT COUNT(*) AS candidate_count FROM `{candidates_table}`",
-        (
-            f"SELECT MIN(total_score), MAX(total_score), "
-            f"AVG(total_score) FROM `{scores_table}`"
-        ),
+        (f"SELECT MIN(total_score), MAX(total_score), AVG(total_score) FROM `{scores_table}`"),
     ]
 
     if threshold is not None:
-        checks.append(
-            f"SELECT COUNT(*) FROM `{scores_table}` "
-            f"WHERE total_score >= {threshold}"
-        )
+        checks.append(f"SELECT COUNT(*) FROM `{scores_table}` WHERE total_score >= {threshold}")
 
     return Diagnosis(
         message=f"Empty matching results for tier '{tier_name}'",
@@ -116,13 +106,9 @@ def diagnose_cluster_explosion(
 ) -> Diagnosis:
     """Diagnose cluster explosion (cluster too large)."""
     return Diagnosis(
-        message=(
-            f"Cluster explosion: max cluster size {max_size} "
-            f"exceeds threshold {threshold}"
-        ),
+        message=(f"Cluster explosion: max cluster size {max_size} exceeds threshold {threshold}"),
         possible_causes=(
-            "Transitive closure links unrelated records through "
-            "false positive matches",
+            "Transitive closure links unrelated records through false positive matches",
             "Blocking keys are too broad, creating a mega-cluster",
             "Matching threshold is too low, admitting weak matches",
         ),
@@ -132,9 +118,7 @@ def diagnose_cluster_explosion(
                 f"FROM `{cluster_table}` GROUP BY cluster_id "
                 f"ORDER BY size DESC LIMIT 5"
             ),
-            "Review the largest cluster's match pairs to identify "
-            "false positives",
-            "Consider raising the matching threshold or adding hard "
-            "negatives",
+            "Review the largest cluster's match pairs to identify false positives",
+            "Consider raising the matching threshold or adding hard negatives",
         ),
     )

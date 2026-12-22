@@ -52,18 +52,14 @@ def _fs_params(**overrides) -> FellegiSunterParams:
             ComparisonDef(
                 name="name",
                 levels=[
-                    ComparisonLevel(
-                        label="exact", sql_expr="l.name = r.name", log_weight=3.0
-                    ),
+                    ComparisonLevel(label="exact", sql_expr="l.name = r.name", log_weight=3.0),
                     ComparisonLevel(label="else", sql_expr=None, log_weight=-1.0),
                 ],
             ),
             ComparisonDef(
                 name="email",
                 levels=[
-                    ComparisonLevel(
-                        label="exact", sql_expr="l.email = r.email", log_weight=4.0
-                    ),
+                    ComparisonLevel(label="exact", sql_expr="l.email = r.email", log_weight=4.0),
                     ComparisonLevel(label="else", sql_expr=None, log_weight=-2.0),
                 ],
             ),
@@ -86,9 +82,7 @@ class TestMinMatchingSumScoring:
 
     def test_positive_value_adds_counting_clause(self):
         """min_matching_comparisons=2 adds CASE WHEN counting clause."""
-        params = _sum_params(
-            threshold=Threshold(min_score=1.0, min_matching_comparisons=2)
-        )
+        params = _sum_params(threshold=Threshold(min_score=1.0, min_matching_comparisons=2))
         sql = build_sum_scoring_sql(params).render()
         # Should contain CASE WHEN ... THEN 1 ELSE 0 END for each comparison
         assert "CASE WHEN l.name = r.name THEN 1 ELSE 0 END)" in sql
@@ -98,17 +92,13 @@ class TestMinMatchingSumScoring:
 
     def test_min_matching_equals_total_comparisons(self):
         """min_matching_comparisons can equal total number of comparisons."""
-        params = _sum_params(
-            threshold=Threshold(min_score=1.0, min_matching_comparisons=3)
-        )
+        params = _sum_params(threshold=Threshold(min_score=1.0, min_matching_comparisons=3))
         sql = build_sum_scoring_sql(params).render()
         assert ">= 3" in sql
 
     def test_min_one_adds_clause(self):
         """min_matching_comparisons=1 adds counting clause."""
-        params = _sum_params(
-            threshold=Threshold(min_score=1.0, min_matching_comparisons=1)
-        )
+        params = _sum_params(threshold=Threshold(min_score=1.0, min_matching_comparisons=1))
         sql = build_sum_scoring_sql(params).render()
         assert ">= 1" in sql
 
@@ -125,9 +115,7 @@ class TestMinMatchingFellegiSunter:
 
     def test_positive_value_adds_log_weight_counting(self):
         """min_matching_comparisons=2 adds log-weight > 0 counting for F-S."""
-        params = _fs_params(
-            threshold=Threshold(min_score=2.0, min_matching_comparisons=2)
-        )
+        params = _fs_params(threshold=Threshold(min_score=2.0, min_matching_comparisons=2))
         sql = build_fellegi_sunter_sql(params).render()
         # F-S checks log_weight columns > 0 instead of raw sql expressions
         assert "match_log_weight_name" in sql

@@ -1,6 +1,5 @@
 """Tests for the high-level Pipeline API."""
 
-
 from bq_entity_resolution.backends.protocol import QueryResult
 from bq_entity_resolution.pipeline.pipeline import Pipeline
 
@@ -126,8 +125,10 @@ def _make_config():
     )
 
     incremental = NS(
-        grace_period_hours=6, cursor_columns=["updated_at"],
-        drain_mode=False, drain_max_iterations=100,
+        grace_period_hours=6,
+        cursor_columns=["updated_at"],
+        drain_mode=False,
+        drain_max_iterations=100,
     )
     canonical_selection = NS(
         method="completeness",

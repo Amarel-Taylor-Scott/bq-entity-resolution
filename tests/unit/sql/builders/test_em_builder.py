@@ -178,6 +178,7 @@ def test_em_mstep_standalone():
 def test_em_comparison_validates_name():
     """EMComparison rejects invalid comparison names (SQL injection prevention)."""
     import pytest
+
     with pytest.raises(ValueError, match="comparison_name"):
         EMComparison(
             name="name'; DROP TABLE--",
@@ -189,6 +190,7 @@ def test_em_comparison_validates_name():
 def test_em_level_validates_label():
     """EMLevel rejects invalid level labels (SQL injection prevention)."""
     import pytest
+
     with pytest.raises(ValueError, match="level_label"):
         EMLevel(
             label="exact; DROP",

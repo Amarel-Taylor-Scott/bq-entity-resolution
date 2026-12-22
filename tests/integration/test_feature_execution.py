@@ -191,10 +191,13 @@ class TestFeatureExecution:
         except Exception as e:
             error_str = str(e)
             # Some functions may use BQ-specific syntax that's hard to shim
-            if any(skip_reason in error_str for skip_reason in [
-                "does not exist",
-                "No function matches",
-                "not supported",
-            ]):
+            if any(
+                skip_reason in error_str
+                for skip_reason in [
+                    "does not exist",
+                    "No function matches",
+                    "not supported",
+                ]
+            ):
                 pytest.skip(f"Function not available in DuckDB: {e}")
             raise

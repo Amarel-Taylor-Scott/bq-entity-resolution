@@ -18,8 +18,15 @@ import click
     "--preset",
     default="auto",
     type=click.Choice(
-        ["auto", "person_dedup", "person_linkage", "business_dedup",
-         "insurance", "financial", "healthcare"],
+        [
+            "auto",
+            "person_dedup",
+            "person_linkage",
+            "business_dedup",
+            "insurance",
+            "financial",
+            "healthcare",
+        ],
         case_sensitive=False,
     ),
     help="Config preset to use",
@@ -113,29 +120,29 @@ def init(project: str, table: str | None, preset: str, output: str) -> None:
         # Features
         for suffix, func in ROLE_FEATURES.get(role, []):
             feat_name = f"{col_name}_{suffix}" if suffix else col_name
-            features.append({
-                "name": feat_name,
-                "function": func,
-                "input": col_name,
-            })
+            features.append(
+                {
+                    "name": feat_name,
+                    "function": func,
+                    "input": col_name,
+                }
+            )
 
         # Blocking keys (first feature per role)
         from bq_entity_resolution.config.roles import ROLE_BLOCKING_KEYS
 
         for bk_suffix, bk_func in ROLE_BLOCKING_KEYS.get(role, []):
-            blocking_keys.append({
-                "name": f"bk_{bk_suffix}",
-                "function": bk_func,
-                "inputs": [col_name],
-            })
+            blocking_keys.append(
+                {
+                    "name": f"bk_{bk_suffix}",
+                    "function": bk_func,
+                    "inputs": [col_name],
+                }
+            )
 
         # Comparisons
         for spec in ROLE_COMPARISONS.get(role, []):
-            feature_col = (
-                f"{col_name}_{spec.feature_suffix}"
-                if spec.feature_suffix
-                else col_name
-            )
+            feature_col = f"{col_name}_{spec.feature_suffix}" if spec.feature_suffix else col_name
             comp: dict[str, Any] = {
                 "left": feature_col,
                 "right": feature_col,
@@ -155,20 +162,22 @@ def init(project: str, table: str | None, preset: str, output: str) -> None:
             "name": source_name,
             "bq_project": f"${{BQ_PROJECT:-{project}}}",
         },
-        "sources": [{
-            "name": source_name,
-            "table": (
-                f"${{BQ_PROJECT:-{project}}}."
-                + (
-                    ".".join(source_table.split(".")[1:])
-                    if "." in source_table
-                    else "raw." + source_name
-                )
-            ),
-            "unique_key": "id",
-            "updated_at": "updated_at",
-            "columns": columns,
-        }],
+        "sources": [
+            {
+                "name": source_name,
+                "table": (
+                    f"${{BQ_PROJECT:-{project}}}."
+                    + (
+                        ".".join(source_table.split(".")[1:])
+                        if "." in source_table
+                        else "raw." + source_name
+                    )
+                ),
+                "unique_key": "id",
+                "updated_at": "updated_at",
+                "columns": columns,
+            }
+        ],
     }
 
     if features:

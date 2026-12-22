@@ -79,8 +79,7 @@ def profile(
             if role and role in ROLE_COMPARISONS:
                 for spec in ROLE_COMPARISONS[role]:
                     suggestions.append(
-                        f"  {comp_col}: method={spec.method}, "
-                        f"default_weight={spec.weight}"
+                        f"  {comp_col}: method={spec.method}, default_weight={spec.weight}"
                     )
 
         if suggestions:

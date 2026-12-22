@@ -66,9 +66,7 @@ def ingest_labels(
                 click.echo(retrain_sql)
             else:
                 click.echo(f"Re-estimating m/u for tier '{tier}'...")
-                result = runner.execute_and_fetch(
-                    retrain_sql, job_label=f"retrain_{tier}"
-                )
+                result = runner.execute_and_fetch(retrain_sql, job_label=f"retrain_{tier}")
                 click.echo(f"Reestimation complete: {len(result)} parameter rows")
 
     except Exception as e:

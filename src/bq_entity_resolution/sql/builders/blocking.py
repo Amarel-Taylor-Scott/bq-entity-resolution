@@ -59,6 +59,7 @@ from bq_entity_resolution.sql.utils import sql_escape, validate_identifier, vali
 @dataclass(frozen=True)
 class BlockingPath:
     """A single blocking path definition."""
+
     index: int
     keys: list[str] = field(default_factory=list)
     lsh_keys: list[str] = field(default_factory=list)
@@ -75,6 +76,7 @@ class BlockingPath:
 @dataclass(frozen=True)
 class BlockingParams:
     """Parameters for blocking SQL generation."""
+
     target_table: str
     source_table: str
     blocking_paths: list[BlockingPath]
@@ -323,6 +325,7 @@ def build_blocking_sql(params: BlockingParams) -> SQLExpression:
 @dataclass(frozen=True)
 class BlockingMetricsParams:
     """Parameters for blocking evaluation metrics."""
+
     candidates_table: str
     matches_table: str
     source_table: str

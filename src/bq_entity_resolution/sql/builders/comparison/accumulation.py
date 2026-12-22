@@ -13,10 +13,7 @@ def build_init_matches_sql(target_table: str, source_table: str) -> SQLExpressio
     Creates the accumulated matches table with the same schema as the
     per-tier matches table.
     """
-    sql = (
-        f"CREATE OR REPLACE TABLE `{target_table}` AS\n"
-        f"SELECT * FROM `{source_table}`"
-    )
+    sql = f"CREATE OR REPLACE TABLE `{target_table}` AS\nSELECT * FROM `{source_table}`"
     return SQLExpression.from_raw(sql)
 
 
@@ -35,6 +32,7 @@ def build_accumulate_matches_sql(target_table: str, source_table: str) -> SQLExp
         f"WHERE t.left_entity_uid IS NULL"
     )
     return SQLExpression.from_raw(sql)
+
 
 __all__ = [
     "build_init_matches_sql",

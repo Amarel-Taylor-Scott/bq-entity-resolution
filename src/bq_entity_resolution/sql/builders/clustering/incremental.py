@@ -28,6 +28,7 @@ from bq_entity_resolution.sql.utils import validate_table_ref
 @dataclass(frozen=True)
 class IncrementalClusteringParams:
     """Parameters for incremental cluster assignment."""
+
     all_matches_table: str
     cluster_table: str
     source_table: str
@@ -44,6 +45,7 @@ class IncrementalClusteringParams:
 @dataclass(frozen=True)
 class PopulateCanonicalIndexParams:
     """Parameters for canonical index population."""
+
     canonical_table: str
     source_table: str
     cluster_table: str
@@ -70,25 +72,18 @@ def build_incremental_cluster_sql(
     lines.append("")
 
     # Step 1: Initialize from prior entities + new singletons
-    lines.append(
-        f"CREATE OR REPLACE TABLE `{params.cluster_table}` AS"
-    )
-    lines.append(
-        f"SELECT {ENTITY_UID}, {CLUSTER_ID} FROM `{params.canonical_table}`"
-    )
+    lines.append(f"CREATE OR REPLACE TABLE `{params.cluster_table}` AS")
+    lines.append(f"SELECT {ENTITY_UID}, {CLUSTER_ID} FROM `{params.canonical_table}`")
     lines.append("UNION ALL")
     lines.append(f"SELECT DISTINCT {ENTITY_UID}, {ENTITY_UID} AS {CLUSTER_ID}")
     lines.append(f"FROM `{params.source_table}`")
     lines.append(
-        f"WHERE {ENTITY_UID} NOT IN "
-        f"(SELECT {ENTITY_UID} FROM `{params.canonical_table}`);"
+        f"WHERE {ENTITY_UID} NOT IN (SELECT {ENTITY_UID} FROM `{params.canonical_table}`);"
     )
     lines.append("")
 
     # Step 2: Iterative propagation
-    lines.append(
-        f"WHILE rows_updated > 0 AND iteration < {params.max_iterations} DO"
-    )
+    lines.append(f"WHILE rows_updated > 0 AND iteration < {params.max_iterations} DO")
     lines.append("")
 
     lines.append("  CREATE OR REPLACE TEMP TABLE _edge_clusters AS")
@@ -98,12 +93,8 @@ def build_incremental_cluster_sql(
     lines.append(f"    c2.{ENTITY_UID} AS {CLUSTER_UID2},")
     lines.append(f"    c2.{CLUSTER_ID} AS {CLUSTER_CID2}")
     lines.append(f"  FROM `{params.all_matches_table}` m")
-    lines.append(
-        f"  JOIN `{params.cluster_table}` c1 ON m.{LEFT_ENTITY_UID} = c1.{ENTITY_UID}"
-    )
-    lines.append(
-        f"  JOIN `{params.cluster_table}` c2 ON m.{RIGHT_ENTITY_UID} = c2.{ENTITY_UID};"
-    )
+    lines.append(f"  JOIN `{params.cluster_table}` c1 ON m.{LEFT_ENTITY_UID} = c1.{ENTITY_UID}")
+    lines.append(f"  JOIN `{params.cluster_table}` c2 ON m.{RIGHT_ENTITY_UID} = c2.{ENTITY_UID};")
     lines.append("")
 
     lines.append("  CREATE OR REPLACE TEMP TABLE _new_clusters AS")
@@ -151,6 +142,7 @@ def build_incremental_cluster_sql(
 @dataclass(frozen=True)
 class CanonicalIndexInitParams:
     """Parameters for canonical index initialization."""
+
     canonical_table: str
     source_table: str  # Featured table (schema reference)
     cluster_by: list[str] = field(default_factory=lambda: ["entity_uid"])
@@ -171,9 +163,7 @@ def build_canonical_index_init_sql(
     safe to call on every run — only creates on the first execution.
     """
     lines: list[str] = []
-    lines.append(
-        f"CREATE TABLE IF NOT EXISTS `{params.canonical_table}`"
-    )
+    lines.append(f"CREATE TABLE IF NOT EXISTS `{params.canonical_table}`")
     if params.partition_by:
         lines.append(f"PARTITION BY {params.partition_by}")
     if params.cluster_by:
@@ -209,7 +199,6 @@ def build_populate_canonical_index_sql(
         f"  INSERT ROW;"
     )
     return SQLExpression.from_raw(sql)
-
 
 
 __all__ = [

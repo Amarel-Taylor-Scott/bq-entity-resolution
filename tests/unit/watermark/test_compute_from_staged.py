@@ -30,9 +30,7 @@ class TestComputeNewWatermarkFromStaged:
     def test_constructs_correct_sql_with_max(self):
         """SQL contains MAX(column) for each cursor column."""
         mgr, client = _make_manager()
-        client.execute_and_fetch.return_value = [
-            {"max_updated_at": "2024-06-15T12:00:00"}
-        ]
+        client.execute_and_fetch.return_value = [{"max_updated_at": "2024-06-15T12:00:00"}]
 
         mgr.compute_new_watermark_from_staged(
             staged_table="proj.bronze.staged_crm",
@@ -46,9 +44,7 @@ class TestComputeNewWatermarkFromStaged:
     def test_column_mapping_translates_names(self):
         """Column mapping converts source column names to staged names."""
         mgr, client = _make_manager()
-        client.execute_and_fetch.return_value = [
-            {"max_updated_at": "2024-06-15T12:00:00"}
-        ]
+        client.execute_and_fetch.return_value = [{"max_updated_at": "2024-06-15T12:00:00"}]
 
         mgr.compute_new_watermark_from_staged(
             staged_table="proj.bronze.staged_crm",
@@ -138,9 +134,7 @@ class TestComputeNewWatermarkFromStaged:
     def test_no_column_mapping_uses_original_names(self):
         """Without column_mapping, original cursor column names are used."""
         mgr, client = _make_manager()
-        client.execute_and_fetch.return_value = [
-            {"max_updated_at": "2024-06-15T12:00:00"}
-        ]
+        client.execute_and_fetch.return_value = [{"max_updated_at": "2024-06-15T12:00:00"}]
 
         mgr.compute_new_watermark_from_staged(
             staged_table="proj.bronze.staged_crm",
@@ -183,7 +177,8 @@ class TestWatermarkFencingValidation:
         mgr, client = _make_manager()
         mgr.ensure_table_exists = MagicMock()
         mgr.write(
-            "crm", {"updated_at": "2024-01-01"},
+            "crm",
+            {"updated_at": "2024-01-01"},
             run_id="r1",
             fencing_token=42,
             lock_table="proj.meta.locks",
@@ -201,11 +196,13 @@ class TestWatermarkFencingValidation:
     def test_partial_fencing_warns(self, caplog):
         """Providing only some fencing params logs a warning."""
         import logging
+
         mgr, client = _make_manager()
         mgr.ensure_table_exists = MagicMock()
         with caplog.at_level(logging.WARNING):
             mgr.write(
-                "crm", {"updated_at": "2024-01-01"},
+                "crm",
+                {"updated_at": "2024-01-01"},
                 run_id="r1",
                 fencing_token=42,
                 lock_table=None,

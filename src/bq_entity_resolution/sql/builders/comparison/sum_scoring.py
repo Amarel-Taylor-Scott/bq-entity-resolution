@@ -79,26 +79,19 @@ def build_sum_scoring_sql(params: SumScoringParams) -> SQLExpression:
             )
         else:
             score_terms.append(
-                f"      {comp.weight} * (CASE WHEN {comp.sql_expr} "
-                f"THEN 1.0 ELSE 0.0 END)"
+                f"      {comp.weight} * (CASE WHEN {comp.sql_expr} THEN 1.0 ELSE 0.0 END)"
             )
 
     parts.append("\n      + ".join(score_terms))
 
     # Soft signal bonuses
     for ss in params.soft_signals:
-        parts.append(
-            f"      + CASE WHEN {ss.sql_condition} "
-            f"THEN {ss.bonus} ELSE 0.0 END"
-        )
+        parts.append(f"      + CASE WHEN {ss.sql_condition} THEN {ss.bonus} ELSE 0.0 END")
 
     # Hard negative penalties
     for hn in params.hard_negatives:
         if hn.action == "penalize":
-            parts.append(
-                f"      + CASE WHEN {hn.sql_condition} "
-                f"THEN {hn.penalty} ELSE 0.0 END"
-            )
+            parts.append(f"      + CASE WHEN {hn.sql_condition} THEN {hn.penalty} ELSE 0.0 END")
 
     # Hard positive boosts
     parts.extend(_build_hard_positive_boosts(params.hard_positives))
@@ -111,14 +104,11 @@ def build_sum_scoring_sql(params: SumScoringParams) -> SQLExpression:
     if auto_match_expr:
         parts.append(",")
         parts.append(f"    {auto_match_expr} AS {IS_AUTO_MATCH}")
-    elevate_hps = [
-        hp for hp in params.hard_positives if hp.action == "elevate_band"
-    ]
+    elevate_hps = [hp for hp in params.hard_positives if hp.action == "elevate_band"]
     for i, hp in enumerate(elevate_hps):
         parts.append(",")
         parts.append(
-            f"    CASE WHEN {hp.sql_condition} "
-            f"THEN TRUE ELSE FALSE END AS _hp_elevate_{i}"
+            f"    CASE WHEN {hp.sql_condition} THEN TRUE ELSE FALSE END AS _hp_elevate_{i}"
         )
     parts.append("")
 
@@ -127,14 +117,8 @@ def build_sum_scoring_sql(params: SumScoringParams) -> SQLExpression:
     # possible join pattern. The source table should be CLUSTER BY entity_uid
     # so BQ can co-locate the left and right lookups in storage.
     parts.append(f"  FROM `{params.candidates_table}` c")
-    parts.append(
-        f"  INNER JOIN `{params.source_table}` l "
-        f"ON c.{LEFT_ENTITY_UID} = l.{ENTITY_UID}"
-    )
-    parts.append(
-        f"  INNER JOIN `{params.source_table}` r "
-        f"ON c.{RIGHT_ENTITY_UID} = r.{ENTITY_UID}"
-    )
+    parts.append(f"  INNER JOIN `{params.source_table}` l ON c.{LEFT_ENTITY_UID} = l.{ENTITY_UID}")
+    parts.append(f"  INNER JOIN `{params.source_table}` r ON c.{RIGHT_ENTITY_UID} = r.{ENTITY_UID}")
 
     # TF joins — each adds a LEFT JOIN on STRING keys (column_name, value).
     # PERF: Keep TF-enabled comparisons to a minimum (1-3) to avoid
@@ -162,8 +146,7 @@ def build_sum_scoring_sql(params: SumScoringParams) -> SQLExpression:
         parts.append(f"  {params.confidence} AS {MATCH_CONFIDENCE},")
     elif params.confidence_method == "sigmoid":
         parts.append(
-            f"  ROUND(1.0 / (1.0 + EXP(-1.0 * {MATCH_TOTAL_SCORE})), 4) "
-            f"AS {MATCH_CONFIDENCE},"
+            f"  ROUND(1.0 / (1.0 + EXP(-1.0 * {MATCH_TOTAL_SCORE})), 4) AS {MATCH_CONFIDENCE},"
         )
     else:
         parts.append(
@@ -176,13 +159,8 @@ def build_sum_scoring_sql(params: SumScoringParams) -> SQLExpression:
         parts.append(f"  {match_score_column(comp.name)},")
 
     if params.audit_trail_enabled:
-        struct_fields = ", ".join(
-            match_score_column(c.name) for c in params.comparisons
-        )
-        parts.append(
-            f"  TO_JSON_STRING(STRUCT({struct_fields})) "
-            f"AS {MATCH_DETAIL},"
-        )
+        struct_fields = ", ".join(match_score_column(c.name) for c in params.comparisons)
+        parts.append(f"  TO_JSON_STRING(STRUCT({struct_fields})) AS {MATCH_DETAIL},")
 
     # Auto-match flag (pre-computed in scored CTE)
     if auto_match_expr:
@@ -195,10 +173,7 @@ def build_sum_scoring_sql(params: SumScoringParams) -> SQLExpression:
             result = band_expr
             for i, hp in enumerate(reversed(elevate_hps)):
                 idx = len(elevate_hps) - 1 - i
-                result = (
-                    f"CASE WHEN _hp_elevate_{idx} "
-                    f"THEN '{hp.target_band}' ELSE {result} END"
-                )
+                result = f"CASE WHEN _hp_elevate_{idx} THEN '{hp.target_band}' ELSE {result} END"
             parts.append(f"  {result} AS {MATCH_BAND},")
         else:
             parts.append(f"  {band_expr} AS {MATCH_BAND},")
@@ -209,29 +184,24 @@ def build_sum_scoring_sql(params: SumScoringParams) -> SQLExpression:
     # Auto-match pairs bypass threshold (reference pre-computed flag)
     if auto_match_expr:
         parts.append(
-            f"WHERE ({MATCH_TOTAL_SCORE} >= {params.threshold.min_score} "
-            f"OR {IS_AUTO_MATCH} = TRUE)"
+            f"WHERE ({MATCH_TOTAL_SCORE} >= {params.threshold.min_score} OR {IS_AUTO_MATCH} = TRUE)"
         )
     else:
-        parts.append(
-            f"WHERE {MATCH_TOTAL_SCORE} >= "
-            f"{params.threshold.min_score}"
-        )
+        parts.append(f"WHERE {MATCH_TOTAL_SCORE} >= {params.threshold.min_score}")
 
     # Minimum matching comparisons filter: require at least N comparisons
     # to score > 0 before accepting the pair.
     if params.threshold.min_matching_comparisons > 0:
         match_count_terms = [
-            f"(CASE WHEN {comp.sql_expr} THEN 1 ELSE 0 END)"
-            for comp in params.comparisons
+            f"(CASE WHEN {comp.sql_expr} THEN 1 ELSE 0 END)" for comp in params.comparisons
         ]
         match_count_expr = "\n    + ".join(match_count_terms)
         parts.append(
-            f"AND (\n    {match_count_expr}\n"
-            f") >= {params.threshold.min_matching_comparisons}"
+            f"AND (\n    {match_count_expr}\n) >= {params.threshold.min_matching_comparisons}"
         )
 
     return SQLExpression.from_raw("\n".join(parts))
+
 
 __all__ = [
     "build_sum_scoring_sql",

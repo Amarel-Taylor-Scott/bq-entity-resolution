@@ -14,6 +14,7 @@ from bq_entity_resolution.watermark.manager import _deserialize, _serialize, _ty
 # _deserialize
 # ---------------------------------------------------------------------------
 
+
 class TestDeserialize:
     """Tests for _deserialize: stored string -> Python value."""
 
@@ -88,6 +89,7 @@ class TestDeserialize:
 # _serialize
 # ---------------------------------------------------------------------------
 
+
 class TestSerialize:
     """Tests for _serialize: Python value -> string for storage."""
 
@@ -151,6 +153,7 @@ class TestSerialize:
 # ---------------------------------------------------------------------------
 # _type_name
 # ---------------------------------------------------------------------------
+
 
 class TestTypeName:
     """Tests for _type_name: Python value -> BQ type string."""

@@ -29,6 +29,7 @@ from bq_entity_resolution.sql.utils import validate_identifier, validate_table_r
 @dataclass(frozen=True)
 class FeatureExpr:
     """A named feature expression."""
+
     name: str
     expression: str
 
@@ -39,6 +40,7 @@ class FeatureExpr:
 @dataclass(frozen=True)
 class CustomJoin:
     """A custom JOIN for feature computation."""
+
     table: str
     alias: str
     on: str
@@ -61,14 +63,15 @@ class EnrichmentJoin:
     The enrichment columns are then available for downstream feature computation,
     blocking, and matching.
     """
-    table: str                  # Fully-qualified BQ table
-    alias: str                  # JOIN alias (typically the enrichment name)
-    join_key_expression: str    # SQL expression computed from source columns
-    lookup_key: str             # Column in the lookup table to join on
-    columns: list[str]          # Columns to SELECT from the lookup table
-    column_prefix: str = ""     # Prefix for output column names
-    match_flag: str = ""        # If set, auto-generates a 0/1 INT64 flag column
-    join_type: str = "LEFT"     # LEFT (default) or INNER
+
+    table: str  # Fully-qualified BQ table
+    alias: str  # JOIN alias (typically the enrichment name)
+    join_key_expression: str  # SQL expression computed from source columns
+    lookup_key: str  # Column in the lookup table to join on
+    columns: list[str]  # Columns to SELECT from the lookup table
+    column_prefix: str = ""  # Prefix for output column names
+    match_flag: str = ""  # If set, auto-generates a 0/1 INT64 flag column
+    join_type: str = "LEFT"  # LEFT (default) or INNER
 
     def __post_init__(self) -> None:
         validate_table_ref(self.table)
@@ -81,14 +84,13 @@ class EnrichmentJoin:
         if self.match_flag:
             validate_identifier(self.match_flag, "enrichment match flag")
         if self.join_type not in ("LEFT", "INNER"):
-            raise ValueError(
-                f"Invalid join_type: {self.join_type!r}. Must be 'LEFT' or 'INNER'."
-            )
+            raise ValueError(f"Invalid join_type: {self.join_type!r}. Must be 'LEFT' or 'INNER'.")
 
 
 @dataclass(frozen=True)
 class TFColumn:
     """A column to compute term frequencies for."""
+
     column_name: str
 
     def __post_init__(self) -> None:
@@ -98,6 +100,7 @@ class TFColumn:
 @dataclass(frozen=True)
 class FeatureParams:
     """Parameters for feature engineering SQL generation."""
+
     target_table: str
     source_tables: list[str]
     source_columns: list[str]
@@ -152,7 +155,7 @@ def build_features_sql(params: FeatureParams) -> SQLExpression:
             parts.append(f"    {col},")
 
         for j, col in enumerate(params.passthrough_columns):
-            is_last_col = (j == len(params.passthrough_columns) - 1)
+            is_last_col = j == len(params.passthrough_columns) - 1
             has_features = len(params.feature_expressions) > 0
             comma = "," if not is_last_col or has_features else ""
             parts.append(f"    {col}{comma}")
@@ -183,9 +186,7 @@ def build_features_sql(params: FeatureParams) -> SQLExpression:
         for ej in params.enrichment_joins:
             for col in ej.columns:
                 output_name = f"{ej.column_prefix}{col}" if ej.column_prefix else col
-                enrichment_cols.append(
-                    f"    {ej.alias}.{col} AS {output_name}"
-                )
+                enrichment_cols.append(f"    {ej.alias}.{col} AS {output_name}")
             if ej.match_flag:
                 # Auto-generate a 0/1 INT64 match flag based on first column
                 first_col = ej.columns[0] if ej.columns else ej.lookup_key
@@ -198,12 +199,8 @@ def build_features_sql(params: FeatureParams) -> SQLExpression:
         parts.append("  FROM base b")
 
         for ej in params.enrichment_joins:
-            parts.append(
-                f"  {ej.join_type} JOIN `{ej.table}` AS {ej.alias}"
-            )
-            parts.append(
-                f"    ON {ej.join_key_expression} = {ej.alias}.{ej.lookup_key}"
-            )
+            parts.append(f"  {ej.join_type} JOIN `{ej.table}` AS {ej.alias}")
+            parts.append(f"    ON {ej.join_key_expression} = {ej.alias}.{ej.lookup_key}")
 
         parts.append("),")
         parts.append("")

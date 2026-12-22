@@ -10,11 +10,13 @@ from bq_entity_resolution.stages.reconciliation import ClusteringStage
 
 # -- Minimal config fixture --
 
+
 def _make_minimal_config(incremental_enabled: bool = False):
     """Create a minimal config-like object for testing ClusteringStage.
 
     Uses a simple namespace to avoid importing the full config schema.
     """
+
     class NS:
         def __init__(self, **kw):
             for k, v in kw.items():
@@ -143,6 +145,7 @@ class TestClusteringStageIncremental:
 
     def test_is_incremental_handles_missing_incremental_config(self):
         """_is_incremental returns False if config has no incremental attr."""
+
         class NS:
             def __init__(self, **kw):
                 for k, v in kw.items():

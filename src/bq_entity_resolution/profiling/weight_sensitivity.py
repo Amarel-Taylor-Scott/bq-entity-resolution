@@ -196,9 +196,7 @@ class WeightSensitivityAnalyzer:
         lines.append("\nUNION ALL\n".join(union_parts))
         return "\n".join(lines)
 
-    def format_contribution_report(
-        self, rows: list[dict[str, Any]], tier_name: str
-    ) -> str:
+    def format_contribution_report(self, rows: list[dict[str, Any]], tier_name: str) -> str:
         """Format contribution analysis results into a readable report."""
         lines = [
             f"Weight Contribution Report — Tier: {tier_name}",
@@ -213,9 +211,7 @@ class WeightSensitivityAnalyzer:
             lines.append(f"\n{row.get('comparison_name', 'unknown')}:")
             lines.append(f"  Method:        {row.get('method', 'unknown')}")
             lines.append(f"  Weight:        {row.get('weight', 0)}")
-            lines.append(
-                f"  Max contrib:   {row.get('max_contribution_pct', 0):.1f}%"
-            )
+            lines.append(f"  Max contrib:   {row.get('max_contribution_pct', 0):.1f}%")
             lines.append(f"  Importance:    {row.get('importance', 'unknown')}")
 
         # Summary

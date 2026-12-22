@@ -73,7 +73,8 @@ def validate_comparison_columns_exist(config: PipelineConfig) -> None:
 
     if errors:
         raise ConfigurationError(
-            "Column reference validation failed:\n  " + "\n  ".join(errors)
+            "Column reference validation failed:\n  "
+            + "\n  ".join(errors)
             + "\n\n  Hint: Run 'bq-er describe --config <file>' to see available "
             "columns and features."
         )
@@ -113,7 +114,8 @@ def validate_feature_inputs_exist(config: PipelineConfig) -> None:
 
     if errors:
         raise ConfigurationError(
-            "Feature input validation failed:\n  " + "\n  ".join(errors)
+            "Feature input validation failed:\n  "
+            + "\n  ".join(errors)
             + "\n\n  Hint: Run 'bq-er describe --config <file>' to see available "
             "columns and features."
         )
@@ -151,9 +153,7 @@ def validate_feature_dependencies(config: PipelineConfig) -> None:
                 )
 
     if errors:
-        raise ConfigurationError(
-            "Feature dependency validation failed:\n  " + "\n  ".join(errors)
-        )
+        raise ConfigurationError("Feature dependency validation failed:\n  " + "\n  ".join(errors))
 
     # DFS cycle detection (white=0/unvisited, gray=1/in-progress, black=2/done)
     _white, _gray, _black = 0, 1, 2
@@ -233,9 +233,7 @@ def validate_comparison_weights(config: PipelineConfig) -> None:
                 )
 
     if errors:
-        raise ConfigurationError(
-            "Comparison weight validation failed:\n  " + "\n  ".join(errors)
-        )
+        raise ConfigurationError("Comparison weight validation failed:\n  " + "\n  ".join(errors))
 
 
 def validate_fellegi_sunter_config(config: PipelineConfig) -> None:
@@ -277,9 +275,7 @@ def validate_fellegi_sunter_config(config: PipelineConfig) -> None:
 
         # Validate labeled training has table
         if training.method == "labeled" and not training.labeled_pairs_table:
-            errors.append(
-                f"Tier '{tier.name}': labeled training requires labeled_pairs_table"
-            )
+            errors.append(f"Tier '{tier.name}': labeled training requires labeled_pairs_table")
 
     if errors:
         raise ConfigurationError(
@@ -353,9 +349,7 @@ def validate_source_schema_alignment(config: PipelineConfig) -> None:
             )
 
     if errors:
-        raise ConfigurationError(
-            "Source schema alignment failed:\n  " + "\n  ".join(errors)
-        )
+        raise ConfigurationError("Source schema alignment failed:\n  " + "\n  ".join(errors))
 
 
 def validate_comparison_methods_registered(config: PipelineConfig) -> None:
@@ -407,8 +401,7 @@ def validate_comparison_methods_registered(config: PipelineConfig) -> None:
         if bk.function not in known_feature:
             suggestion = _suggest_closest(bk.function, known_feature)
             errors.append(
-                f"Blocking key '{bk.name}' references unknown function "
-                f"'{bk.function}'.{suggestion}"
+                f"Blocking key '{bk.name}' references unknown function '{bk.function}'.{suggestion}"
             )
 
     # Comparison method names
@@ -455,7 +448,8 @@ def validate_comparison_methods_registered(config: PipelineConfig) -> None:
 
     if errors:
         raise ConfigurationError(
-            "Method/function registry validation failed:\n  " + "\n  ".join(errors)
+            "Method/function registry validation failed:\n  "
+            + "\n  ".join(errors)
             + "\n\n  Hint: List available functions with: "
             "from bq_entity_resolution.features.registry import FEATURE_FUNCTIONS; "
             "print(sorted(FEATURE_FUNCTIONS))"
@@ -474,9 +468,15 @@ def validate_entity_type_conditions(config: PipelineConfig) -> None:
     for name in ENTITY_TYPE_TEMPLATES:
         valid_conditions.add(name.lower())
     # Legacy aliases for backward compatibility
-    valid_conditions.update({
-        "personal", "person", "business", "organization", "org",
-    })
+    valid_conditions.update(
+        {
+            "personal",
+            "person",
+            "business",
+            "organization",
+            "org",
+        }
+    )
 
     errors: list[str] = []
 
@@ -533,7 +533,8 @@ def validate_entity_type_roles(config: PipelineConfig) -> None:
             logger.warning(
                 "Source '%s' declares unknown entity_type='%s'. "
                 "Available types: use list_entity_types() to see options.",
-                source.name, source.entity_type,
+                source.name,
+                source.entity_type,
             )
             continue
 
@@ -542,7 +543,9 @@ def validate_entity_type_roles(config: PipelineConfig) -> None:
         if missing_required:
             logger.warning(
                 "Source '%s' (entity_type='%s') is missing required roles: %s",
-                source.name, source.entity_type, sorted(missing_required),
+                source.name,
+                source.entity_type,
+                sorted(missing_required),
             )
 
 
@@ -604,6 +607,7 @@ def validate_enrichment_joins(config: PipelineConfig) -> None:
         return
 
     from bq_entity_resolution.features.registry import FEATURE_FUNCTIONS, load_feature_plugins
+
     load_feature_plugins()
 
     known_features = set(FEATURE_FUNCTIONS.keys())
@@ -640,9 +644,7 @@ def validate_enrichment_joins(config: PipelineConfig) -> None:
                 )
 
     if errors:
-        raise ConfigurationError(
-            "Enrichment join validation failed:\n  " + "\n  ".join(errors)
-        )
+        raise ConfigurationError("Enrichment join validation failed:\n  " + "\n  ".join(errors))
 
 
 def validate_udf_usage(config: PipelineConfig) -> None:
@@ -703,8 +705,7 @@ def validate_udf_usage(config: PipelineConfig) -> None:
 
     if errors:
         raise ConfigurationError(
-            "UDF usage validation failed (allow_udfs=false):\n  "
-            + "\n  ".join(errors)
+            "UDF usage validation failed (allow_udfs=false):\n  " + "\n  ".join(errors)
         )
 
 
@@ -725,14 +726,11 @@ def validate_composite_key_inputs(config: PipelineConfig) -> None:
             if inp not in known:
                 suggestion = _suggest_closest(inp, known)
                 errors.append(
-                    f"Composite key '{ck.name}' references unknown input "
-                    f"'{inp}'.{suggestion}"
+                    f"Composite key '{ck.name}' references unknown input '{inp}'.{suggestion}"
                 )
 
     if errors:
-        raise ConfigurationError(
-            "Composite key input validation failed:\n  " + "\n  ".join(errors)
-        )
+        raise ConfigurationError("Composite key input validation failed:\n  " + "\n  ".join(errors))
 
 
 def validate_blocking_key_inputs(config: PipelineConfig) -> None:
@@ -757,13 +755,13 @@ def validate_blocking_key_inputs(config: PipelineConfig) -> None:
             if inp not in known:
                 suggestion = _suggest_closest(inp, known)
                 errors.append(
-                    f"Blocking key '{bk.name}' references unknown input "
-                    f"'{inp}'.{suggestion}"
+                    f"Blocking key '{bk.name}' references unknown input '{inp}'.{suggestion}"
                 )
 
     if errors:
         raise ConfigurationError(
-            "Blocking key input validation failed:\n  " + "\n  ".join(errors)
+            "Blocking key input validation failed:\n  "
+            + "\n  ".join(errors)
             + "\n\n  Hint: Blocking key inputs must be defined as features in "
             "feature_engineering or as source columns."
         )
@@ -784,8 +782,7 @@ def validate_entity_type_column(config: PipelineConfig) -> None:
     if col not in known:
         suggestion = _suggest_closest(col, known)
         raise ConfigurationError(
-            f"entity_type_column '{col}' is not a known feature or source "
-            f"column.{suggestion}"
+            f"entity_type_column '{col}' is not a known feature or source column.{suggestion}"
         )
 
 
@@ -823,9 +820,7 @@ def validate_score_banding(config: PipelineConfig) -> None:
                 )
 
     if errors:
-        raise ConfigurationError(
-            "Score banding validation failed:\n  " + "\n  ".join(errors)
-        )
+        raise ConfigurationError("Score banding validation failed:\n  " + "\n  ".join(errors))
 
 
 def validate_skip_stages(config: PipelineConfig) -> None:
@@ -840,15 +835,27 @@ def validate_skip_stages(config: PipelineConfig) -> None:
 
     # Known built-in stage names (from stages/ module)
     known_stages = {
-        "staging", "feature_engineering", "create_udfs",
-        "blocking", "matching", "match_accumulation",
-        "clustering", "canonical_index", "gold_output",
-        "cluster_quality", "active_learning",
-        "watermark_read", "watermark_advance",
-        "embeddings", "embeddings_lsh",
-        "em_estimation", "init_matches",
-        "bqml_training", "bqml_prediction",
-        "bqml_threshold_tuning", "bqml_match_integration",
+        "staging",
+        "feature_engineering",
+        "create_udfs",
+        "blocking",
+        "matching",
+        "match_accumulation",
+        "clustering",
+        "canonical_index",
+        "gold_output",
+        "cluster_quality",
+        "active_learning",
+        "watermark_read",
+        "watermark_advance",
+        "embeddings",
+        "embeddings_lsh",
+        "em_estimation",
+        "init_matches",
+        "bqml_training",
+        "bqml_prediction",
+        "bqml_threshold_tuning",
+        "bqml_match_integration",
         "term_frequencies",
     }
     # Also include tier-specific stage names
@@ -861,14 +868,10 @@ def validate_skip_stages(config: PipelineConfig) -> None:
     for stage_name in skip:
         if stage_name not in known_stages:
             suggestion = _suggest_closest(stage_name, known_stages)
-            errors.append(
-                f"skip_stages references unknown stage '{stage_name}'.{suggestion}"
-            )
+            errors.append(f"skip_stages references unknown stage '{stage_name}'.{suggestion}")
 
     if errors:
-        raise ConfigurationError(
-            "skip_stages validation failed:\n  " + "\n  ".join(errors)
-        )
+        raise ConfigurationError("skip_stages validation failed:\n  " + "\n  ".join(errors))
 
 
 def validate_incremental_cursor_columns(config: PipelineConfig) -> None:
@@ -919,9 +922,7 @@ def validate_incremental_cursor_columns(config: PipelineConfig) -> None:
                 )
 
     if errors:
-        raise ConfigurationError(
-            "Incremental cursor validation failed:\n  " + "\n  ".join(errors)
-        )
+        raise ConfigurationError("Incremental cursor validation failed:\n  " + "\n  ".join(errors))
 
 
 def validate_embedding_source_columns(config: PipelineConfig) -> None:
@@ -951,8 +952,7 @@ def validate_embedding_source_columns(config: PipelineConfig) -> None:
 
     if errors:
         raise ConfigurationError(
-            "Embedding source_columns validation failed:\n  "
-            + "\n  ".join(errors)
+            "Embedding source_columns validation failed:\n  " + "\n  ".join(errors)
         )
 
 
@@ -1019,8 +1019,7 @@ def validate_hard_positive_target_band(config: PipelineConfig) -> None:
 
     if errors:
         raise ConfigurationError(
-            "Hard positive target_band validation failed:\n  "
-            + "\n  ".join(errors)
+            "Hard positive target_band validation failed:\n  " + "\n  ".join(errors)
         )
 
 
@@ -1035,16 +1034,12 @@ def validate_score_band_name_uniqueness(config: PipelineConfig) -> None:
         seen: set[str] = set()
         for band in banding.bands:
             if band.name in seen:
-                errors.append(
-                    f"Tier '{tier.name}' has duplicate score band "
-                    f"name '{band.name}'."
-                )
+                errors.append(f"Tier '{tier.name}' has duplicate score band name '{band.name}'.")
             seen.add(band.name)
 
     if errors:
         raise ConfigurationError(
-            "Score band name uniqueness validation failed:\n  "
-            + "\n  ".join(errors)
+            "Score band name uniqueness validation failed:\n  " + "\n  ".join(errors)
         )
 
 
@@ -1058,8 +1053,7 @@ def validate_clustering_method(config: PipelineConfig) -> None:
     if method not in valid_methods:
         suggestion = _suggest_closest(method, valid_methods)
         raise ConfigurationError(
-            f"Unknown clustering method '{method}'.{suggestion} "
-            f"Supported: {sorted(valid_methods)}"
+            f"Unknown clustering method '{method}'.{suggestion} Supported: {sorted(valid_methods)}"
         )
 
 
@@ -1089,8 +1083,7 @@ def validate_golden_record_columns(config: PipelineConfig) -> None:
 
     if errors:
         raise ConfigurationError(
-            "Golden record output column validation failed:\n  "
-            + "\n  ".join(errors)
+            "Golden record output column validation failed:\n  " + "\n  ".join(errors)
         )
 
 
@@ -1118,8 +1111,7 @@ def validate_canonical_field_strategies(config: PipelineConfig) -> None:
 
     if errors:
         raise ConfigurationError(
-            "Canonical field strategy validation failed:\n  "
-            + "\n  ".join(errors)
+            "Canonical field strategy validation failed:\n  " + "\n  ".join(errors)
         )
 
 
@@ -1137,20 +1129,17 @@ def validate_active_learning_config(config: PipelineConfig) -> None:
 
         if not al.review_queue_table:
             errors.append(
-                f"Tier '{tier.name}' has active_learning enabled but "
-                f"review_queue_table is not set."
+                f"Tier '{tier.name}' has active_learning enabled but review_queue_table is not set."
             )
 
         if al.label_feedback.enabled and not al.label_feedback.feedback_table:
             errors.append(
-                f"Tier '{tier.name}' has label_feedback enabled but "
-                f"feedback_table is not set."
+                f"Tier '{tier.name}' has label_feedback enabled but feedback_table is not set."
             )
 
     if errors:
         raise ConfigurationError(
-            "Active learning config validation failed:\n  "
-            + "\n  ".join(errors)
+            "Active learning config validation failed:\n  " + "\n  ".join(errors)
         )
 
 
@@ -1176,8 +1165,7 @@ def validate_enrichment_join_table_format(config: PipelineConfig) -> None:
 
     if errors:
         raise ConfigurationError(
-            "Enrichment join table format validation failed:\n  "
-            + "\n  ".join(errors)
+            "Enrichment join table format validation failed:\n  " + "\n  ".join(errors)
         )
 
 
@@ -1200,8 +1188,7 @@ def validate_source_priority(config: PipelineConfig) -> None:
         if sp not in source_names:
             suggestion = _suggest_closest(sp, source_names)
             errors.append(
-                f"canonical_selection.source_priority references unknown source "
-                f"'{sp}'.{suggestion}"
+                f"canonical_selection.source_priority references unknown source '{sp}'.{suggestion}"
             )
 
     # Per-field source_priority
@@ -1216,7 +1203,8 @@ def validate_source_priority(config: PipelineConfig) -> None:
 
     if errors:
         raise ConfigurationError(
-            "Source priority validation failed:\n  " + "\n  ".join(errors)
+            "Source priority validation failed:\n  "
+            + "\n  ".join(errors)
             + f"\n\n  Available sources: {sorted(source_names)}"
         )
 
@@ -1332,9 +1320,7 @@ def validate_partition_cursor_equality_value(config: PipelineConfig) -> None:
                 f"Set 'value' to the literal value for equality filtering."
             )
     if errors:
-        raise ConfigurationError(
-            "Partition cursor validation failed:\n  " + "\n  ".join(errors)
-        )
+        raise ConfigurationError("Partition cursor validation failed:\n  " + "\n  ".join(errors))
 
 
 def validate_blocking_key_functions_registered(config: PipelineConfig) -> None:
@@ -1346,12 +1332,12 @@ def validate_blocking_key_functions_registered(config: PipelineConfig) -> None:
         if bk.function not in FEATURE_FUNCTIONS:
             suggestion = _suggest_closest(bk.function, set(FEATURE_FUNCTIONS.keys()))
             errors.append(
-                f"Blocking key '{bk.name}' uses unregistered function "
-                f"'{bk.function}'.{suggestion}"
+                f"Blocking key '{bk.name}' uses unregistered function '{bk.function}'.{suggestion}"
             )
     if errors:
         raise ConfigurationError(
-            "Blocking key function validation failed:\n  " + "\n  ".join(errors)
+            "Blocking key function validation failed:\n  "
+            + "\n  ".join(errors)
             + "\n\n  Hint: Check feature function names in the registry. "
             "Available functions can be found with: "
             "from bq_entity_resolution.features.registry import FEATURE_FUNCTIONS"
@@ -1379,9 +1365,7 @@ def validate_feature_functions_registered(config: PipelineConfig) -> None:
                 f"'{feat.function}'.{suggestion}"
             )
     if errors:
-        raise ConfigurationError(
-            "Feature function validation failed:\n  " + "\n  ".join(errors)
-        )
+        raise ConfigurationError("Feature function validation failed:\n  " + "\n  ".join(errors))
 
 
 def validate_embeddings_config(config: PipelineConfig) -> None:

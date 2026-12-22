@@ -17,8 +17,4 @@ def metaphone(inputs: list[str], udf_dataset: str = "", **_: Any) -> str:
     """
     col = inputs[0]
     ds = udf_dataset or _UDF_DATASET_PLACEHOLDER
-    return (
-        f"CASE WHEN {col} IS NOT NULL "
-        f"THEN `{ds}.metaphone`({col}) "
-        f"ELSE NULL END"
-    )
+    return f"CASE WHEN {col} IS NOT NULL THEN `{ds}.metaphone`({col}) ELSE NULL END"

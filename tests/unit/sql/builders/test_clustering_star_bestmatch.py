@@ -9,6 +9,7 @@ from bq_entity_resolution.sql.builders.clustering import (
 
 # -- Star clustering --
 
+
 class TestBuildStarClusterSql:
     def test_basic_star_clustering(self):
         params = StarClusteringParams(
@@ -74,6 +75,7 @@ class TestBuildStarClusterSql:
 
 
 # -- Best-match clustering --
+
 
 class TestBuildBestMatchClusterSql:
     def test_basic_best_match_clustering(self):

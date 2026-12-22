@@ -185,23 +185,17 @@ class TestNullifyPlaceholder:
         assert sql == "col"
 
     def test_with_patterns_returns_case(self):
-        sql = FEATURE_FUNCTIONS["nullify_placeholder"](
-            ["account_id"], patterns=["UNKNOWN", "N/A"]
-        )
+        sql = FEATURE_FUNCTIONS["nullify_placeholder"](["account_id"], patterns=["UNKNOWN", "N/A"])
         assert "CASE WHEN" in sql
         assert "THEN NULL ELSE account_id END" in sql
 
     def test_patterns_uppercased(self):
-        sql = FEATURE_FUNCTIONS["nullify_placeholder"](
-            ["col"], patterns=["unknown", "test"]
-        )
+        sql = FEATURE_FUNCTIONS["nullify_placeholder"](["col"], patterns=["unknown", "test"])
         assert "'UNKNOWN'" in sql
         assert "'TEST'" in sql
 
     def test_uses_upper_trim(self):
-        sql = FEATURE_FUNCTIONS["nullify_placeholder"](
-            ["col"], patterns=["X"]
-        )
+        sql = FEATURE_FUNCTIONS["nullify_placeholder"](["col"], patterns=["X"])
         assert "UPPER(TRIM(" in sql
 
 

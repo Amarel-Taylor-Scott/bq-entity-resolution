@@ -26,9 +26,7 @@ def test_execute_script_and_fetch_exists(runner):
 
 def test_execute_script_and_fetch_delegates(runner, mock_bq_client):
     """Delegates to bq_client.execute_script_and_fetch()."""
-    mock_bq_client.execute_script_and_fetch.return_value = [
-        {"m": 0.9, "u": 0.1}
-    ]
+    mock_bq_client.execute_script_and_fetch.return_value = [{"m": 0.9, "u": 0.1}]
     rows = runner.execute_script_and_fetch("DECLARE x INT64; SELECT 1;", "em_est")
     mock_bq_client.execute_script_and_fetch.assert_called_once_with(
         "DECLARE x INT64; SELECT 1;", job_label="em_est"

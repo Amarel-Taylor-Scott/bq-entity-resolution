@@ -30,6 +30,7 @@ class StarClusteringParams:
     join the center's cluster. Faster than connected components but
     may split large clusters.
     """
+
     all_matches_table: str
     cluster_table: str
     source_table: str
@@ -65,13 +66,17 @@ def build_star_cluster_sql(params: StarClusteringParams) -> SQLExpression:
     lines.append(f"    {ENTITY_UID},")
     lines.append(f"    SUM({MATCH_CONFIDENCE}) AS total_score")
     lines.append("  FROM (")
-    lines.append(f"    SELECT {LEFT_ENTITY_UID} AS {ENTITY_UID}, "
-                 f"{MATCH_CONFIDENCE} FROM `{params.all_matches_table}`")
+    lines.append(
+        f"    SELECT {LEFT_ENTITY_UID} AS {ENTITY_UID}, "
+        f"{MATCH_CONFIDENCE} FROM `{params.all_matches_table}`"
+    )
     if params.min_confidence > 0:
         lines.append(f"    WHERE {MATCH_CONFIDENCE} >= {params.min_confidence}")
     lines.append("    UNION ALL")
-    lines.append(f"    SELECT {RIGHT_ENTITY_UID} AS {ENTITY_UID}, "
-                 f"{MATCH_CONFIDENCE} FROM `{params.all_matches_table}`")
+    lines.append(
+        f"    SELECT {RIGHT_ENTITY_UID} AS {ENTITY_UID}, "
+        f"{MATCH_CONFIDENCE} FROM `{params.all_matches_table}`"
+    )
     if params.min_confidence > 0:
         lines.append(f"    WHERE {MATCH_CONFIDENCE} >= {params.min_confidence}")
     lines.append("  )")
@@ -101,11 +106,9 @@ def build_star_cluster_sql(params: StarClusteringParams) -> SQLExpression:
     lines.append(f"    {ENTITY_UID},")
     lines.append(f"    MIN(center_uid) AS {CLUSTER_ID}")
     lines.append("  FROM (")
-    lines.append(f"    SELECT {LEFT_ENTITY_UID} AS {ENTITY_UID}, center_uid "
-                 "FROM directed_edges")
+    lines.append(f"    SELECT {LEFT_ENTITY_UID} AS {ENTITY_UID}, center_uid FROM directed_edges")
     lines.append("    UNION ALL")
-    lines.append(f"    SELECT {RIGHT_ENTITY_UID} AS {ENTITY_UID}, center_uid "
-                 "FROM directed_edges")
+    lines.append(f"    SELECT {RIGHT_ENTITY_UID} AS {ENTITY_UID}, center_uid FROM directed_edges")
     lines.append("  )")
     lines.append(f"  GROUP BY {ENTITY_UID}")
     lines.append(")")
@@ -130,6 +133,7 @@ class BestMatchClusteringParams:
     highest-scoring match. Produces 1:1 mappings — no entity belongs
     to more than one cluster center.
     """
+
     all_matches_table: str
     cluster_table: str
     source_table: str
@@ -167,19 +171,25 @@ def build_best_match_cluster_sql(
     lines.append(f"      {ENTITY_UID},")
     lines.append("      best_match_uid,")
     lines.append(f"      {MATCH_CONFIDENCE},")
-    lines.append(f"      ROW_NUMBER() OVER (PARTITION BY {ENTITY_UID} "
-                 f"ORDER BY {MATCH_CONFIDENCE} DESC) AS rn")
+    lines.append(
+        f"      ROW_NUMBER() OVER (PARTITION BY {ENTITY_UID} "
+        f"ORDER BY {MATCH_CONFIDENCE} DESC) AS rn"
+    )
     lines.append("    FROM (")
-    lines.append(f"      SELECT {LEFT_ENTITY_UID} AS {ENTITY_UID}, "
-                 f"{RIGHT_ENTITY_UID} AS best_match_uid, "
-                 f"{MATCH_CONFIDENCE}")
+    lines.append(
+        f"      SELECT {LEFT_ENTITY_UID} AS {ENTITY_UID}, "
+        f"{RIGHT_ENTITY_UID} AS best_match_uid, "
+        f"{MATCH_CONFIDENCE}"
+    )
     lines.append(f"      FROM `{params.all_matches_table}`")
     if params.min_confidence > 0:
         lines.append(f"      WHERE {MATCH_CONFIDENCE} >= {params.min_confidence}")
     lines.append("      UNION ALL")
-    lines.append(f"      SELECT {RIGHT_ENTITY_UID} AS {ENTITY_UID}, "
-                 f"{LEFT_ENTITY_UID} AS best_match_uid, "
-                 f"{MATCH_CONFIDENCE}")
+    lines.append(
+        f"      SELECT {RIGHT_ENTITY_UID} AS {ENTITY_UID}, "
+        f"{LEFT_ENTITY_UID} AS best_match_uid, "
+        f"{MATCH_CONFIDENCE}"
+    )
     lines.append(f"      FROM `{params.all_matches_table}`")
     if params.min_confidence > 0:
         lines.append(f"      WHERE {MATCH_CONFIDENCE} >= {params.min_confidence}")

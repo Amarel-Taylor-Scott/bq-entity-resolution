@@ -128,9 +128,7 @@ class TestCursorProfilerRecommend:
             ),
         ]
 
-        text = profiler.recommend(
-            natural_results, hash_results, batch_size=5_000_000
-        )
+        text = profiler.recommend(natural_results, hash_results, batch_size=5_000_000)
 
         assert "Hash Cursors" in text
         assert "RECOMMENDATION" in text
@@ -184,23 +182,27 @@ class TestCursorProfilerProfile:
         # Return different stats for each column
         backend.execute_and_fetch.side_effect = [
             # First column: low cardinality
-            [{
-                "total_distinct": 5,
-                "total_records": 1000000,
-                "max_records_per_primary": 200000,
-                "avg_records_per_primary": 100000.0,
-                "std_dev_records": 50000.0,
-                "avg_distinct_per_primary": 3.0,
-            }],
+            [
+                {
+                    "total_distinct": 5,
+                    "total_records": 1000000,
+                    "max_records_per_primary": 200000,
+                    "avg_records_per_primary": 100000.0,
+                    "std_dev_records": 50000.0,
+                    "avg_distinct_per_primary": 3.0,
+                }
+            ],
             # Second column: high cardinality
-            [{
-                "total_distinct": 100000,
-                "total_records": 1000000,
-                "max_records_per_primary": 10,
-                "avg_records_per_primary": 5.0,
-                "std_dev_records": 1.0,
-                "avg_distinct_per_primary": 50.0,
-            }],
+            [
+                {
+                    "total_distinct": 100000,
+                    "total_records": 1000000,
+                    "max_records_per_primary": 10,
+                    "avg_records_per_primary": 5.0,
+                    "std_dev_records": 1.0,
+                    "avg_distinct_per_primary": 50.0,
+                }
+            ],
         ]
 
         profiler = CursorProfiler(backend)
@@ -248,11 +250,13 @@ class TestCursorProfilerHashProfile:
     def test_profile_hash_cursor_default_moduli(self):
         """Uses default modulus values [100, 500, 1000] when not specified."""
         backend = MagicMock()
-        backend.execute_and_fetch.return_value = [{
-            "avg_per_bucket": 5000.0,
-            "max_per_bucket": 10000,
-            "total_records": 1000000,
-        }]
+        backend.execute_and_fetch.return_value = [
+            {
+                "avg_per_bucket": 5000.0,
+                "max_per_bucket": 10000,
+                "total_records": 1000000,
+            }
+        ]
 
         profiler = CursorProfiler(backend)
         results = profiler.profile_hash_cursor(
@@ -267,11 +271,13 @@ class TestCursorProfilerHashProfile:
     def test_profile_hash_cursor_custom_moduli(self):
         """Custom modulus values are used."""
         backend = MagicMock()
-        backend.execute_and_fetch.return_value = [{
-            "avg_per_bucket": 5000.0,
-            "max_per_bucket": 10000,
-            "total_records": 1000000,
-        }]
+        backend.execute_and_fetch.return_value = [
+            {
+                "avg_per_bucket": 5000.0,
+                "max_per_bucket": 10000,
+                "total_records": 1000000,
+            }
+        ]
 
         profiler = CursorProfiler(backend)
         results = profiler.profile_hash_cursor(

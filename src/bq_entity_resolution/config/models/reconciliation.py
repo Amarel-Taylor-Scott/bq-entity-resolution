@@ -80,8 +80,11 @@ class FieldMergeStrategy(BaseModel):
 
     column: str
     strategy: Literal[
-        "most_complete", "most_recent", "source_priority",
-        "most_common", "weighted_vote",
+        "most_complete",
+        "most_recent",
+        "source_priority",
+        "most_common",
+        "weighted_vote",
     ] = "most_complete"
     source_priority: list[str] = Field(default_factory=list)
     decay_rate: float = 0.01  # Daily decay rate for weighted_vote strategy
@@ -97,14 +100,15 @@ class FieldMergeStrategy(BaseModel):
 class CanonicalSelectionConfig(BaseModel):
     """How to elect the canonical record within a cluster."""
 
-    method: Literal[
-        "completeness", "recency", "source_priority", "field_merge"
-    ] = "completeness"
+    method: Literal["completeness", "recency", "source_priority", "field_merge"] = "completeness"
     source_priority: list[str] = Field(default_factory=list)
     field_strategies: list[FieldMergeStrategy] = Field(default_factory=list)
     default_field_strategy: Literal[
-        "most_complete", "most_recent", "source_priority",
-        "most_common", "weighted_vote",
+        "most_complete",
+        "most_recent",
+        "source_priority",
+        "most_common",
+        "weighted_vote",
     ] = "most_complete"
 
     @model_validator(mode="after")
@@ -168,10 +172,9 @@ class OutputConfig(BaseModel):
     @field_validator("entity_id_prefix")
     @classmethod
     def _validate_entity_id_prefix(cls, v: str) -> str:
-        if not re.fullmatch(r'[A-Za-z0-9]{1,20}', v):
+        if not re.fullmatch(r"[A-Za-z0-9]{1,20}", v):
             raise ValueError(
-                "entity_id_prefix must be alphanumeric only and at most 20 characters, "
-                f"got '{v}'"
+                f"entity_id_prefix must be alphanumeric only and at most 20 characters, got '{v}'"
             )
         return v
 
@@ -185,10 +188,6 @@ class ReconciliationConfig(BaseModel):
 
     strategy: Literal["tier_priority", "highest_score", "manual_review"] = "tier_priority"
     clustering: ClusteringConfig = Field(default_factory=ClusteringConfig)
-    canonical_selection: CanonicalSelectionConfig = Field(
-        default_factory=CanonicalSelectionConfig
-    )
-    confidence_shaping: ConfidenceShapingConfig = Field(
-        default_factory=ConfidenceShapingConfig
-    )
+    canonical_selection: CanonicalSelectionConfig = Field(default_factory=CanonicalSelectionConfig)
+    confidence_shaping: ConfidenceShapingConfig = Field(default_factory=ConfidenceShapingConfig)
     output: OutputConfig = Field(default_factory=OutputConfig)

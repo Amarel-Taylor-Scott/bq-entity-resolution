@@ -68,15 +68,26 @@ def test_jaro_winkler_with_dataset():
 def test_all_comparison_functions():
     """Ensure core comparison functions are registered."""
     expected = {
-        "exact", "exact_case_insensitive", "levenshtein",
-        "levenshtein_normalized", "jaro_winkler", "cosine_similarity",
-        "different", "soundex_match", "contains", "starts_with",
+        "exact",
+        "exact_case_insensitive",
+        "levenshtein",
+        "levenshtein_normalized",
+        "jaro_winkler",
+        "cosine_similarity",
+        "different",
+        "soundex_match",
+        "contains",
+        "starts_with",
         # New ER best practice comparisons
-        "token_set_match", "token_set_score",
-        "initials_match", "abbreviation_match",
+        "token_set_match",
+        "token_set_score",
+        "initials_match",
+        "abbreviation_match",
         # Geo-spatial comparisons
-        "geo_within_km", "geo_distance_score",
+        "geo_within_km",
+        "geo_distance_score",
         # Phonetic comparisons
-        "metaphone_match", "double_metaphone_match",
+        "metaphone_match",
+        "double_metaphone_match",
     }
     assert expected.issubset(set(COMPARISON_FUNCTIONS.keys()))

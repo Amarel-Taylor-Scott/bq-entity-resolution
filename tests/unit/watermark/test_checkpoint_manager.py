@@ -144,7 +144,8 @@ class TestFencingTokenValidation:
     def test_full_fencing_uses_fenced_insert(self):
         mgr, client = _make_mgr()
         mgr.mark_stage_complete(
-            "run_1", "staging",
+            "run_1",
+            "staging",
             fencing_token=42,
             lock_table="proj.meta.locks",
             pipeline_name="my_pipe",
@@ -161,7 +162,8 @@ class TestFencingTokenValidation:
         mgr, client = _make_mgr()
         with pytest.raises(ValueError, match="Partial fencing config"):
             mgr.mark_stage_complete(
-                "run_1", "staging",
+                "run_1",
+                "staging",
                 fencing_token=42,
                 lock_table="proj.meta.locks",
                 pipeline_name=None,  # Missing!
@@ -174,6 +176,7 @@ class TestFencingTokenValidation:
         mgr, client = _make_mgr()
         with pytest.raises(ValueError, match="Partial fencing config"):
             mgr.mark_stage_complete(
-                "run_1", "staging",
+                "run_1",
+                "staging",
                 fencing_token=42,
             )

@@ -29,6 +29,7 @@ from bq_entity_resolution.sql.utils import sql_escape, validate_table_ref
 @dataclass(frozen=True)
 class ActiveLearningParams:
     """Parameters for active learning queue SQL generation."""
+
     review_table: str
     matches_table: str
     queue_size: int = 100
@@ -61,9 +62,7 @@ def build_active_learning_sql(params: ActiveLearningParams) -> SQLExpression:
         lines.append(f"  CAST(NULL AS BOOL) AS {HUMAN_LABEL},")
         lines.append(f"  CURRENT_TIMESTAMP() AS {QUEUED_AT}")
         lines.append(f"FROM `{params.matches_table}`")
-        lines.append(
-            f"WHERE ABS({MATCH_CONFIDENCE} - 0.5) <= {params.uncertainty_window}"
-        )
+        lines.append(f"WHERE ABS({MATCH_CONFIDENCE} - 0.5) <= {params.uncertainty_window}")
         lines.append(f"ORDER BY ABS({MATCH_CONFIDENCE} - 0.5) ASC")
         lines.append(f"LIMIT {params.queue_size}")
     else:
@@ -74,22 +73,16 @@ def build_active_learning_sql(params: ActiveLearningParams) -> SQLExpression:
         lines.append(f"  {MATCH_CONFIDENCE},")
 
         if params.min_score > 0:
-            lines.append(
-                f"  ABS({MATCH_TOTAL_SCORE} - {params.min_score}) AS {MATCH_UNCERTAINTY},"
-            )
+            lines.append(f"  ABS({MATCH_TOTAL_SCORE} - {params.min_score}) AS {MATCH_UNCERTAINTY},")
         else:
-            lines.append(
-                f"  ABS({MATCH_CONFIDENCE} - 0.5) AS {MATCH_UNCERTAINTY},"
-            )
+            lines.append(f"  ABS({MATCH_CONFIDENCE} - 0.5) AS {MATCH_UNCERTAINTY},")
 
         lines.append(f"  CAST(NULL AS BOOL) AS {HUMAN_LABEL},")
         lines.append(f"  CURRENT_TIMESTAMP() AS {QUEUED_AT}")
         lines.append(f"FROM `{params.matches_table}`")
 
         if params.min_score > 0:
-            lines.append(
-                f"ORDER BY ABS({MATCH_TOTAL_SCORE} - {params.min_score}) ASC"
-            )
+            lines.append(f"ORDER BY ABS({MATCH_TOTAL_SCORE} - {params.min_score}) ASC")
         else:
             lines.append(f"ORDER BY ABS({MATCH_CONFIDENCE} - 0.5) ASC")
 
@@ -106,6 +99,7 @@ def build_active_learning_sql(params: ActiveLearningParams) -> SQLExpression:
 @dataclass(frozen=True)
 class IngestLabelsParams:
     """Parameters for label ingestion SQL."""
+
     labels_table: str
     review_queue_table: str
     tier_name: str
@@ -140,9 +134,7 @@ def build_ingest_labels_sql(params: IngestLabelsParams) -> SQLExpression:
     lines.append("  SELECT")
     lines.append(f"    {LEFT_ENTITY_UID},")
     lines.append(f"    {RIGHT_ENTITY_UID},")
-    lines.append(
-        f"    CASE WHEN {HUMAN_LABEL} = 'match' THEN TRUE ELSE FALSE END AS {IS_MATCH},"
-    )
+    lines.append(f"    CASE WHEN {HUMAN_LABEL} = 'match' THEN TRUE ELSE FALSE END AS {IS_MATCH},")
     lines.append(f"    '{sql_escape(params.tier_name)}' AS {MATCH_TIER_NAME},")
     lines.append(f"    'active_learning' AS {LABEL_SOURCE},")
     lines.append(f"    CURRENT_TIMESTAMP() AS {INGESTED_AT}")

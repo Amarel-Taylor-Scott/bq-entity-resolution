@@ -110,9 +110,7 @@ def build_insert_job_details_sql(
         escaped_hash = sql_escape(d.sql_hash) if d.sql_hash else ""
         escaped_started = sql_escape(d.started_at) if d.started_at else ""
         job_id_val = f"'{escaped_job_id}'" if d.job_id else "NULL"
-        started_val = (
-            f"TIMESTAMP('{escaped_started}')" if d.started_at else "NULL"
-        )
+        started_val = f"TIMESTAMP('{escaped_started}')" if d.started_at else "NULL"
         hash_val = f"'{escaped_hash}'" if d.sql_hash else "NULL"
         value_rows.append(
             f"  ('{escaped_run_id}', '{escaped_stage}', "

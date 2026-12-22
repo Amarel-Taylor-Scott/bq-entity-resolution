@@ -5,6 +5,7 @@ from bq_entity_resolution.stages.label_ingestion import LabelIngestionStage
 
 def _make_config_and_tier():
     """Build minimal config and tier for label ingestion tests."""
+
     class NS:
         def __init__(self, **kw):
             for k, v in kw.items():

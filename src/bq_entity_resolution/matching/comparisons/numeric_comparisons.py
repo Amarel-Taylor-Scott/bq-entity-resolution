@@ -74,9 +74,7 @@ def numeric_ratio_score(left: str, right: str, **_: Any) -> str:
 
 
 @register("numeric_percent_diff")
-def numeric_percent_diff(
-    left: str, right: str, tolerance: float = 5.0, **_: Any
-) -> str:
+def numeric_percent_diff(left: str, right: str, tolerance: float = 5.0, **_: Any) -> str:
     """Numeric values within percentage tolerance.
 
     COST: 2 -- arithmetic on FLOAT64. Fast.

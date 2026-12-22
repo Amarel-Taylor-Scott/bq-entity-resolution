@@ -13,6 +13,7 @@ from bq_entity_resolution.pipeline.executor import _is_script_block  # noqa: F40
 # Type adaptation: NUMERIC -> DECIMAL(38, 9)
 # ---------------------------------------------------------------------------
 
+
 class TestNumericTypeAdaptation:
     """NUMERIC and BIGNUMERIC must map to DuckDB DECIMAL types."""
 
@@ -57,8 +58,7 @@ class TestNumericTypeAdaptation:
     def test_multiple_casts(self):
         """Multiple type casts in a single query."""
         sql = (
-            "SELECT CAST(a AS NUMERIC), CAST(b AS BIGNUMERIC), "
-            "CAST(c AS FLOAT64), CAST(d AS INT64)"
+            "SELECT CAST(a AS NUMERIC), CAST(b AS BIGNUMERIC), CAST(c AS FLOAT64), CAST(d AS INT64)"
         )
         result = adapt_sql(sql)
         assert "DECIMAL(38, 9)" in result
@@ -70,6 +70,7 @@ class TestNumericTypeAdaptation:
 # ---------------------------------------------------------------------------
 # Scripting detection: line-start anchoring
 # ---------------------------------------------------------------------------
+
 
 class TestScriptBlockDetection:
     """_is_script_block uses line-start anchoring to avoid false positives."""
@@ -112,12 +113,7 @@ class TestScriptBlockDetection:
         assert _is_script_block(sql) is False
 
     def test_multiline_script(self):
-        sql = (
-            "DECLARE i INT64 DEFAULT 0;\n"
-            "WHILE i < 10 DO\n"
-            "  SET i = i + 1;\n"
-            "END WHILE;"
-        )
+        sql = "DECLARE i INT64 DEFAULT 0;\nWHILE i < 10 DO\n  SET i = i + 1;\nEND WHILE;"
         assert _is_script_block(sql) is True
 
     def test_declare_in_column_alias_not_detected(self):
@@ -156,6 +152,7 @@ class TestScriptBlockDetection:
 # Backtick stripping
 # ---------------------------------------------------------------------------
 
+
 class TestBacktickStripping:
     """adapt_sql strips BigQuery backtick-quoted table names."""
 
@@ -175,6 +172,7 @@ class TestBacktickStripping:
 # ---------------------------------------------------------------------------
 # Other BQ -> DuckDB rewrites
 # ---------------------------------------------------------------------------
+
 
 class TestOtherRewrites:
     """Test various BQ -> DuckDB SQL rewrites."""

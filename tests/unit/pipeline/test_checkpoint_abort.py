@@ -13,6 +13,7 @@ from bq_entity_resolution.sql.expression import SQLExpression
 # Mock objects
 # ---------------------------------------------------------------------------
 
+
 class MockBackend:
     """Backend that always succeeds."""
 
@@ -86,22 +87,26 @@ class FailThenSucceedCheckpoint:
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_plan(stage_names: list[str]) -> PipelinePlan:
     stages = []
     for name in stage_names:
-        stages.append(StagePlan(
-            stage_name=name,
-            sql_expressions=(SQLExpression.from_raw(f"SELECT 1 -- {name}"),),
-            inputs={},
-            outputs={},
-            dependencies=(),
-        ))
+        stages.append(
+            StagePlan(
+                stage_name=name,
+                sql_expressions=(SQLExpression.from_raw(f"SELECT 1 -- {name}"),),
+                inputs={},
+                outputs={},
+                dependencies=(),
+            )
+        )
     return PipelinePlan(stages=tuple(stages))
 
 
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
+
 
 class TestCheckpointAbort:
     """Executor aborts after 3 consecutive checkpoint failures."""
@@ -110,9 +115,7 @@ class TestCheckpointAbort:
         """Pipeline should abort when checkpoint fails 3 times in a row."""
         backend = MockBackend()
         checkpoint = AlwaysFailCheckpoint()
-        executor = PipelineExecutor(
-            backend, checkpoint_manager=checkpoint
-        )
+        executor = PipelineExecutor(backend, checkpoint_manager=checkpoint)
         plan = _make_plan(["stage_a", "stage_b", "stage_c", "stage_d"])
 
         with pytest.raises(RuntimeError, match="consecutive"):
@@ -126,9 +129,7 @@ class TestCheckpointAbort:
         backend = MockBackend()
         # Fails 2 times, then succeeds -- counter should reset, not abort
         checkpoint = FailThenSucceedCheckpoint(fail_count=2)
-        executor = PipelineExecutor(
-            backend, checkpoint_manager=checkpoint
-        )
+        executor = PipelineExecutor(backend, checkpoint_manager=checkpoint)
         plan = _make_plan(["stage_a", "stage_b", "stage_c", "stage_d"])
 
         result = executor.execute(plan, run_id="test_run")
@@ -152,9 +153,7 @@ class TestCheckpointAbort:
         """One checkpoint failure should not abort."""
         backend = MockBackend()
         checkpoint = FailThenSucceedCheckpoint(fail_count=1)
-        executor = PipelineExecutor(
-            backend, checkpoint_manager=checkpoint
-        )
+        executor = PipelineExecutor(backend, checkpoint_manager=checkpoint)
         plan = _make_plan(["a", "b", "c"])
 
         result = executor.execute(plan, run_id="test_run")
@@ -164,9 +163,7 @@ class TestCheckpointAbort:
         """Two consecutive checkpoint failures should not abort."""
         backend = MockBackend()
         checkpoint = FailThenSucceedCheckpoint(fail_count=2)
-        executor = PipelineExecutor(
-            backend, checkpoint_manager=checkpoint
-        )
+        executor = PipelineExecutor(backend, checkpoint_manager=checkpoint)
         plan = _make_plan(["a", "b", "c", "d"])
 
         result = executor.execute(plan, run_id="test_run")

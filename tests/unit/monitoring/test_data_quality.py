@@ -40,46 +40,54 @@ class TestDataQualityScorer:
 
     def test_blocking_low_reduction(self):
         scorer = DataQualityScorer()
-        result = scorer.compute(blocking_stats=[
-            {
-                "tier_name": "exact",
-                "reduction_ratio": 0.80,
-                "max_candidates_per_entity": 50,
-            },
-        ])
+        result = scorer.compute(
+            blocking_stats=[
+                {
+                    "tier_name": "exact",
+                    "reduction_ratio": 0.80,
+                    "max_candidates_per_entity": 50,
+                },
+            ]
+        )
         assert result.overall_score == 90
 
     def test_blocking_very_low_reduction(self):
         scorer = DataQualityScorer()
-        result = scorer.compute(blocking_stats=[
-            {
-                "tier_name": "exact",
-                "reduction_ratio": 0.30,
-                "max_candidates_per_entity": 50,
-            },
-        ])
+        result = scorer.compute(
+            blocking_stats=[
+                {
+                    "tier_name": "exact",
+                    "reduction_ratio": 0.30,
+                    "max_candidates_per_entity": 50,
+                },
+            ]
+        )
         assert result.overall_score == 75
 
     def test_large_max_bucket(self):
         scorer = DataQualityScorer()
-        result = scorer.compute(blocking_stats=[
-            {
-                "tier_name": "exact",
-                "reduction_ratio": 0.99,
-                "max_candidates_per_entity": 15000,
-            },
-        ])
+        result = scorer.compute(
+            blocking_stats=[
+                {
+                    "tier_name": "exact",
+                    "reduction_ratio": 0.99,
+                    "max_candidates_per_entity": 15000,
+                },
+            ]
+        )
         assert result.overall_score == 85
 
     def test_moderate_max_bucket(self):
         scorer = DataQualityScorer()
-        result = scorer.compute(blocking_stats=[
-            {
-                "tier_name": "exact",
-                "reduction_ratio": 0.99,
-                "max_candidates_per_entity": 5000,
-            },
-        ])
+        result = scorer.compute(
+            blocking_stats=[
+                {
+                    "tier_name": "exact",
+                    "reduction_ratio": 0.99,
+                    "max_candidates_per_entity": 5000,
+                },
+            ]
+        )
         assert result.overall_score == 95
 
     def test_combined_deductions(self):

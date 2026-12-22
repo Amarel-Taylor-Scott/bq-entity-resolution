@@ -134,7 +134,5 @@ def test_reestimation_custom_labels_table(sample_config):
     estimator = ParameterEstimator(sample_config)
 
     tier = sample_config.matching_tiers[1]
-    sql = estimator.generate_reestimation_sql(
-        tier, labels_tbl="proj.custom.labels"
-    )
+    sql = estimator.generate_reestimation_sql(tier, labels_tbl="proj.custom.labels")
     assert "proj.custom.labels" in sql

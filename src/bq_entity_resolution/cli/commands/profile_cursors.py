@@ -61,7 +61,8 @@ def profile_cursors(
         else:
             # Auto-detect: all non-timestamp, non-key columns
             candidate_list = [
-                col.name for col in source.columns
+                col.name
+                for col in source.columns
                 if col.name not in (source.unique_key, source.updated_at)
                 and col.type not in ("TIMESTAMP", "DATETIME")
             ]

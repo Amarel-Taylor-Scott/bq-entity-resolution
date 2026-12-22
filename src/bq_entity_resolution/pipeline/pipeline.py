@@ -77,12 +77,12 @@ class CostEstimate:
 
     @property
     def total_gb(self) -> float:
-        return self.total_bytes_processed / (1024 ** 3)
+        return self.total_bytes_processed / (1024**3)
 
     @property
     def estimated_cost_usd(self) -> float:
         """Estimated on-demand cost at $6.25 per TiB processed."""
-        return self.total_bytes_processed / (1024 ** 4) * 6.25
+        return self.total_bytes_processed / (1024**4) * 6.25
 
 
 class Pipeline:
@@ -128,11 +128,7 @@ class Pipeline:
                 stage_overrides=stage_overrides,
                 exclude_stages=effective_excludes or None,
             )
-        self._gates = (
-            quality_gates
-            if quality_gates is not None
-            else default_gates(config)
-        )
+        self._gates = quality_gates if quality_gates is not None else default_gates(config)
 
     @property
     def config(self) -> PipelineConfig:
@@ -202,11 +198,7 @@ class Pipeline:
             inst._dag = StageDAG.from_stages(stages, explicit_edges)
         else:
             raise ValueError("Provide either 'stages' or 'dag'")
-        inst._gates = (
-            quality_gates
-            if quality_gates is not None
-            else default_gates(config)
-        )
+        inst._gates = quality_gates if quality_gates is not None else default_gates(config)
         return inst
 
     def validate(self) -> list[ContractViolation]:
@@ -265,9 +257,7 @@ class Pipeline:
         for stage_plan in plan.stages:
             stage_bytes = 0
             for expr in stage_plan.sql_expressions:
-                stage_bytes += backend.estimate_bytes(
-                    expr.render(), label=stage_plan.stage_name
-                )
+                stage_bytes += backend.estimate_bytes(expr.render(), label=stage_plan.stage_name)
             per_stage[stage_plan.stage_name] = stage_bytes
             total += stage_bytes
         return CostEstimate(total_bytes_processed=total, per_stage=per_stage)
@@ -305,6 +295,7 @@ class Pipeline:
         jt_table: str | None = None
         if jt_enabled:
             from bq_entity_resolution.naming import job_tracking_table
+
             jt_table = job_tracking_table(self._config)
 
         # Cost budget guards from job tracking config
@@ -368,6 +359,7 @@ class Pipeline:
         """
         # --- Production infrastructure setup (early, so probes reflect failures) ---
         from bq_entity_resolution.config.models.infrastructure import DeploymentConfig
+
         deploy = getattr(self._config, "deployment", None) or DeploymentConfig()
 
         # Health probe (created early so validation failures are visible to K8s)
@@ -385,12 +377,8 @@ class Pipeline:
         if errors:
             if health_probe:
                 health_probe.mark_unhealthy()
-            error_msgs = "; ".join(
-                f"{v.stage_name}: {v.message}" for v in errors
-            )
-            raise ValueError(
-                f"Pipeline validation failed: {error_msgs}"
-            )
+            error_msgs = "; ".join(f"{v.stage_name}: {v.message}" for v in errors)
+            raise ValueError(f"Pipeline validation failed: {error_msgs}")
 
         warnings = [v for v in violations if v.severity == "warning"]
         for w in warnings:
@@ -421,6 +409,7 @@ class Pipeline:
         pipeline_name = getattr(getattr(self._config, "project", None), "name", "default")
         if deploy.distributed_lock.enabled and hasattr(backend, "bq_client"):
             from bq_entity_resolution.pipeline.lock import PipelineLock
+
             project = self._config.project
             lock_table = (
                 f"{project.bq_project}."
@@ -477,7 +466,8 @@ class Pipeline:
                         "Failed to release pipeline lock for '%s'. "
                         "Lock will expire after TTL, but concurrent runs "
                         "may be blocked until then.",
-                        pipeline_name, exc_info=True,
+                        pipeline_name,
+                        exc_info=True,
                     )
 
             # Uninstall shutdown handlers
@@ -611,6 +601,7 @@ class Pipeline:
                 for source in self._config.sources:
                     try:
                         from bq_entity_resolution.naming import staged_table
+
                         staged = staged_table(self._config, source.name)
                         new_wm = watermark_manager.compute_new_watermark_from_staged(
                             staged_table=staged,
@@ -640,7 +631,8 @@ class Pipeline:
                             watermarks[source.name] = new_wm
                             logger.info(
                                 "Watermark advanced for '%s': %s",
-                                source.name, new_wm,
+                                source.name,
+                                new_wm,
                             )
                     except (WatermarkError, LockFencingError):
                         raise  # Watermark/fencing failures are critical — propagate
@@ -651,13 +643,15 @@ class Pipeline:
                             logger.error(
                                 "Failed to advance watermark for '%s' in drain "
                                 "mode — aborting to prevent infinite loop",
-                                source.name, exc_info=True,
+                                source.name,
+                                exc_info=True,
                             )
                             raise
                         logger.error(
                             "Failed to advance watermark for '%s'. "
                             "Next run will reprocess this batch.",
-                            source.name, exc_info=True,
+                            source.name,
+                            exc_info=True,
                         )
                 # Update watermark for plan generation
                 if watermarks:
@@ -668,9 +662,7 @@ class Pipeline:
                 if not batch_had_rows:
                     consecutive_empty += 1
                     if consecutive_empty >= 2:
-                        logger.info(
-                            "Two consecutive empty batches in drain mode — stopping"
-                        )
+                        logger.info("Two consecutive empty batches in drain mode — stopping")
                         break
                 else:
                     consecutive_empty = 0
@@ -712,21 +704,19 @@ class Pipeline:
                         logger.warning(
                             "Failed to check unprocessed records for '%s'; "
                             "assuming more records exist",
-                            source.name, exc_info=True,
+                            source.name,
+                            exc_info=True,
                         )
                         has_any_more = True
                         break
                 if not has_any_more:
                     logger.info(
-                        "Drain mode: no more unprocessed records after "
-                        "%d iterations", iteration
+                        "Drain mode: no more unprocessed records after %d iterations", iteration
                     )
                     break
             else:
                 # No watermark manager — can't determine if more records exist
-                logger.info(
-                    "Drain mode: no watermark manager, running single iteration"
-                )
+                logger.info("Drain mode: no watermark manager, running single iteration")
                 break
 
         if result is None:

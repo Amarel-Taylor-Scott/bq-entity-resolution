@@ -8,6 +8,7 @@ from bq_entity_resolution.features.registry import FEATURE_FUNCTIONS
 # Registry checks
 # ---------------------------------------------------------------------------
 
+
 class TestRegistration:
     def test_length_bucket_registered(self):
         assert "length_bucket" in FEATURE_FUNCTIONS
@@ -19,6 +20,7 @@ class TestRegistration:
 # ---------------------------------------------------------------------------
 # length_bucket
 # ---------------------------------------------------------------------------
+
 
 class TestLengthBucket:
     """Tests for the length_bucket feature function."""
@@ -80,6 +82,7 @@ class TestLengthBucket:
 # ---------------------------------------------------------------------------
 # length_category
 # ---------------------------------------------------------------------------
+
 
 class TestLengthCategory:
     """Tests for the length_category feature function."""

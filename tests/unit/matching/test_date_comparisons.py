@@ -63,8 +63,10 @@ def test_date_overlap():
 
 def test_date_overlap_explicit_end_columns():
     result = COMPARISON_FUNCTIONS["date_overlap"](
-        "policy_start", "policy_start",
-        left_end="policy_end", right_end="policy_end",
+        "policy_start",
+        "policy_start",
+        left_end="policy_end",
+        right_end="policy_end",
     )
     assert "policy_end" in result
     assert "policy_start" in result
@@ -88,8 +90,10 @@ def test_date_overlap_score():
 
 def test_date_overlap_score_with_explicit_ends():
     result = COMPARISON_FUNCTIONS["date_overlap_score"](
-        "eff_date", "eff_date",
-        left_end="exp_date", right_end="exp_date",
+        "eff_date",
+        "eff_date",
+        left_end="exp_date",
+        right_end="exp_date",
     )
     assert "exp_date" in result
     assert "eff_date" in result

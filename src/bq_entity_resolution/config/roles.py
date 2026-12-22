@@ -268,16 +268,16 @@ ROLE_FEATURES: dict[str, list[tuple[str, str]]] = {
 ROLE_BLOCKING_KEYS: dict[str, list[tuple[str, str]]] = {
     # STRING blocking keys — low cardinality, acceptable performance
     "first_name": [
-        ("first_soundex", "soundex"),      # STRING(4) — ~7K distinct values
+        ("first_soundex", "soundex"),  # STRING(4) — ~7K distinct values
     ],
     "last_name": [
-        ("last_soundex", "soundex"),       # STRING(4) — ~7K distinct values
+        ("last_soundex", "soundex"),  # STRING(4) — ~7K distinct values
     ],
     "full_name": [
-        ("name_soundex", "soundex"),       # STRING(4)
+        ("name_soundex", "soundex"),  # STRING(4)
     ],
     "date_of_birth": [
-        ("dob_year", "dob_year"),          # INT64 — ~100 distinct values, fast
+        ("dob_year", "dob_year"),  # INT64 — ~100 distinct values, fast
     ],
     "email": [
         ("email_domain", "email_domain"),  # STRING — ~10K distinct domains
@@ -286,36 +286,36 @@ ROLE_BLOCKING_KEYS: dict[str, list[tuple[str, str]]] = {
         ("phone_last4", "phone_last_four"),  # STRING(4) — 10K distinct values
     ],
     "zip_code": [
-        ("zip3", "zip3"),                  # STRING(3) — ~1K distinct values
+        ("zip3", "zip3"),  # STRING(3) — ~1K distinct values
     ],
     "ssn": [
-        ("ssn_last4", "ssn_last_four"),    # STRING(4) — 10K distinct values
+        ("ssn_last4", "ssn_last_four"),  # STRING(4) — 10K distinct values
     ],
     "company_name": [
-        ("company_soundex", "soundex"),    # STRING(4)
+        ("company_soundex", "soundex"),  # STRING(4)
     ],
     # --- Insurance / Financial / Healthcare ---
     # INT64 blocking keys — high cardinality, FARM_FINGERPRINT for speed
     "policy_number": [
-        ("policy_fp", "farm_fingerprint"),    # INT64 — exact match on identifier
+        ("policy_fp", "farm_fingerprint"),  # INT64 — exact match on identifier
     ],
     "claim_number": [
-        ("claim_fp", "farm_fingerprint"),     # INT64 — exact match on identifier
+        ("claim_fp", "farm_fingerprint"),  # INT64 — exact match on identifier
     ],
     "account_number": [
-        ("account_fp", "farm_fingerprint"),   # INT64 — exact match on identifier
+        ("account_fp", "farm_fingerprint"),  # INT64 — exact match on identifier
     ],
     "npi": [
-        ("npi_fp", "farm_fingerprint"),       # INT64 — exact match on identifier
+        ("npi_fp", "farm_fingerprint"),  # INT64 — exact match on identifier
     ],
     "mrn": [
-        ("mrn_fp", "farm_fingerprint"),       # INT64 — exact match on identifier
+        ("mrn_fp", "farm_fingerprint"),  # INT64 — exact match on identifier
     ],
     "transaction_date": [
-        ("txn_date_year", "year_of_date"),    # INT64 — year extraction
+        ("txn_date_year", "year_of_date"),  # INT64 — year extraction
     ],
     "date_of_loss": [
-        ("dol_year", "year_of_date"),         # INT64 — year extraction
+        ("dol_year", "year_of_date"),  # INT64 — year extraction
     ],
     # --- Telecom / Utilities ---
     "subscriber_id": [
@@ -459,9 +459,11 @@ ROLE_BLOCKING_KEYS: dict[str, list[tuple[str, str]]] = {
 # Each role maps to comparisons to generate.
 # Format: (comparison_name, method, left_suffix, right_suffix, weight, params)
 
+
 @dataclass(frozen=True)
 class ComparisonSpec:
     """Specification for an auto-generated comparison."""
+
     name_suffix: str
     method: str
     feature_suffix: str  # Applied to both left and right columns
@@ -536,12 +538,10 @@ ROLE_COMPARISONS: dict[str, list[ComparisonSpec]] = {
         ComparisonSpec("exact", "exact", "clean", weight=7.0),
     ],
     "transaction_amount": [
-        ComparisonSpec("within", "numeric_within", "", weight=2.0,
-                       params={"tolerance": 0.01}),
+        ComparisonSpec("within", "numeric_within", "", weight=2.0, params={"tolerance": 0.01}),
     ],
     "transaction_date": [
-        ComparisonSpec("within", "date_within_days", "", weight=2.0,
-                       params={"days": 1}),
+        ComparisonSpec("within", "date_within_days", "", weight=2.0, params={"days": 1}),
     ],
     "date_of_loss": [
         ComparisonSpec("exact", "exact", "", weight=4.0),
@@ -906,15 +906,13 @@ def detect_role(column_name: str) -> str | None:
     for pattern in sorted(_NAME_PATTERNS.keys(), key=len, reverse=True):
         # Check if pattern appears as a complete word segment
         # Pattern must be bounded by start/end of string or underscores
-        if re.search(rf'(?:^|_){re.escape(pattern)}(?:_|$)', lower):
+        if re.search(rf"(?:^|_){re.escape(pattern)}(?:_|$)", lower):
             return _NAME_PATTERNS[pattern]
 
     return None
 
 
-def features_for_role(
-    column_name: str, role: str
-) -> list[dict[str, Any]]:
+def features_for_role(column_name: str, role: str) -> list[dict[str, Any]]:
     """Generate feature definitions for a column with a given role.
 
     Returns a list of dicts suitable for FeatureDef construction:
@@ -924,17 +922,17 @@ def features_for_role(
     features = []
     for suffix, function in specs:
         feat_name = f"{column_name}_{suffix}" if suffix else column_name
-        features.append({
-            "name": feat_name,
-            "function": function,
-            "inputs": [column_name],
-        })
+        features.append(
+            {
+                "name": feat_name,
+                "function": function,
+                "inputs": [column_name],
+            }
+        )
     return features
 
 
-def blocking_keys_for_role(
-    column_name: str, role: str
-) -> list[dict[str, Any]]:
+def blocking_keys_for_role(column_name: str, role: str) -> list[dict[str, Any]]:
     """Generate blocking key definitions for a column with a given role.
 
     Returns a list of dicts suitable for BlockingKeyDef construction.
@@ -942,17 +940,17 @@ def blocking_keys_for_role(
     specs = ROLE_BLOCKING_KEYS.get(role, [])
     keys = []
     for suffix, function in specs:
-        keys.append({
-            "name": f"bk_{suffix}",
-            "function": function,
-            "inputs": [column_name],
-        })
+        keys.append(
+            {
+                "name": f"bk_{suffix}",
+                "function": function,
+                "inputs": [column_name],
+            }
+        )
     return keys
 
 
-def comparisons_for_role(
-    column_name: str, role: str
-) -> list[dict[str, Any]]:
+def comparisons_for_role(column_name: str, role: str) -> list[dict[str, Any]]:
     """Generate comparison definitions for a column with a given role.
 
     Returns a list of dicts suitable for ComparisonDef construction.
@@ -961,19 +959,17 @@ def comparisons_for_role(
     specs = ROLE_COMPARISONS.get(role, [])
     comparisons = []
     for spec in specs:
-        feature_col = (
-            f"{column_name}_{spec.feature_suffix}"
-            if spec.feature_suffix
-            else column_name
+        feature_col = f"{column_name}_{spec.feature_suffix}" if spec.feature_suffix else column_name
+        comparisons.append(
+            {
+                "name": f"{column_name}_{spec.name_suffix}",
+                "left": feature_col,
+                "right": feature_col,
+                "method": spec.method,
+                "weight": spec.weight,
+                "params": dict(spec.params),
+            }
         )
-        comparisons.append({
-            "name": f"{column_name}_{spec.name_suffix}",
-            "left": feature_col,
-            "right": feature_col,
-            "method": spec.method,
-            "weight": spec.weight,
-            "params": dict(spec.params),
-        })
     return comparisons
 
 
@@ -981,116 +977,271 @@ def comparisons_for_role(
 # Available roles
 # ---------------------------------------------------------------------------
 
-PERSON_ROLES: frozenset[str] = frozenset({
-    "first_name", "last_name", "full_name",
-    "date_of_birth", "email", "phone",
-    "address_line_1", "city", "state", "zip_code", "ssn",
-})
+PERSON_ROLES: frozenset[str] = frozenset(
+    {
+        "first_name",
+        "last_name",
+        "full_name",
+        "date_of_birth",
+        "email",
+        "phone",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+        "ssn",
+    }
+)
 
-BUSINESS_ROLES: frozenset[str] = frozenset({
-    "company_name", "ein",
-    "address_line_1", "city", "state", "zip_code",
-    "phone", "email",
-})
+BUSINESS_ROLES: frozenset[str] = frozenset(
+    {
+        "company_name",
+        "ein",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+        "phone",
+        "email",
+    }
+)
 
-INSURANCE_ROLES: frozenset[str] = frozenset({
-    "policy_number", "claim_number",
-    "first_name", "last_name", "full_name",
-    "date_of_birth", "date_of_loss",
-    "address_line_1", "city", "state", "zip_code",
-    "phone", "email", "ssn",
-})
+INSURANCE_ROLES: frozenset[str] = frozenset(
+    {
+        "policy_number",
+        "claim_number",
+        "first_name",
+        "last_name",
+        "full_name",
+        "date_of_birth",
+        "date_of_loss",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+        "phone",
+        "email",
+        "ssn",
+    }
+)
 
-FINANCIAL_ROLES: frozenset[str] = frozenset({
-    "account_number", "routing_number",
-    "transaction_amount", "transaction_date",
-    "first_name", "last_name", "full_name",
-    "email", "phone", "ssn",
-    "address_line_1", "city", "state", "zip_code",
-})
+FINANCIAL_ROLES: frozenset[str] = frozenset(
+    {
+        "account_number",
+        "routing_number",
+        "transaction_amount",
+        "transaction_date",
+        "first_name",
+        "last_name",
+        "full_name",
+        "email",
+        "phone",
+        "ssn",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+    }
+)
 
-HEALTHCARE_ROLES: frozenset[str] = frozenset({
-    "npi", "mrn",
-    "first_name", "last_name", "full_name",
-    "date_of_birth",
-    "address_line_1", "city", "state", "zip_code",
-    "phone", "email", "ssn",
-})
+HEALTHCARE_ROLES: frozenset[str] = frozenset(
+    {
+        "npi",
+        "mrn",
+        "first_name",
+        "last_name",
+        "full_name",
+        "date_of_birth",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+        "phone",
+        "email",
+        "ssn",
+    }
+)
 
-TELECOM_ROLES: frozenset[str] = frozenset({
-    "subscriber_id", "imsi", "imei", "msisdn",
-    "service_point_id", "meter_id", "circuit_id", "equipment_serial",
-    "first_name", "last_name", "full_name",
-    "address_line_1", "city", "state", "zip_code",
-    "phone", "email",
-})
+TELECOM_ROLES: frozenset[str] = frozenset(
+    {
+        "subscriber_id",
+        "imsi",
+        "imei",
+        "msisdn",
+        "service_point_id",
+        "meter_id",
+        "circuit_id",
+        "equipment_serial",
+        "first_name",
+        "last_name",
+        "full_name",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+        "phone",
+        "email",
+    }
+)
 
-LOGISTICS_ROLES: frozenset[str] = frozenset({
-    "duns_number", "mc_dot_number", "carrier_scac",
-    "bill_of_lading", "container_id", "tracking_number",
-    "company_name", "ein",
-    "address_line_1", "city", "state", "zip_code",
-    "phone", "email",
-})
+LOGISTICS_ROLES: frozenset[str] = frozenset(
+    {
+        "duns_number",
+        "mc_dot_number",
+        "carrier_scac",
+        "bill_of_lading",
+        "container_id",
+        "tracking_number",
+        "company_name",
+        "ein",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+        "phone",
+        "email",
+    }
+)
 
-RETAIL_ROLES: frozenset[str] = frozenset({
-    "loyalty_id", "customer_id", "order_id",
-    "device_fingerprint_id", "payment_token_id",
-    "first_name", "last_name", "full_name",
-    "email", "phone",
-    "address_line_1", "city", "state", "zip_code",
-})
+RETAIL_ROLES: frozenset[str] = frozenset(
+    {
+        "loyalty_id",
+        "customer_id",
+        "order_id",
+        "device_fingerprint_id",
+        "payment_token_id",
+        "first_name",
+        "last_name",
+        "full_name",
+        "email",
+        "phone",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+    }
+)
 
-REAL_ESTATE_ROLES: frozenset[str] = frozenset({
-    "parcel_number", "mls_id", "deed_reference",
-    "address_line_1", "city", "state", "zip_code",
-    "full_name", "company_name",
-    "phone", "email",
-})
+REAL_ESTATE_ROLES: frozenset[str] = frozenset(
+    {
+        "parcel_number",
+        "mls_id",
+        "deed_reference",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+        "full_name",
+        "company_name",
+        "phone",
+        "email",
+    }
+)
 
-PUBLIC_SECTOR_ROLES: frozenset[str] = frozenset({
-    "passport", "national_id", "voter_registration",
-    "license_number", "case_number",
-    "first_name", "last_name", "full_name",
-    "date_of_birth", "ssn",
-    "address_line_1", "city", "state", "zip_code",
-    "phone", "email",
-})
+PUBLIC_SECTOR_ROLES: frozenset[str] = frozenset(
+    {
+        "passport",
+        "national_id",
+        "voter_registration",
+        "license_number",
+        "case_number",
+        "first_name",
+        "last_name",
+        "full_name",
+        "date_of_birth",
+        "ssn",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+        "phone",
+        "email",
+    }
+)
 
-EDUCATION_ROLES: frozenset[str] = frozenset({
-    "student_id", "enrollment_id", "institution_code",
-    "first_name", "last_name", "full_name",
-    "date_of_birth", "email", "phone",
-    "address_line_1", "city", "state", "zip_code",
-})
+EDUCATION_ROLES: frozenset[str] = frozenset(
+    {
+        "student_id",
+        "enrollment_id",
+        "institution_code",
+        "first_name",
+        "last_name",
+        "full_name",
+        "date_of_birth",
+        "email",
+        "phone",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+    }
+)
 
-TRAVEL_ROLES: frozenset[str] = frozenset({
-    "guest_id", "booking_reference", "frequent_flyer_number",
-    "first_name", "last_name", "full_name",
-    "email", "phone", "passport",
-    "date_of_birth",
-})
+TRAVEL_ROLES: frozenset[str] = frozenset(
+    {
+        "guest_id",
+        "booking_reference",
+        "frequent_flyer_number",
+        "first_name",
+        "last_name",
+        "full_name",
+        "email",
+        "phone",
+        "passport",
+        "date_of_birth",
+    }
+)
 
-MANUFACTURING_ROLES: frozenset[str] = frozenset({
-    "device_id", "serial_number", "asset_tag", "mac_address",
-    "company_name", "vendor_id",
-    "address_line_1", "city", "state", "zip_code",
-})
+MANUFACTURING_ROLES: frozenset[str] = frozenset(
+    {
+        "device_id",
+        "serial_number",
+        "asset_tag",
+        "mac_address",
+        "company_name",
+        "vendor_id",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+    }
+)
 
-VENDOR_MASTER_ROLES: frozenset[str] = frozenset({
-    "vendor_id", "duns_number", "cage_code", "sam_uei",
-    "company_name", "ein",
-    "address_line_1", "city", "state", "zip_code",
-    "phone", "email",
-})
+VENDOR_MASTER_ROLES: frozenset[str] = frozenset(
+    {
+        "vendor_id",
+        "duns_number",
+        "cage_code",
+        "sam_uei",
+        "company_name",
+        "ein",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+        "phone",
+        "email",
+    }
+)
 
-IDENTITY_FRAUD_ROLES: frozenset[str] = frozenset({
-    "device_fingerprint_id", "ip_address", "user_agent",
-    "first_name", "last_name", "full_name",
-    "email", "phone", "ssn",
-    "date_of_birth",
-    "address_line_1", "city", "state", "zip_code",
-})
+IDENTITY_FRAUD_ROLES: frozenset[str] = frozenset(
+    {
+        "device_fingerprint_id",
+        "ip_address",
+        "user_agent",
+        "first_name",
+        "last_name",
+        "full_name",
+        "email",
+        "phone",
+        "ssn",
+        "date_of_birth",
+        "address_line_1",
+        "city",
+        "state",
+        "zip_code",
+    }
+)
 
 
 def roles_for_entity_type(entity_type: str) -> frozenset[str]:

@@ -1,4 +1,5 @@
 """Tests for custom entity type registration via YAML config."""
+
 from __future__ import annotations
 
 from bq_entity_resolution.config.entity_types import (

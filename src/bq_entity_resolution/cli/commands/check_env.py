@@ -69,9 +69,7 @@ def check_env(config: str | None) -> None:
     if bq_project:
         ok.append(f"BQ_PROJECT={bq_project}")
     else:
-        issues.append(
-            "BQ_PROJECT not set — export BQ_PROJECT=your-gcp-project"
-        )
+        issues.append("BQ_PROJECT not set — export BQ_PROJECT=your-gcp-project")
 
     # GCP auth
     try:

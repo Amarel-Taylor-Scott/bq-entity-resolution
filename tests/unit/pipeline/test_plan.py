@@ -9,6 +9,7 @@ from bq_entity_resolution.stages.base import Stage, TableRef
 
 # -- Dummy stage --
 
+
 class DummyStage(Stage):
     def __init__(self, name, inputs=None, outputs=None, sql="SELECT 1"):
         self._name = name
@@ -79,13 +80,15 @@ class TestPipelinePlan:
     def _make_plan(self, n_stages=2):
         stages = []
         for i in range(n_stages):
-            stages.append(StagePlan(
-                stage_name=f"stage_{i}",
-                sql_expressions=(SQLExpression.from_raw(f"SELECT {i}"),),
-                inputs={},
-                outputs={},
-                dependencies=(),
-            ))
+            stages.append(
+                StagePlan(
+                    stage_name=f"stage_{i}",
+                    sql_expressions=(SQLExpression.from_raw(f"SELECT {i}"),),
+                    inputs={},
+                    outputs={},
+                    dependencies=(),
+                )
+            )
         return PipelinePlan(stages=tuple(stages))
 
     def test_stage_names(self):

@@ -624,9 +624,7 @@ class TestBigQueryClientCostCeiling:
 
             from bq_entity_resolution.clients.bigquery import BigQueryClient
 
-            client = BigQueryClient(
-                project="test", max_bytes_billed=10_000_000_000
-            )
+            client = BigQueryClient(project="test", max_bytes_billed=10_000_000_000)
             config = client._make_job_config("test_label")
 
             assert config.maximum_bytes_billed == 10_000_000_000
@@ -1017,16 +1015,12 @@ class TestPipelineRunInfrastructure:
 
     def test_execution_config_max_cost_bytes_in_pipeline_config(self):
         """PipelineConfig.execution.max_cost_bytes should be accessible."""
-        config = _minimal_config(
-            execution={"max_cost_bytes": 25_000_000_000}
-        )
+        config = _minimal_config(execution={"max_cost_bytes": 25_000_000_000})
         assert config.execution.max_cost_bytes == 25_000_000_000
 
     def test_execution_config_query_timeout_in_pipeline_config(self):
         """PipelineConfig.execution.query_timeout_seconds should be accessible."""
-        config = _minimal_config(
-            execution={"query_timeout_seconds": 300}
-        )
+        config = _minimal_config(execution={"query_timeout_seconds": 300})
         assert config.execution.query_timeout_seconds == 300
 
     def test_pipeline_run_with_health_probe_enabled(self, tmp_path: Path):
@@ -1136,7 +1130,8 @@ class TestPipelineLockEdgeCases:
         """Custom TTL should be stored."""
         client = MagicMock()
         lock = PipelineLock(
-            client, "p.d.locks",
+            client,
+            "p.d.locks",
             ttl_minutes=60,
             retry_seconds=5,
             max_wait_seconds=120,
@@ -1264,7 +1259,8 @@ class TestPipelineLockEdgePaths:
         # MERGE succeeds, but verify returns empty rows → retry
         client.execute_and_fetch.return_value = []
         lock = PipelineLock(
-            client, "p.d.locks",
+            client,
+            "p.d.locks",
             max_wait_seconds=0,  # Immediate timeout
         )
         with pytest.raises(PipelineAbortError, match="Could not acquire lock"):
@@ -1275,7 +1271,8 @@ class TestPipelineLockEdgePaths:
         client = MagicMock()
         client.execute_and_fetch.return_value = []
         lock = PipelineLock(
-            client, "p.d.locks",
+            client,
+            "p.d.locks",
             max_wait_seconds=0,
         )
         with pytest.raises(PipelineAbortError, match="unknown"):
@@ -1295,9 +1292,7 @@ class TestPipelineLockEdgePaths:
     def test_refresh_with_fencing_token_includes_guard(self):
         """refresh() after acquire() should include fencing_token in WHERE."""
         client = MagicMock()
-        client.execute_and_fetch.return_value = [
-            {"lock_holder": None, "fencing_token": 42}
-        ]
+        client.execute_and_fetch.return_value = [{"lock_holder": None, "fencing_token": 42}]
         lock = PipelineLock(client, "p.d.locks")
         # Simulate acquired state
         lock._fencing_token = 42
@@ -1346,7 +1341,8 @@ class TestPipelineLockEdgePaths:
 
         client.execute.side_effect = mock_execute
         lock = PipelineLock(
-            client, "p.d.locks",
+            client,
+            "p.d.locks",
             max_wait_seconds=0,
         )
         holder_id = lock.holder_id

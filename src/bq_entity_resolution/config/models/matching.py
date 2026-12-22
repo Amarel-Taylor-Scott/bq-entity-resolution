@@ -60,8 +60,7 @@ class ComparisonLevelDef(BaseModel):
     def _validate_sql_expr_safe(cls, v: str | None) -> str | None:
         if v is not None and _SQL_INJECTION_PATTERN.search(v):
             raise ValueError(
-                "sql_expr contains disallowed SQL pattern "
-                "(semicolons, comments, or DDL keywords)"
+                "sql_expr contains disallowed SQL pattern (semicolons, comments, or DDL keywords)"
             )
         return v
 
@@ -168,6 +167,7 @@ class ThresholdConfig(BaseModel):
     def _deprecate_weighted_sum(cls, v: str) -> str:
         if v == "weighted_sum":
             import warnings
+
             warnings.warn(
                 "threshold.method='weighted_sum' is deprecated and identical to 'sum'. "
                 "Use 'sum' instead.",
@@ -201,9 +201,9 @@ class HardNegativeDef(BaseModel):
     action: Literal["disqualify", "penalize"] = "disqualify"
     penalty: float = 0.0
     sql: str | None = None  # raw SQL condition override
-    severity: Literal[
-        "hn1_critical", "hn2_structural", "hn3_identity", "hn4_contextual"
-    ] = "hn2_structural"
+    severity: Literal["hn1_critical", "hn2_structural", "hn3_identity", "hn4_contextual"] = (
+        "hn2_structural"
+    )
     entity_type_condition: str | None = None  # e.g. "personal", "business"
     category: str = "general"  # grouping label for reporting
     requires_overrides: int = 0  # For hn4: N strong positives needed to override
@@ -269,6 +269,7 @@ class HardPositiveDef(BaseModel):
         if v < 0:
             raise ValueError("Hard positive boost must be >= 0")
         return v
+
     sql: str | None = None  # raw SQL condition override
     entity_type_condition: str | None = None
     category: str = "general"
@@ -354,8 +355,7 @@ class ScoreBandDef(BaseModel):
     def _min_le_max(self) -> ScoreBandDef:
         if self.min_score > self.max_score:
             raise ValueError(
-                f"Band '{self.name}': min_score ({self.min_score}) "
-                f"> max_score ({self.max_score})"
+                f"Band '{self.name}': min_score ({self.min_score}) > max_score ({self.max_score})"
             )
         return self
 

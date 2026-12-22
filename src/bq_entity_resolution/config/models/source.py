@@ -21,12 +21,31 @@ __all__ = [
 ]
 
 # Valid BigQuery column types
-_VALID_BQ_TYPES = frozenset({
-    "STRING", "BYTES", "INT64", "INTEGER", "FLOAT64", "FLOAT",
-    "NUMERIC", "BIGNUMERIC", "DECIMAL", "BIGDECIMAL",
-    "BOOL", "BOOLEAN", "TIMESTAMP", "DATE", "TIME", "DATETIME",
-    "GEOGRAPHY", "JSON", "STRUCT", "ARRAY", "RECORD",
-})
+_VALID_BQ_TYPES = frozenset(
+    {
+        "STRING",
+        "BYTES",
+        "INT64",
+        "INTEGER",
+        "FLOAT64",
+        "FLOAT",
+        "NUMERIC",
+        "BIGNUMERIC",
+        "DECIMAL",
+        "BIGDECIMAL",
+        "BOOL",
+        "BOOLEAN",
+        "TIMESTAMP",
+        "DATE",
+        "TIME",
+        "DATETIME",
+        "GEOGRAPHY",
+        "JSON",
+        "STRUCT",
+        "ARRAY",
+        "RECORD",
+    }
+)
 
 
 class ColumnMapping(BaseModel):
@@ -49,8 +68,7 @@ class ColumnMapping(BaseModel):
         base = v.split("<")[0].split("(")[0].strip().upper()
         if base not in _VALID_BQ_TYPES:
             raise ValueError(
-                f"Unknown BigQuery type: {v!r}. "
-                f"Valid types: {', '.join(sorted(_VALID_BQ_TYPES))}"
+                f"Unknown BigQuery type: {v!r}. Valid types: {', '.join(sorted(_VALID_BQ_TYPES))}"
             )
         return v
 
@@ -178,9 +196,7 @@ class SourceConfig(BaseModel):
         if v < 1:
             raise ValueError("batch_size must be >= 1")
         if v > 100_000_000:
-            raise ValueError(
-                f"batch_size must be <= 100,000,000, got {v:,}"
-            )
+            raise ValueError(f"batch_size must be <= 100,000,000, got {v:,}")
         return v
 
     @field_validator("columns")
@@ -196,6 +212,7 @@ class SourceConfig(BaseModel):
     def _validate_column_names(self) -> SourceConfig:
         """Validate that column names are safe SQL identifiers."""
         from bq_entity_resolution.sql.utils import validate_identifier
+
         for col in self.columns:
             try:
                 validate_identifier(col.name, "column name")
@@ -254,12 +271,14 @@ class SourceConfig(BaseModel):
                 if col_def.name in exclude:
                     continue
                 role = detect_role(col_def.name) if auto_roles else None
-                columns.append(ColumnMapping(
-                    name=col_def.name,
-                    type=col_def.type,
-                    role=role,
-                    nullable=col_def.nullable,
-                ))
+                columns.append(
+                    ColumnMapping(
+                        name=col_def.name,
+                        type=col_def.type,
+                        role=role,
+                        nullable=col_def.nullable,
+                    )
+                )
                 # Auto-detect partition column
                 if col_def.type in ("TIMESTAMP", "DATE", "DATETIME"):
                     if col_def.name == updated_at:

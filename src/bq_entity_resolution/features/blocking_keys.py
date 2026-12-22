@@ -30,9 +30,7 @@ def farm_fingerprint_concat(inputs: list[str], **_: Any) -> str:
     l.last_name = r.last_name AND l.dob = r.dob because BQ
     evaluates one INT64 comparison instead of two STRING comparisons.
     """
-    parts = ", '||', ".join(
-        f"COALESCE(CAST({c} AS STRING), '')" for c in inputs
-    )
+    parts = ", '||', ".join(f"COALESCE(CAST({c} AS STRING), '')" for c in inputs)
     return f"FARM_FINGERPRINT(CONCAT({parts}))"
 
 

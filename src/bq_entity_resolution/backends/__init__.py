@@ -19,12 +19,15 @@ def get_backend(name: str, **kwargs: Any) -> Backend:
     """
     if name == "bigquery":
         from bq_entity_resolution.backends.bigquery import BigQueryBackend
+
         return BigQueryBackend(**kwargs)
     elif name == "duckdb":
         from bq_entity_resolution.backends.duckdb import DuckDBBackend
+
         return DuckDBBackend(**kwargs)
     elif name == "bqemulator":
         from bq_entity_resolution.backends.bqemulator import BQEmulatorBackend
+
         return BQEmulatorBackend(**kwargs)
     else:
         raise ValueError(f"Unknown backend: {name}")

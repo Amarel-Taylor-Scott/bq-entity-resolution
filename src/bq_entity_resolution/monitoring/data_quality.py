@@ -73,14 +73,10 @@ class DataQualityScorer:
         for col, rate in (placeholder_rates or {}).items():
             if rate > 0.20:
                 ph_deductions += 25
-                details.append(
-                    f"Placeholder rate {rate:.1%} for '{col}' (>20%: -25 pts)"
-                )
+                details.append(f"Placeholder rate {rate:.1%} for '{col}' (>20%: -25 pts)")
             elif rate > 0.05:
                 ph_deductions += 10
-                details.append(
-                    f"Placeholder rate {rate:.1%} for '{col}' (>5%: -10 pts)"
-                )
+                details.append(f"Placeholder rate {rate:.1%} for '{col}' (>5%: -10 pts)")
         components["placeholder"] = max(0, 100 - ph_deductions)
         score -= ph_deductions
 
@@ -89,14 +85,10 @@ class DataQualityScorer:
         for col, rate in (null_rates or {}).items():
             if rate > 0.50:
                 null_deductions += 15
-                details.append(
-                    f"Null rate {rate:.1%} for '{col}' (>50%: -15 pts)"
-                )
+                details.append(f"Null rate {rate:.1%} for '{col}' (>50%: -15 pts)")
             elif rate > 0.10:
                 null_deductions += 5
-                details.append(
-                    f"Null rate {rate:.1%} for '{col}' (>10%: -5 pts)"
-                )
+                details.append(f"Null rate {rate:.1%} for '{col}' (>10%: -5 pts)")
         components["null_rates"] = max(0, 100 - null_deductions)
         score -= null_deductions
 
@@ -109,29 +101,17 @@ class DataQualityScorer:
 
             if rr < 0.50:
                 blocking_deductions += 25
-                details.append(
-                    f"Blocking reduction {rr:.1%} for tier '{tier}'"
-                    f" (<50%: -25 pts)"
-                )
+                details.append(f"Blocking reduction {rr:.1%} for tier '{tier}' (<50%: -25 pts)")
             elif rr < 0.90:
                 blocking_deductions += 10
-                details.append(
-                    f"Blocking reduction {rr:.1%} for tier '{tier}'"
-                    f" (<90%: -10 pts)"
-                )
+                details.append(f"Blocking reduction {rr:.1%} for tier '{tier}' (<90%: -10 pts)")
 
             if max_bucket > 10000:
                 blocking_deductions += 15
-                details.append(
-                    f"Max bucket size {max_bucket:,} for tier '{tier}'"
-                    f" (>10K: -15 pts)"
-                )
+                details.append(f"Max bucket size {max_bucket:,} for tier '{tier}' (>10K: -15 pts)")
             elif max_bucket > 1000:
                 blocking_deductions += 5
-                details.append(
-                    f"Max bucket size {max_bucket:,} for tier '{tier}'"
-                    f" (>1K: -5 pts)"
-                )
+                details.append(f"Max bucket size {max_bucket:,} for tier '{tier}' (>1K: -5 pts)")
 
         components["blocking"] = max(0, 100 - blocking_deductions)
         score -= blocking_deductions

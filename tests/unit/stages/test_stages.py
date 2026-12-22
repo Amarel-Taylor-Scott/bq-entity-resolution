@@ -4,7 +4,6 @@ These tests verify that stages produce valid SQL using the builders,
 without requiring BigQuery or DuckDB.
 """
 
-
 from bq_entity_resolution.stages.base import Stage
 from bq_entity_resolution.stages.blocking import BlockingStage
 from bq_entity_resolution.stages.features import FeatureEngineeringStage
@@ -18,12 +17,14 @@ from bq_entity_resolution.stages.staging import StagingStage
 
 # -- Minimal config fixture --
 
+
 def _make_minimal_config():
     """Create a minimal PipelineConfig-like object for testing stages.
 
     Uses a simple namespace to avoid importing the full config schema
     (which would pull in many dependencies).
     """
+
     class NS:
         def __init__(self, **kw):
             for k, v in kw.items():
@@ -212,15 +213,9 @@ def _make_minimal_config():
     config.enabled_tiers = enabled_tiers
 
     # Effective signal merging (global + tier)
-    config.effective_hard_negatives = lambda t: list(
-        getattr(t, "hard_negatives", [])
-    )
-    config.effective_hard_positives = lambda t: list(
-        getattr(t, "hard_positives", [])
-    )
-    config.effective_soft_signals = lambda t: list(
-        getattr(t, "soft_signals", [])
-    )
+    config.effective_hard_negatives = lambda t: list(getattr(t, "hard_negatives", []))
+    config.effective_hard_positives = lambda t: list(getattr(t, "hard_positives", []))
+    config.effective_soft_signals = lambda t: list(getattr(t, "soft_signals", []))
 
     return config, source, tier
 

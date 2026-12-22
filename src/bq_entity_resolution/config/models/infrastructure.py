@@ -39,8 +39,8 @@ __all__ = [
 # Project & environment
 # ---------------------------------------------------------------------------
 
-_VALID_BQ_PROJECT = re.compile(r'^[a-zA-Z0-9_-]+$')
-_VALID_BQ_DATASET = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')
+_VALID_BQ_PROJECT = re.compile(r"^[a-zA-Z0-9_-]+$")
+_VALID_BQ_DATASET = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*$")
 
 
 class ProjectConfig(BaseModel):
@@ -62,9 +62,7 @@ class ProjectConfig(BaseModel):
         if not v or not v.strip():
             raise ValueError("must be a non-empty string")
         if len(v) > 128:
-            raise ValueError(
-                f"pipeline name must be <= 128 characters, got {len(v)}"
-            )
+            raise ValueError(f"pipeline name must be <= 128 characters, got {len(v)}")
         return v
 
     @field_validator("bq_project")
@@ -83,8 +81,11 @@ class ProjectConfig(BaseModel):
         return v
 
     @field_validator(
-        "bq_dataset_bronze", "bq_dataset_silver", "bq_dataset_gold",
-        "watermark_dataset", "udf_dataset",
+        "bq_dataset_bronze",
+        "bq_dataset_silver",
+        "bq_dataset_gold",
+        "watermark_dataset",
+        "udf_dataset",
     )
     @classmethod
     def _validate_dataset_name(cls, v: str) -> str:
@@ -104,6 +105,7 @@ class ProjectConfig(BaseModel):
 # ---------------------------------------------------------------------------
 # Embeddings & LSH
 # ---------------------------------------------------------------------------
+
 
 class LSHConfig(BaseModel):
     """Locality-Sensitive Hashing configuration for embedding-based blocking."""
@@ -144,6 +146,7 @@ class EmbeddingConfig(BaseModel):
 # Incremental processing
 # ---------------------------------------------------------------------------
 
+
 class PartitionCursorConfig(BaseModel):
     """A partition-aware cursor dimension for scan optimization.
 
@@ -176,6 +179,7 @@ class PartitionCursorConfig(BaseModel):
     @classmethod
     def _validate_column_identifier(cls, v: str) -> str:
         from bq_entity_resolution.sql.utils import validate_identifier
+
         validate_identifier(v, context="partition cursor column")
         return v
 
@@ -183,6 +187,7 @@ class PartitionCursorConfig(BaseModel):
     def _equality_requires_value(self) -> Self:
         if self.strategy == "equality" and self.value is None:
             import warnings
+
             warnings.warn(
                 f"PartitionCursorConfig for column '{self.column}' uses "
                 f"strategy='equality' but has no value set. "
@@ -225,6 +230,7 @@ class HashCursorConfig(BaseModel):
     @classmethod
     def _validate_column_identifier(cls, v: str) -> str:
         from bq_entity_resolution.sql.utils import validate_identifier
+
         validate_identifier(v, context="hash cursor column")
         return v
 
@@ -272,6 +278,7 @@ class IncrementalConfig(BaseModel):
     @classmethod
     def _non_empty_cursor_columns(cls, v: list[str]) -> list[str]:
         from bq_entity_resolution.sql.utils import validate_identifier
+
         if not v:
             raise ValueError(
                 "cursor_columns must not be empty when incremental processing is enabled"
@@ -293,9 +300,7 @@ class IncrementalConfig(BaseModel):
         if v < 1:
             raise ValueError("batch_size must be >= 1")
         if v > 100_000_000:
-            raise ValueError(
-                f"batch_size must be <= 100,000,000, got {v:,}"
-            )
+            raise ValueError(f"batch_size must be <= 100,000,000, got {v:,}")
         return v
 
     @field_validator("drain_max_iterations")
@@ -309,6 +314,7 @@ class IncrementalConfig(BaseModel):
 # ---------------------------------------------------------------------------
 # Monitoring
 # ---------------------------------------------------------------------------
+
 
 class MetricsConfig(BaseModel):
     """Pipeline metrics collection configuration."""
@@ -442,6 +448,7 @@ class MonitoringConfig(BaseModel):
 # Scale
 # ---------------------------------------------------------------------------
 
+
 class ScaleConfig(BaseModel):
     """Scale optimizations for high-volume processing (5-10M+ records/day).
 
@@ -474,9 +481,7 @@ class ScaleConfig(BaseModel):
 
     # Staging tables
     staging_partition_by: str | None = None  # e.g. "DATE(source_updated_at)"
-    staging_clustering: list[str] = Field(
-        default_factory=lambda: ["entity_uid"]
-    )
+    staging_clustering: list[str] = Field(default_factory=lambda: ["entity_uid"])
 
     # Featured tables
     featured_partition_by: str | None = None
@@ -484,30 +489,28 @@ class ScaleConfig(BaseModel):
 
     # Candidate pair tables
     candidates_partition_by: str | None = None
-    candidates_clustering: list[str] = Field(
-        default_factory=lambda: ["l_entity_uid"]
-    )
+    candidates_clustering: list[str] = Field(default_factory=lambda: ["l_entity_uid"])
 
     # Match result tables
     matches_partition_by: str | None = None  # e.g. "DATE(matched_at)"
-    matches_clustering: list[str] = Field(
-        default_factory=lambda: ["l_entity_uid", "r_entity_uid"]
-    )
+    matches_clustering: list[str] = Field(default_factory=lambda: ["l_entity_uid", "r_entity_uid"])
 
     # Canonical index
     canonical_index_partition_by: str | None = None
-    canonical_index_clustering: list[str] = Field(
-        default_factory=lambda: ["entity_uid"]
-    )
+    canonical_index_clustering: list[str] = Field(default_factory=lambda: ["entity_uid"])
 
     @field_validator(
-        "staging_partition_by", "featured_partition_by", "candidates_partition_by",
-        "matches_partition_by", "canonical_index_partition_by",
+        "staging_partition_by",
+        "featured_partition_by",
+        "candidates_partition_by",
+        "matches_partition_by",
+        "canonical_index_partition_by",
     )
     @classmethod
     def _validate_partition_by_safe(cls, v: str | None) -> str | None:
         if v is not None:
             import re
+
             _pattern = re.compile(
                 r";\s*|--\s|/\*|\bDROP\b|\bALTER\b|\bCREATE\b|\bTRUNCATE\b|\bGRANT\b|\bREVOKE\b",
                 re.IGNORECASE,
@@ -530,16 +533,18 @@ class ScaleConfig(BaseModel):
         return v
 
     @field_validator(
-        "staging_clustering", "featured_table_clustering", "candidates_clustering",
-        "matches_clustering", "canonical_index_clustering",
+        "staging_clustering",
+        "featured_table_clustering",
+        "candidates_clustering",
+        "matches_clustering",
+        "canonical_index_clustering",
     )
     @classmethod
     def _max_four_clustering_columns(cls, v: list[str]) -> list[str]:
         from bq_entity_resolution.sql.utils import validate_identifier
+
         if len(v) > 4:
-            raise ValueError(
-                f"BigQuery allows max 4 clustering columns, got {len(v)}"
-            )
+            raise ValueError(f"BigQuery allows max 4 clustering columns, got {len(v)}")
         for col in v:
             validate_identifier(col, context="clustering column")
         return v
@@ -548,6 +553,7 @@ class ScaleConfig(BaseModel):
 # ---------------------------------------------------------------------------
 # Execution control
 # ---------------------------------------------------------------------------
+
 
 class ExecutionConfig(BaseModel):
     """Pipeline execution control.
@@ -627,6 +633,7 @@ class ExecutionConfig(BaseModel):
 # ---------------------------------------------------------------------------
 # Deployment / K8s
 # ---------------------------------------------------------------------------
+
 
 class HealthProbeConfig(BaseModel):
     """File-based health probe for Kubernetes liveness/readiness checks.

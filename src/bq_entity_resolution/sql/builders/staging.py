@@ -51,6 +51,7 @@ _VALID_JOIN_TYPES = frozenset({"LEFT", "INNER", "CROSS", "RIGHT"})
 @dataclass(frozen=True)
 class JoinDef:
     """A supplemental join for staging."""
+
     table: str
     on: str
     type: str = "LEFT"
@@ -62,8 +63,7 @@ class JoinDef:
             validate_identifier(self.alias, "join alias")
         if self.type not in _VALID_JOIN_TYPES:
             raise ValueError(
-                f"Invalid join type: {self.type!r}. "
-                f"Must be one of {sorted(_VALID_JOIN_TYPES)}."
+                f"Invalid join type: {self.type!r}. Must be one of {sorted(_VALID_JOIN_TYPES)}."
             )
 
 
@@ -75,6 +75,7 @@ class PartitionCursor:
     timestamp (e.g. state, region, policy_year), adding partition
     cursors generates AND predicates that enable partition pruning.
     """
+
     column: str
     value: Any
     strategy: str = "range"  # "range", "equality", "in_list"
@@ -94,6 +95,7 @@ class HashCursor:
     watermark tuple, enabling clean batch boundaries even when the
     primary cursor (e.g., date) has millions of records per value.
     """
+
     column: str
     modulus: int = 1000
     alias: str = "_hash_partition"
@@ -106,6 +108,7 @@ class HashCursor:
 @dataclass(frozen=True)
 class StagingParams:
     """Parameters for staging SQL generation."""
+
     target_table: str
     source_name: str
     source_table: str
@@ -169,10 +172,7 @@ def _build_ordered_watermark(
 
         fv = format_watermark_value(vals[depth])
         if depth == 0 and grace_period_hours and grace_period_hours > 0:
-            gt_part = (
-                f"{cols[depth]} > TIMESTAMP_SUB({fv}, "
-                f"INTERVAL {grace_period_hours} HOUR)"
-            )
+            gt_part = f"{cols[depth]} > TIMESTAMP_SUB({fv}, INTERVAL {grace_period_hours} HOUR)"
         else:
             gt_part = f"{cols[depth]} > {fv}"
 
@@ -266,8 +266,7 @@ def build_staging_sql(params: StagingParams) -> SQLExpression:
     if params.hash_cursor:
         hc = params.hash_cursor
         parts.append(
-            f"  MOD(FARM_FINGERPRINT(CAST({hc.column} AS STRING)), {hc.modulus}) "
-            f"AS {hc.alias},"
+            f"  MOD(FARM_FINGERPRINT(CAST({hc.column} AS STRING)), {hc.modulus}) AS {hc.alias},"
         )
 
     # Metadata columns
@@ -296,7 +295,8 @@ def build_staging_sql(params: StagingParams) -> SQLExpression:
             # 3+ cols: c1>w1 OR (c1=w1 AND (c2>w2 OR ...))
             parts.append("AND (")
             wm_clause = _build_ordered_watermark(
-                params.watermark, params.grace_period_hours,
+                params.watermark,
+                params.grace_period_hours,
             )
             parts.append(f"  {wm_clause}")
             parts.append(")")

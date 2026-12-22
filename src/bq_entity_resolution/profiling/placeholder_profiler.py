@@ -166,15 +166,15 @@ class PlaceholderProfiler:
         findings: list[PlaceholderFinding] = []
 
         for row in known_rows:
-            findings.append(PlaceholderFinding(
-                column_name=row.get("column_name", ""),
-                value=row.get("value", ""),
-                count=int(row.get("match_count", 0)),
-                pattern_type="known",
-                suggestion=(
-                    f"Already detected by built-in {row.get('role', '')} pattern"
-                ),
-            ))
+            findings.append(
+                PlaceholderFinding(
+                    column_name=row.get("column_name", ""),
+                    value=row.get("value", ""),
+                    count=int(row.get("match_count", 0)),
+                    pattern_type="known",
+                    suggestion=(f"Already detected by built-in {row.get('role', '')} pattern"),
+                )
+            )
 
         known_values = {(f.column_name, f.value) for f in findings}
 
@@ -184,16 +184,18 @@ class PlaceholderProfiler:
             if (col, val) in known_values:
                 continue
             freq = float(row.get("frequency_ratio", 0))
-            findings.append(PlaceholderFinding(
-                column_name=col,
-                value=val,
-                count=int(row.get("match_count", 0)),
-                pattern_type="suspected",
-                suggestion=(
-                    f"High frequency ({freq:.2%}) — consider adding to "
-                    f"custom_patterns if non-informative"
-                ),
-            ))
+            findings.append(
+                PlaceholderFinding(
+                    column_name=col,
+                    value=val,
+                    count=int(row.get("match_count", 0)),
+                    pattern_type="suspected",
+                    suggestion=(
+                        f"High frequency ({freq:.2%}) — consider adding to "
+                        f"custom_patterns if non-informative"
+                    ),
+                )
+            )
 
         return findings
 
@@ -226,17 +228,12 @@ class PlaceholderProfiler:
         if known:
             lines.append(f"\nKnown Placeholders ({len(known)} found):")
             for f in known[:20]:
-                lines.append(
-                    f"  {f.column_name}: '{f.value}' (count={f.count:,})"
-                )
+                lines.append(f"  {f.column_name}: '{f.value}' (count={f.count:,})")
 
         if suspected:
             lines.append(f"\nSuspected Placeholders ({len(suspected)} found):")
             for f in suspected[:20]:
-                lines.append(
-                    f"  {f.column_name}: '{f.value}'"
-                    f" (count={f.count:,}) — {f.suggestion}"
-                )
+                lines.append(f"  {f.column_name}: '{f.value}' (count={f.count:,}) — {f.suggestion}")
 
         if not known and not suspected:
             lines.append("\nNo placeholder values detected.")

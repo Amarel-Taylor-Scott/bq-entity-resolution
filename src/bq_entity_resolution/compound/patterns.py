@@ -11,7 +11,13 @@ CONJUNCTIONS: tuple[str, ...] = ("AND", "&", "+")
 
 # Title prefixes commonly seen in compound records
 TITLE_PREFIXES: tuple[str, ...] = (
-    "MR", "MRS", "MS", "MISS", "DR", "PROF", "REV",
+    "MR",
+    "MRS",
+    "MS",
+    "MISS",
+    "DR",
+    "PROF",
+    "REV",
 )
 
 # Suffixes indicating a family/household record

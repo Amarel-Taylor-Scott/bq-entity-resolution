@@ -44,33 +44,21 @@ class TestBQEmulatorBasics:
 
     def test_create_and_query_table(self, bqemu):
         bqemu.execute(
-            "CREATE OR REPLACE TABLE `test-project.test_dataset.emu_test` "
-            "(id STRING, name STRING)"
+            "CREATE OR REPLACE TABLE `test-project.test_dataset.emu_test` (id STRING, name STRING)"
         )
-        bqemu.execute(
-            "INSERT INTO `test-project.test_dataset.emu_test` VALUES ('1', 'Alice')"
-        )
-        rows = bqemu.execute_and_fetch(
-            "SELECT * FROM `test-project.test_dataset.emu_test`"
-        )
+        bqemu.execute("INSERT INTO `test-project.test_dataset.emu_test` VALUES ('1', 'Alice')")
+        rows = bqemu.execute_and_fetch("SELECT * FROM `test-project.test_dataset.emu_test`")
         assert len(rows) >= 1
 
     def test_table_exists(self, bqemu):
-        bqemu.execute(
-            "CREATE OR REPLACE TABLE `test-project.test_dataset.exists_test` "
-            "(id STRING)"
-        )
+        bqemu.execute("CREATE OR REPLACE TABLE `test-project.test_dataset.exists_test` (id STRING)")
         assert bqemu.table_exists("test-project.test_dataset.exists_test")
         assert not bqemu.table_exists("test-project.test_dataset.nonexistent_table")
 
     def test_row_count(self, bqemu):
+        bqemu.execute("CREATE OR REPLACE TABLE `test-project.test_dataset.count_test` (id STRING)")
         bqemu.execute(
-            "CREATE OR REPLACE TABLE `test-project.test_dataset.count_test` "
-            "(id STRING)"
-        )
-        bqemu.execute(
-            "INSERT INTO `test-project.test_dataset.count_test` "
-            "VALUES ('a'), ('b'), ('c')"
+            "INSERT INTO `test-project.test_dataset.count_test` VALUES ('a'), ('b'), ('c')"
         )
         count = bqemu.row_count("test-project.test_dataset.count_test")
         assert count == 3
@@ -88,9 +76,7 @@ class TestBQEmulatorFunctions:
         assert rows[0]["s"] == "R163"
 
     def test_regexp_replace(self, bqemu):
-        rows = bqemu.execute_and_fetch(
-            r"SELECT REGEXP_REPLACE('abc123', r'[0-9]', '') AS cleaned"
-        )
+        rows = bqemu.execute_and_fetch(r"SELECT REGEXP_REPLACE('abc123', r'[0-9]', '') AS cleaned")
         assert rows[0]["cleaned"] == "abc"
 
     def test_qualify_clause(self, bqemu):
@@ -111,9 +97,7 @@ class TestBQEmulatorFunctions:
 
 class TestBQEmulatorGeo:
     def test_st_geogpoint(self, bqemu):
-        rows = bqemu.execute_and_fetch(
-            "SELECT ST_GEOGPOINT(-122.4194, 37.7749) AS pt"
-        )
+        rows = bqemu.execute_and_fetch("SELECT ST_GEOGPOINT(-122.4194, 37.7749) AS pt")
         assert rows[0]["pt"] is not None
 
     def test_st_distance(self, bqemu):

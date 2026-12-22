@@ -3,6 +3,7 @@
 Each preset function should generate a valid PipelineConfig with
 the correct project settings, matching tiers, features, and link_type.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -781,7 +782,8 @@ class TestAllPresetsGenerateValidConfig:
 
     def test_telecom_valid(self):
         config = telecom_subscriber_preset(
-            bq_project="p", source_table="p.d.t",
+            bq_project="p",
+            source_table="p.d.t",
             columns=self._minimal_columns("telecom"),
         )
         assert config.version == "1.0"
@@ -789,7 +791,8 @@ class TestAllPresetsGenerateValidConfig:
 
     def test_logistics_valid(self):
         config = logistics_carrier_preset(
-            bq_project="p", source_table="p.d.t",
+            bq_project="p",
+            source_table="p.d.t",
             columns=self._minimal_columns("logistics"),
         )
         assert config.version == "1.0"
@@ -797,7 +800,8 @@ class TestAllPresetsGenerateValidConfig:
 
     def test_retail_valid(self):
         config = retail_customer_preset(
-            bq_project="p", source_table="p.d.t",
+            bq_project="p",
+            source_table="p.d.t",
             columns=self._minimal_columns("retail"),
         )
         assert config.version == "1.0"
@@ -805,7 +809,8 @@ class TestAllPresetsGenerateValidConfig:
 
     def test_real_estate_valid(self):
         config = real_estate_property_preset(
-            bq_project="p", source_table="p.d.t",
+            bq_project="p",
+            source_table="p.d.t",
             columns=self._minimal_columns("real_estate"),
         )
         assert config.version == "1.0"
@@ -813,7 +818,8 @@ class TestAllPresetsGenerateValidConfig:
 
     def test_public_sector_valid(self):
         config = public_sector_preset(
-            bq_project="p", source_table="p.d.t",
+            bq_project="p",
+            source_table="p.d.t",
             columns=self._minimal_columns("public_sector"),
         )
         assert config.version == "1.0"
@@ -821,7 +827,8 @@ class TestAllPresetsGenerateValidConfig:
 
     def test_education_valid(self):
         config = education_student_preset(
-            bq_project="p", source_table="p.d.t",
+            bq_project="p",
+            source_table="p.d.t",
             columns=self._minimal_columns("education"),
         )
         assert config.version == "1.0"
@@ -829,7 +836,8 @@ class TestAllPresetsGenerateValidConfig:
 
     def test_travel_valid(self):
         config = travel_guest_preset(
-            bq_project="p", source_table="p.d.t",
+            bq_project="p",
+            source_table="p.d.t",
             columns=self._minimal_columns("travel"),
         )
         assert config.version == "1.0"
@@ -837,7 +845,8 @@ class TestAllPresetsGenerateValidConfig:
 
     def test_vendor_master_valid(self):
         config = vendor_master_preset(
-            bq_project="p", source_table="p.d.t",
+            bq_project="p",
+            source_table="p.d.t",
             columns=self._minimal_columns("vendor_master"),
         )
         assert config.version == "1.0"
@@ -845,7 +854,8 @@ class TestAllPresetsGenerateValidConfig:
 
     def test_identity_fraud_valid(self):
         config = identity_fraud_preset(
-            bq_project="p", source_table="p.d.t",
+            bq_project="p",
+            source_table="p.d.t",
             columns=self._minimal_columns("identity_fraud"),
         )
         assert config.version == "1.0"

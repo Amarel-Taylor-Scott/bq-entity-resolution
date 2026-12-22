@@ -13,8 +13,10 @@ from bq_entity_resolution.stages.reconciliation import (
 
 # -- Minimal config fixture --
 
+
 def _make_config():
     """Create a minimal config-like object for testing canonical stages."""
+
     class NS:
         def __init__(self, **kw):
             for k, v in kw.items():

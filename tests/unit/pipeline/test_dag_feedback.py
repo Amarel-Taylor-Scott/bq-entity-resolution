@@ -5,6 +5,7 @@ from bq_entity_resolution.pipeline.dag import build_pipeline_dag
 
 def _make_config_with_feedback():
     """Build a minimal config with active learning + label feedback enabled."""
+
     class NS:
         def __init__(self, **kw):
             for k, v in kw.items():
@@ -53,15 +54,23 @@ def _make_config_with_feedback():
     blocking_config = NS(paths=[blocking_path], cross_batch=False)
 
     comp1 = NS(
-        name="name_exact", method="exact",
-        left="first_name", right="first_name",
-        weight=2.0, params=None, tf_enabled=False,
-        tf_column="", tf_minimum_u=0.01, levels=[],
+        name="name_exact",
+        method="exact",
+        left="first_name",
+        right="first_name",
+        weight=2.0,
+        params=None,
+        tf_enabled=False,
+        tf_column="",
+        tf_minimum_u=0.01,
+        levels=[],
     )
 
     threshold = NS(
-        method="score", min_score=1.0,
-        match_threshold=None, log_prior_odds=0.0,
+        method="score",
+        min_score=1.0,
+        match_threshold=None,
+        log_prior_odds=0.0,
         min_matching_comparisons=0,
     )
 
@@ -101,7 +110,9 @@ def _make_config_with_feedback():
         audit_trail_enabled=False,
         blocking_metrics=NS(enabled=False),
         cluster_quality=NS(
-            enabled=False, alert_max_cluster_size=100, abort_on_explosion=False,
+            enabled=False,
+            alert_max_cluster_size=100,
+            abort_on_explosion=False,
         ),
         persist_sql_log=False,
     )

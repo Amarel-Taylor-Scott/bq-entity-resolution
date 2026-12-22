@@ -69,10 +69,10 @@ def _is_script_block(sql: str) -> bool:
     """
     upper = sql.upper()
     return bool(
-        re.search(r'^\s*DECLARE\b', upper, re.MULTILINE)
-        or re.search(r'^\s*BEGIN\b', upper, re.MULTILINE)
-        or re.search(r'^\s*WHILE\b', upper, re.MULTILINE)
-        or re.search(r'^\s*SET\s+\w+\s*=', sql, re.IGNORECASE | re.MULTILINE)
+        re.search(r"^\s*DECLARE\b", upper, re.MULTILINE)
+        or re.search(r"^\s*BEGIN\b", upper, re.MULTILINE)
+        or re.search(r"^\s*WHILE\b", upper, re.MULTILINE)
+        or re.search(r"^\s*SET\s+\w+\s*=", sql, re.IGNORECASE | re.MULTILINE)
     )
 
 
@@ -107,9 +107,7 @@ class PipelineResult:
     """Result of executing a complete pipeline."""
 
     run_id: str
-    started_at: datetime = field(
-        default_factory=lambda: datetime.now(UTC)
-    )
+    started_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     finished_at: datetime | None = None
     status: str = "running"
     error: str | None = None
@@ -128,27 +126,17 @@ class PipelineResult:
 
     @property
     def completed_stages(self) -> list[str]:
-        return [
-            r.stage_name
-            for r in self.stage_results
-            if r.success and not r.skipped
-        ]
+        return [r.stage_name for r in self.stage_results if r.success and not r.skipped]
 
     @property
     def total_sql_duration_seconds(self) -> float:
         """Sum of per-query durations across all SQL log entries."""
-        return float(sum(
-            entry.get("duration_seconds", 0.0)
-            for entry in self.sql_log
-        ))
+        return float(sum(entry.get("duration_seconds", 0.0) for entry in self.sql_log))
 
     @property
     def total_bytes_billed(self) -> int:
         """Sum of bytes billed across all SQL log entries."""
-        return sum(
-            entry.get("bytes_billed", 0)
-            for entry in self.sql_log
-        )
+        return sum(entry.get("bytes_billed", 0) for entry in self.sql_log)
 
 
 class CheckpointManagerProtocol(Protocol):
@@ -157,9 +145,7 @@ class CheckpointManagerProtocol(Protocol):
     def ensure_table_exists(self) -> None: ...
     def load_completed_stages(self, run_id: str) -> set[str]: ...
     def find_resumable_run(self) -> str | None: ...
-    def mark_stage_complete(
-        self, run_id: str, stage_name: str, **kwargs: Any
-    ) -> None: ...
+    def mark_stage_complete(self, run_id: str, stage_name: str, **kwargs: Any) -> None: ...
     def mark_run_complete(self, run_id: str, **kwargs: Any) -> None: ...
 
 
@@ -243,14 +229,14 @@ class PipelineExecutor:
                 self._checkpoint.ensure_table_exists()
                 resumable_run_id = self._checkpoint.find_resumable_run()
                 if resumable_run_id:
-                    completed = self._checkpoint.load_completed_stages(
-                        resumable_run_id
-                    )
+                    completed = self._checkpoint.load_completed_stages(resumable_run_id)
                     skip_stages |= completed
                     run_id = resumable_run_id
                     logger.info(
                         "Resuming run '%s' — skipping %d completed stages: %s",
-                        run_id, len(completed), sorted(completed),
+                        run_id,
+                        len(completed),
+                        sorted(completed),
                     )
             except Exception:
                 logger.warning(
@@ -266,37 +252,31 @@ class PipelineExecutor:
         try:
             for idx, stage_plan in enumerate(plan.stages):
                 if stage_plan.stage_name in skip_stages:
-                    result.stage_results.append(StageExecutionResult(
-                        stage_name=stage_plan.stage_name,
-                        skipped=True,
-                    ))
+                    result.stage_results.append(
+                        StageExecutionResult(
+                            stage_name=stage_plan.stage_name,
+                            skipped=True,
+                        )
+                    )
                     logger.info(
                         "Skipping stage '%s' (checkpoint resume)",
                         stage_plan.stage_name,
                     )
-                    self._notify_progress(
-                        stage_plan.stage_name, idx, total_stages, "skipped"
-                    )
+                    self._notify_progress(stage_plan.stage_name, idx, total_stages, "skipped")
                     continue
 
-                self._notify_progress(
-                    stage_plan.stage_name, idx, total_stages, "running"
-                )
+                self._notify_progress(stage_plan.stage_name, idx, total_stages, "running")
                 stage_result = self._execute_stage(stage_plan, result)
                 result.stage_results.append(stage_result)
 
                 if not stage_result.success:
                     fail_detail = (
-                        f"failed after {stage_result.duration_seconds:.1f}s"
-                        f": {stage_result.error}"
+                        f"failed after {stage_result.duration_seconds:.1f}s: {stage_result.error}"
                     )
-                    self._notify_progress(
-                        stage_plan.stage_name, idx, total_stages, fail_detail
-                    )
+                    self._notify_progress(stage_plan.stage_name, idx, total_stages, fail_detail)
                     original = getattr(stage_result, "_original_exception", None)
                     raise RuntimeError(
-                        f"Stage '{stage_plan.stage_name}' failed: "
-                        f"{stage_result.error}"
+                        f"Stage '{stage_plan.stage_name}' failed: {stage_result.error}"
                     ) from original
 
                 # Check pipeline-level cost ceiling (per-query)
@@ -311,6 +291,7 @@ class PipelineExecutor:
                     from bq_entity_resolution.exceptions import (
                         PipelineCostExceededError,
                     )
+
                     raise PipelineCostExceededError(
                         f"Pipeline cumulative bytes_billed "
                         f"({self._cumulative_bytes_billed:,}) exceeds abort "
@@ -323,8 +304,7 @@ class PipelineExecutor:
                 ):
                     self._cost_alert_fired = True
                     logger.warning(
-                        "Cost alert: cumulative bytes_billed %d exceeds "
-                        "threshold %d",
+                        "Cost alert: cumulative bytes_billed %d exceeds threshold %d",
                         self._cumulative_bytes_billed,
                         self._cost_alert_threshold,
                     )
@@ -343,14 +323,16 @@ class PipelineExecutor:
                     except Exception:
                         logger.warning(
                             "Health probe update failed for stage '%s'",
-                            stage_plan.stage_name, exc_info=True,
+                            stage_plan.stage_name,
+                            exc_info=True,
                         )
 
                 # Persist checkpoint after successful stage + gates
                 if self._checkpoint:
                     try:
                         self._checkpoint.mark_stage_complete(
-                            run_id, stage_plan.stage_name,
+                            run_id,
+                            stage_plan.stage_name,
                             **self._fencing_kwargs,
                         )
                         self._checkpoint_failures = 0  # Reset on success
@@ -373,9 +355,7 @@ class PipelineExecutor:
                                 f"may be unavailable."
                             )
 
-                self._notify_progress(
-                    stage_plan.stage_name, idx, total_stages, "completed"
-                )
+                self._notify_progress(stage_plan.stage_name, idx, total_stages, "completed")
 
             result.status = "success"
 
@@ -385,9 +365,7 @@ class PipelineExecutor:
             # Mark entire run as complete in checkpoint
             if self._checkpoint:
                 try:
-                    self._checkpoint.mark_run_complete(
-                        run_id, **self._fencing_kwargs
-                    )
+                    self._checkpoint.mark_run_complete(run_id, **self._fencing_kwargs)
                 except Exception:
                     logger.error(
                         "Failed to mark run '%s' as complete in checkpoint. "
@@ -397,8 +375,7 @@ class PipelineExecutor:
                     )
 
             logger.info(
-                "Pipeline completed: %s (%.1fs, %d queries, "
-                "sql_time=%.1fs, bytes_billed=%d)",
+                "Pipeline completed: %s (%.1fs, %d queries, sql_time=%.1fs, bytes_billed=%d)",
                 run_id,
                 result.duration_seconds,
                 len(result.sql_log),
@@ -429,9 +406,7 @@ class PipelineExecutor:
         )
 
         if stage_plan.sql_count == 0:
-            logger.info(
-                "Stage '%s': no SQL to execute", stage_plan.stage_name
-            )
+            logger.info("Stage '%s': no SQL to execute", stage_plan.stage_name)
             return stage_result
 
         start = time.monotonic()
@@ -459,13 +434,9 @@ class PipelineExecutor:
 
                 # Use execute_script for BQ scripting blocks
                 if _is_script_block(sql):
-                    query_result = self.backend.execute_script(
-                        sql, label=stage_plan.stage_name
-                    )
+                    query_result = self.backend.execute_script(sql, label=stage_plan.stage_name)
                 else:
-                    query_result = self.backend.execute(
-                        sql, label=stage_plan.stage_name
-                    )
+                    query_result = self.backend.execute(sql, label=stage_plan.stage_name)
 
                 query_duration = time.monotonic() - query_start
                 log_entry["duration_seconds"] = round(query_duration, 4)
@@ -475,22 +446,20 @@ class PipelineExecutor:
 
                 # Collect job detail for job tracking persistence
                 if self._job_tracking_enabled:
-                    self._job_details.append(JobDetail(
-                        stage_name=stage_plan.stage_name,
-                        query_index=len(self._job_details),
-                        job_id=getattr(query_result, "job_id", "") or "",
-                        bytes_billed=query_result.bytes_billed,
-                        total_bytes_processed=getattr(
-                            query_result, "total_bytes_processed", 0
-                        ),
-                        slot_milliseconds=getattr(
-                            query_result, "slot_milliseconds", 0
-                        ),
-                        duration_seconds=round(query_duration, 4),
-                        rows_affected=query_result.rows_affected,
-                        started_at=log_entry["timestamp"],
-                        sql_hash=compute_sql_hash(sql),
-                    ))
+                    self._job_details.append(
+                        JobDetail(
+                            stage_name=stage_plan.stage_name,
+                            query_index=len(self._job_details),
+                            job_id=getattr(query_result, "job_id", "") or "",
+                            bytes_billed=query_result.bytes_billed,
+                            total_bytes_processed=getattr(query_result, "total_bytes_processed", 0),
+                            slot_milliseconds=getattr(query_result, "slot_milliseconds", 0),
+                            duration_seconds=round(query_duration, 4),
+                            rows_affected=query_result.rows_affected,
+                            started_at=log_entry["timestamp"],
+                            sql_hash=compute_sql_hash(sql),
+                        )
+                    )
 
                 stage_result.rows_affected += query_result.rows_affected
 
@@ -508,7 +477,8 @@ class PipelineExecutor:
                     except Exception:
                         logger.warning(
                             "Health probe update failed for stage '%s'",
-                            stage_plan.stage_name, exc_info=True,
+                            stage_plan.stage_name,
+                            exc_info=True,
                         )
 
         except Exception as e:
@@ -567,7 +537,8 @@ class PipelineExecutor:
             except Exception:
                 logger.warning(
                     "Progress callback failed for stage '%s'",
-                    stage_name, exc_info=True,
+                    stage_name,
+                    exc_info=True,
                 )
 
     def _persist_job_details(self, run_id: str) -> None:
@@ -578,27 +549,19 @@ class PipelineExecutor:
         if not self._job_tracking_enabled or not self._job_details:
             return
         if not self._job_tracking_table:
-            logger.warning(
-                "Job tracking enabled but no table configured — skipping"
-            )
+            logger.warning("Job tracking enabled but no table configured — skipping")
             return
 
         try:
             # Create table if not exists
-            create_sql = build_create_job_tracking_table_sql(
-                self._job_tracking_table
-            )
-            self.backend.execute(
-                create_sql.render(), label="job_tracking_create"
-            )
+            create_sql = build_create_job_tracking_table_sql(self._job_tracking_table)
+            self.backend.execute(create_sql.render(), label="job_tracking_create")
 
             # Insert all collected details
             insert_sql = build_insert_job_details_sql(
                 self._job_tracking_table, run_id, self._job_details
             )
-            self.backend.execute(
-                insert_sql.render(), label="job_tracking_insert"
-            )
+            self.backend.execute(insert_sql.render(), label="job_tracking_insert")
 
             logger.info(
                 "Persisted %d job details to %s",

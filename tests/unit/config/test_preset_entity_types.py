@@ -1,4 +1,5 @@
 """Tests for entity type integration in presets."""
+
 from __future__ import annotations
 
 from bq_entity_resolution.config.presets import (

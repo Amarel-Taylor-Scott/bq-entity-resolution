@@ -64,6 +64,7 @@ def test_duckdb_row_count_empty(db):
 
 # -- BQ function shims --
 
+
 def test_farm_fingerprint_shim(db):
     """FARM_FINGERPRINT shim produces deterministic hashes."""
     rows = db.execute_and_fetch(
@@ -82,9 +83,7 @@ def test_farm_fingerprint_different_inputs(db):
 
 def test_safe_divide_shim(db):
     """SAFE_DIVIDE shim returns NULL on zero denominator."""
-    rows = db.execute_and_fetch(
-        "SELECT SAFE_DIVIDE(10, 2) AS ok, SAFE_DIVIDE(10, 0) AS zero_div"
-    )
+    rows = db.execute_and_fetch("SELECT SAFE_DIVIDE(10, 2) AS ok, SAFE_DIVIDE(10, 0) AS zero_div")
     assert rows[0]["ok"] == 5.0
     assert rows[0]["zero_div"] is None
 
@@ -96,6 +95,7 @@ def test_safe_divide_null_denominator(db):
 
 
 # -- SQL adaptation --
+
 
 def test_adapt_removes_backticks(db):
     """Backtick-quoted identifiers are adapted for DuckDB."""
@@ -111,7 +111,7 @@ def test_adapt_fq_table_names(db):
     db.execute("CREATE TABLE my_table (x VARCHAR)")
     db.execute("INSERT INTO my_table VALUES ('test')")
     # BQ-style fully-qualified name
-    rows = db.execute_and_fetch('SELECT * FROM `proj.dataset.my_table`')
+    rows = db.execute_and_fetch("SELECT * FROM `proj.dataset.my_table`")
     assert len(rows) == 1
 
 

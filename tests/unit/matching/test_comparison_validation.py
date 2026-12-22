@@ -87,6 +87,7 @@ class TestValidatedCall:
 
     def test_validated_call_with_valid_inputs(self):
         """_validated_call passes through valid inputs to function."""
+
         def mock_fn(left: str, right: str, **kwargs) -> str:
             return f"l.{left} = r.{right}"
 
@@ -95,6 +96,7 @@ class TestValidatedCall:
 
     def test_validated_call_rejects_invalid_left(self):
         """_validated_call rejects invalid left identifier."""
+
         def mock_fn(left: str, right: str, **kwargs) -> str:
             return f"l.{left} = r.{right}"
 
@@ -103,6 +105,7 @@ class TestValidatedCall:
 
     def test_validated_call_rejects_invalid_right(self):
         """_validated_call rejects invalid right identifier."""
+
         def mock_fn(left: str, right: str, **kwargs) -> str:
             return f"l.{left} = r.{right}"
 
@@ -111,6 +114,7 @@ class TestValidatedCall:
 
     def test_validated_call_passes_kwargs(self):
         """_validated_call forwards extra kwargs to the function."""
+
         def mock_fn(left: str, right: str, **kwargs) -> str:
             return f"EDIT_DISTANCE(l.{left}, r.{right}) <= {kwargs.get('max_distance', 2)}"
 
@@ -119,6 +123,7 @@ class TestValidatedCall:
 
     def test_validated_call_accepts_numeric_suffix(self):
         """Identifiers with numeric suffixes are valid."""
+
         def mock_fn(left: str, right: str, **kwargs) -> str:
             return f"l.{left} = r.{right}"
 
@@ -128,6 +133,7 @@ class TestValidatedCall:
 
     def test_validated_call_rejects_leading_digit(self):
         """Identifiers starting with digits are rejected."""
+
         def mock_fn(left: str, right: str, **kwargs) -> str:
             return f"l.{left} = r.{right}"
 

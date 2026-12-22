@@ -47,6 +47,7 @@ def test_bq_client_accepts_max_bytes_billed():
     """BigQueryClient constructor accepts max_bytes_billed parameter."""
     # Cannot instantiate real client without credentials, but check the signature
     import inspect
+
     sig = inspect.signature(BigQueryClient.__init__)
     assert "max_bytes_billed" in sig.parameters
 
@@ -54,6 +55,7 @@ def test_bq_client_accepts_max_bytes_billed():
 def test_bq_client_default_no_max_bytes():
     """BigQueryClient defaults to no max_bytes_billed."""
     import inspect
+
     sig = inspect.signature(BigQueryClient.__init__)
     param = sig.parameters["max_bytes_billed"]
     assert param.default is None

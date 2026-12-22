@@ -72,26 +72,13 @@ class PipelinePlan:
     def preview(self) -> str:
         """Human-readable summary of the plan."""
         lines = [
-            f"Pipeline Plan: {len(self.stages)} stages, "
-            f"{self.total_sql_count} SQL statements",
+            f"Pipeline Plan: {len(self.stages)} stages, {self.total_sql_count} SQL statements",
             "",
         ]
         for i, stage in enumerate(self.stages, 1):
-            deps = (
-                ", ".join(stage.dependencies)
-                if stage.dependencies
-                else "(none)"
-            )
-            inputs = (
-                ", ".join(stage.inputs.keys())
-                if stage.inputs
-                else "(none)"
-            )
-            outputs = (
-                ", ".join(stage.outputs.keys())
-                if stage.outputs
-                else "(none)"
-            )
+            deps = ", ".join(stage.dependencies) if stage.dependencies else "(none)"
+            inputs = ", ".join(stage.inputs.keys()) if stage.inputs else "(none)"
+            outputs = ", ".join(stage.outputs.keys()) if stage.outputs else "(none)"
             lines.append(f"  {i}. {stage.stage_name}")
             lines.append(f"     deps: {deps}")
             lines.append(f"     inputs: {inputs}")
@@ -121,7 +108,7 @@ def create_plan(dag: StageDAG, **plan_kwargs: Any) -> PipelinePlan:
     tier_names_ordered: list[str] = []
     for stage in dag.stages:
         if stage.name.startswith("blocking_"):
-            tier_name = stage.name[len("blocking_"):]
+            tier_name = stage.name[len("blocking_") :]
             if tier_name not in tier_names_ordered:
                 tier_names_ordered.append(tier_name)
 
@@ -135,7 +122,7 @@ def create_plan(dag: StageDAG, **plan_kwargs: Any) -> PipelinePlan:
 
         # Inject excluded_pairs_table for blocking stages after the first tier.
         if stage.name.startswith("blocking_"):
-            tier_name = stage.name[len("blocking_"):]
+            tier_name = stage.name[len("blocking_") :]
             if tier_name in tiers_with_exclusion:
                 # This blocking stage is for a tier after the first --
                 # inject the all_matches_table for prior-tier exclusion.
@@ -145,18 +132,18 @@ def create_plan(dag: StageDAG, **plan_kwargs: Any) -> PipelinePlan:
                     if isinstance(stage, BlockingStage):
                         from bq_entity_resolution.naming import all_matches_table
 
-                        stage_kwargs["excluded_pairs_table"] = all_matches_table(
-                            stage._config
-                        )
+                        stage_kwargs["excluded_pairs_table"] = all_matches_table(stage._config)
 
         exprs = stage.plan(**stage_kwargs)
 
-        stage_plans.append(StagePlan(
-            stage_name=stage.name,
-            sql_expressions=tuple(exprs),
-            inputs=dict(stage.inputs),
-            outputs=dict(stage.outputs),
-            dependencies=tuple(dag.get_dependencies(stage.name)),
-        ))
+        stage_plans.append(
+            StagePlan(
+                stage_name=stage.name,
+                sql_expressions=tuple(exprs),
+                inputs=dict(stage.inputs),
+                outputs=dict(stage.outputs),
+                dependencies=tuple(dag.get_dependencies(stage.name)),
+            )
+        )
 
     return PipelinePlan(stages=tuple(stage_plans))

@@ -52,6 +52,7 @@ def _register_macros(conn: duckdb.DuckDBPyConnection) -> None:
 
 def _register_phonetic_udfs(conn: duckdb.DuckDBPyConnection) -> None:
     """Register Python UDFs for SOUNDEX and double_metaphone."""
+
     # Real SOUNDEX implementation
     def _soundex(s: str) -> str | None:
         if not s or not s.strip():
@@ -66,12 +67,23 @@ def _register_phonetic_udfs(conn: duckdb.DuckDBPyConnection) -> None:
         if not first:
             return None
         coding = {
-            "B": "1", "F": "1", "P": "1", "V": "1",
-            "C": "2", "G": "2", "J": "2", "K": "2", "Q": "2",
-            "S": "2", "X": "2", "Z": "2",
-            "D": "3", "T": "3",
+            "B": "1",
+            "F": "1",
+            "P": "1",
+            "V": "1",
+            "C": "2",
+            "G": "2",
+            "J": "2",
+            "K": "2",
+            "Q": "2",
+            "S": "2",
+            "X": "2",
+            "Z": "2",
+            "D": "3",
+            "T": "3",
             "L": "4",
-            "M": "5", "N": "5",
+            "M": "5",
+            "N": "5",
             "R": "6",
         }
         result = first
@@ -91,11 +103,12 @@ def _register_phonetic_udfs(conn: duckdb.DuckDBPyConnection) -> None:
         return result.ljust(4, "0")
 
     try:
-        conn.create_function(
-            "SOUNDEX", _soundex,
-            ["VARCHAR"],  # type: ignore[list-item]
-            "VARCHAR",  # type: ignore[arg-type]
-            null_handling="special",  # type: ignore[arg-type]
+        conn.create_function(  # type: ignore[call-overload]
+            "SOUNDEX",
+            _soundex,
+            ["VARCHAR"],
+            "VARCHAR",
+            null_handling="special",
         )
     except Exception as e:
         logger.debug("Failed to register SOUNDEX UDF: %s", e)
@@ -121,30 +134,31 @@ def _register_phonetic_udfs(conn: duckdb.DuckDBPyConnection) -> None:
                 return None
             return doublemetaphone(s.strip())[1] or None
 
-        conn.create_function(
-            "metaphone", _metaphone,
-            ["VARCHAR"],  # type: ignore[list-item]
-            "VARCHAR",  # type: ignore[arg-type]
-            null_handling="special",  # type: ignore[arg-type]
+        conn.create_function(  # type: ignore[call-overload]
+            "metaphone",
+            _metaphone,
+            ["VARCHAR"],
+            "VARCHAR",
+            null_handling="special",
         )
-        conn.create_function(
-            "double_metaphone_primary", _dm_primary,
-            ["VARCHAR"],  # type: ignore[list-item]
-            "VARCHAR",  # type: ignore[arg-type]
-            null_handling="special",  # type: ignore[arg-type]
+        conn.create_function(  # type: ignore[call-overload]
+            "double_metaphone_primary",
+            _dm_primary,
+            ["VARCHAR"],
+            "VARCHAR",
+            null_handling="special",
         )
-        conn.create_function(
-            "double_metaphone_alternate", _dm_alternate,
-            ["VARCHAR"],  # type: ignore[list-item]
-            "VARCHAR",  # type: ignore[arg-type]
-            null_handling="special",  # type: ignore[arg-type]
+        conn.create_function(  # type: ignore[call-overload]
+            "double_metaphone_alternate",
+            _dm_alternate,
+            ["VARCHAR"],
+            "VARCHAR",
+            null_handling="special",
         )
     except ImportError:
         logger.debug("metaphone library not available; using SOUNDEX fallback")
         try:
-            conn.execute(
-                "CREATE OR REPLACE MACRO metaphone(x) AS SOUNDEX(x)"
-            )
+            conn.execute("CREATE OR REPLACE MACRO metaphone(x) AS SOUNDEX(x)")
         except Exception as e:
             logger.debug("Failed to register metaphone fallback: %s", e)
     except Exception as e:
@@ -170,7 +184,5 @@ def _register_geo_shims(conn: duckdb.DuckDBPyConnection) -> bool:
         logger.debug("Spatial extension not installed -- geo functions disabled")
         return False
     except Exception as e:
-        logger.warning(
-            "Spatial extension failed to load: %s -- geo functions disabled", e
-        )
+        logger.warning("Spatial extension failed to load: %s -- geo functions disabled", e)
         return False

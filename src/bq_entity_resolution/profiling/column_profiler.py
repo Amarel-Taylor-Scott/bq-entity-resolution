@@ -92,9 +92,7 @@ class ColumnProfiler:
             )
         return "\nUNION ALL\n".join(unions)
 
-    def generate_top_values_sql(
-        self, table: str, column: str, top_k: int = 10
-    ) -> str:
+    def generate_top_values_sql(self, table: str, column: str, top_k: int = 10) -> str:
         """Generate SQL to get top-K most frequent values for a column."""
         from bq_entity_resolution.sql.utils import validate_identifier, validate_table_ref
 
@@ -115,26 +113,24 @@ class ColumnProfiler:
         for row in rows:
             total = row.get("total_rows", 0) or 0
             null_count = row.get("null_count", 0) or 0
-            profiles.append(ColumnProfile(
-                column_name=row["column_name"],
-                cardinality=row.get("cardinality", 0) or 0,
-                total_rows=total,
-                null_count=null_count,
-                null_rate=null_count / total if total > 0 else 0.0,
-                avg_frequency=row.get("avg_frequency", 0.0) or 0.0,
-                max_frequency=row.get("max_frequency", 0) or 0,
-            ))
+            profiles.append(
+                ColumnProfile(
+                    column_name=row["column_name"],
+                    cardinality=row.get("cardinality", 0) or 0,
+                    total_rows=total,
+                    null_count=null_count,
+                    null_rate=null_count / total if total > 0 else 0.0,
+                    avg_frequency=row.get("avg_frequency", 0.0) or 0.0,
+                    max_frequency=row.get("max_frequency", 0) or 0,
+                )
+            )
         return profiles
 
-    def suggest_weights(
-        self, profiles: list[ColumnProfile]
-    ) -> dict[str, float]:
+    def suggest_weights(self, profiles: list[ColumnProfile]) -> dict[str, float]:
         """Return {column_name: suggested_weight} based on information content."""
         return {p.column_name: p.suggested_weight for p in profiles}
 
-    def suggest_comparisons(
-        self, profiles: list[ColumnProfile]
-    ) -> list[dict[str, Any]]:
+    def suggest_comparisons(self, profiles: list[ColumnProfile]) -> list[dict[str, Any]]:
         """Suggest comparison methods based on column profile.
 
         High cardinality → exact match (identifiers).
@@ -148,46 +144,51 @@ class ColumnProfiler:
 
             # High cardinality: identifier-like columns
             if p.cardinality > 10000:
-                suggestions.append({
-                    "column": p.column_name,
-                    "method": "exact",
-                    "weight": p.suggested_weight,
-                    "rationale": (
-                        f"High cardinality ({p.cardinality:,}) — "
-                        f"exact match provides {p.suggested_weight:.1f} bits of evidence"
-                    ),
-                    "discriminative_power": p.discriminative_power,
-                })
+                suggestions.append(
+                    {
+                        "column": p.column_name,
+                        "method": "exact",
+                        "weight": p.suggested_weight,
+                        "rationale": (
+                            f"High cardinality ({p.cardinality:,}) — "
+                            f"exact match provides {p.suggested_weight:.1f} bits of evidence"
+                        ),
+                        "discriminative_power": p.discriminative_power,
+                    }
+                )
             # Medium cardinality: name-like columns
             elif p.cardinality > 100:
-                suggestions.append({
-                    "column": p.column_name,
-                    "method": "jaro_winkler",
-                    "weight": p.suggested_weight,
-                    "rationale": (
-                        f"Medium cardinality ({p.cardinality:,}) — "
-                        f"fuzzy match recommended, {p.suggested_weight:.1f} bits"
-                    ),
-                    "discriminative_power": p.discriminative_power,
-                })
+                suggestions.append(
+                    {
+                        "column": p.column_name,
+                        "method": "jaro_winkler",
+                        "weight": p.suggested_weight,
+                        "rationale": (
+                            f"Medium cardinality ({p.cardinality:,}) — "
+                            f"fuzzy match recommended, {p.suggested_weight:.1f} bits"
+                        ),
+                        "discriminative_power": p.discriminative_power,
+                    }
+                )
             # Low cardinality: categorical columns
             else:
-                suggestions.append({
-                    "column": p.column_name,
-                    "method": "exact",
-                    "weight": p.suggested_weight,
-                    "rationale": (
-                        f"Low cardinality ({p.cardinality:,}) — "
-                        f"exact match, weak discriminator ({p.suggested_weight:.1f} bits)"
-                    ),
-                    "discriminative_power": p.discriminative_power,
-                })
+                suggestions.append(
+                    {
+                        "column": p.column_name,
+                        "method": "exact",
+                        "weight": p.suggested_weight,
+                        "rationale": (
+                            f"Low cardinality ({p.cardinality:,}) — "
+                            f"exact match, weak discriminator ({p.suggested_weight:.1f} bits)"
+                        ),
+                        "discriminative_power": p.discriminative_power,
+                    }
+                )
 
             # Warn about high null rate
             if p.null_rate > 0.3:
                 suggestions[-1]["warning"] = (
-                    f"High null rate ({p.null_rate:.0%}) — "
-                    f"consider null handling strategy"
+                    f"High null rate ({p.null_rate:.0%}) — consider null handling strategy"
                 )
 
         return suggestions

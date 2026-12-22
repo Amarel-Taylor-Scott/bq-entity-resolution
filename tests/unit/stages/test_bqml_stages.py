@@ -9,8 +9,10 @@ from bq_entity_resolution.stages.bqml_classification import (
 
 # -- Minimal config fixture --
 
+
 def _make_minimal_config():
     """Create a minimal PipelineConfig-like object for BQML stages."""
+
     class NS:
         def __init__(self, **kw):
             for k, v in kw.items():
@@ -55,18 +57,21 @@ def _make_minimal_config():
 
 # -- FeatureMatrixExportStage --
 
+
 class TestFeatureMatrixExportStage:
     def test_stage_name(self):
         config = _make_minimal_config()
         stage = FeatureMatrixExportStage(
-            config, comparison_columns=["name_score"],
+            config,
+            comparison_columns=["name_score"],
         )
         assert stage.name == "feature_matrix_export"
 
     def test_inputs_include_all_matches_and_featured(self):
         config = _make_minimal_config()
         stage = FeatureMatrixExportStage(
-            config, comparison_columns=["score"],
+            config,
+            comparison_columns=["score"],
         )
         inputs = stage.inputs
         assert "all_matches" in inputs
@@ -75,7 +80,8 @@ class TestFeatureMatrixExportStage:
     def test_outputs_include_feature_matrix(self):
         config = _make_minimal_config()
         stage = FeatureMatrixExportStage(
-            config, comparison_columns=["score"],
+            config,
+            comparison_columns=["score"],
         )
         outputs = stage.outputs
         assert "feature_matrix" in outputs
@@ -95,6 +101,7 @@ class TestFeatureMatrixExportStage:
 
 
 # -- BQMLTrainingStage --
+
 
 class TestBQMLTrainingStage:
     def test_stage_name(self):
@@ -134,6 +141,7 @@ class TestBQMLTrainingStage:
 
 # -- BQMLPredictStage --
 
+
 class TestBQMLPredictStage:
     def test_stage_name(self):
         config = _make_minimal_config()
@@ -165,6 +173,7 @@ class TestBQMLPredictStage:
 
 
 # -- BQMLEvaluateStage --
+
 
 class TestBQMLEvaluateStage:
     def test_stage_name(self):

@@ -12,15 +12,15 @@ from typing import Any
 from bq_entity_resolution.constants import BQ_RESERVED_WORDS
 
 # Valid BQ identifier: letters, digits, underscores only
-_VALID_IDENTIFIER = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')
+_VALID_IDENTIFIER = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*$")
 
 # Valid table reference: project.dataset.table with optional hyphens in project
-_VALID_TABLE_REF = re.compile(r'^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$')
+_VALID_TABLE_REF = re.compile(r"^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$")
 
 # Unified safe value pattern: alphanumeric, underscore, hyphen, dot, colon,
 # slash, plus, T, space. Covers timestamps (including millisecond precision
 # like 2024-01-01T00:00:00.123Z), ISO dates, paths, run IDs.
-_SAFE_VALUE_RE = re.compile(r'^[\w.:/+\-T Z]+$')
+_SAFE_VALUE_RE = re.compile(r"^[\w.:/+\-T Z]+$")
 
 
 def sql_escape(value: object) -> str:
@@ -59,11 +59,10 @@ def validate_table_ref(name: str) -> str:
     Raises ValueError if the format is invalid.
     """
     # Strip backtick quoting
-    clean = name.strip('`')
+    clean = name.strip("`")
     if not _VALID_TABLE_REF.match(clean):
         raise ValueError(
-            f"Invalid table reference: {name!r}. "
-            f"Expected format: project.dataset.table"
+            f"Invalid table reference: {name!r}. Expected format: project.dataset.table"
         )
     return name
 

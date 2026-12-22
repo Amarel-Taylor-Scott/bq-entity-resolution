@@ -1,6 +1,5 @@
 """Tests for term frequency adjustment config models."""
 
-
 from bq_entity_resolution.config.schema import (
     ComparisonDef,
     TermFrequencyConfig,

@@ -46,7 +46,8 @@ class PipelineConfig(BaseModel):
     @classmethod
     def _validate_version_format(cls, v: str) -> str:
         import re
-        if not re.fullmatch(r'\d{1,2}\.\d{1,2}', v):
+
+        if not re.fullmatch(r"\d{1,2}\.\d{1,2}", v):
             raise ValueError(
                 f"version must match pattern 'X.Y' where X and Y are 1-2 digits, got '{v}'"
             )
@@ -54,9 +55,7 @@ class PipelineConfig(BaseModel):
 
     project: ProjectConfig
     sources: list[SourceConfig]
-    feature_engineering: FeatureEngineeringConfig = Field(
-        default_factory=FeatureEngineeringConfig
-    )
+    feature_engineering: FeatureEngineeringConfig = Field(default_factory=FeatureEngineeringConfig)
     embeddings: EmbeddingConfig = Field(default_factory=EmbeddingConfig)
     comparison_pool: dict[str, ComparisonDef] = Field(default_factory=dict)
     matching_tiers: list[MatchingTierConfig]
@@ -97,9 +96,7 @@ class PipelineConfig(BaseModel):
                 parent=spec.get("parent"),
                 schema_org_type=spec.get("schema_org_type", ""),
                 schema_org_aliases=spec.get("schema_org_aliases", {}),
-                default_signals=tuple(
-                    DefaultSignal(**s) for s in spec.get("default_signals", [])
-                ),
+                default_signals=tuple(DefaultSignal(**s) for s in spec.get("default_signals", [])),
                 default_link_type=spec.get("default_link_type", "dedupe_only"),
                 description=spec.get("description", ""),
             )
@@ -131,12 +128,8 @@ class PipelineConfig(BaseModel):
             except KeyError:
                 continue
 
-            existing_hn = {
-                (hn.category, hn.left) for hn in self.global_hard_negatives
-            }
-            existing_ss = {
-                (ss.category, ss.left) for ss in self.global_soft_signals
-            }
+            existing_hn = {(hn.category, hn.left) for hn in self.global_hard_negatives}
+            existing_ss = {(ss.category, ss.left) for ss in self.global_soft_signals}
 
             for signal in template.default_signals:
                 if signal.left not in known_features:
@@ -145,26 +138,30 @@ class PipelineConfig(BaseModel):
                 if signal.kind == "hard_negative":
                     if (signal.category, signal.left) in existing_hn:
                         continue
-                    self.global_hard_negatives.append(HardNegativeDef(
-                        left=signal.left,
-                        method=signal.method,
-                        action=signal.action,  # type: ignore[arg-type]
-                        severity=signal.severity,  # type: ignore[arg-type]
-                        penalty=signal.value,
-                        entity_type_condition=source.entity_type.lower(),
-                        category=signal.category,
-                    ))
+                    self.global_hard_negatives.append(
+                        HardNegativeDef(
+                            left=signal.left,
+                            method=signal.method,
+                            action=signal.action,  # type: ignore[arg-type]
+                            severity=signal.severity,  # type: ignore[arg-type]
+                            penalty=signal.value,
+                            entity_type_condition=source.entity_type.lower(),
+                            category=signal.category,
+                        )
+                    )
                     existing_hn.add((signal.category, signal.left))
                 elif signal.kind == "soft_signal":
                     if (signal.category, signal.left) in existing_ss:
                         continue
-                    self.global_soft_signals.append(SoftSignalDef(
-                        left=signal.left,
-                        method=signal.method,
-                        bonus=signal.value,
-                        entity_type_condition=source.entity_type.lower(),
-                        category=signal.category,
-                    ))
+                    self.global_soft_signals.append(
+                        SoftSignalDef(
+                            left=signal.left,
+                            method=signal.method,
+                            bonus=signal.value,
+                            entity_type_condition=source.entity_type.lower(),
+                            category=signal.category,
+                        )
+                    )
                     existing_ss.add((signal.category, signal.left))
         return self
 
@@ -188,9 +185,7 @@ class PipelineConfig(BaseModel):
                             f"Available: {sorted(self.comparison_pool.keys())}"
                         )
                     # Merge: pool base + any tier-level overrides
-                    overrides = comp.model_dump(
-                        exclude_unset=True, exclude={"ref"}
-                    )
+                    overrides = comp.model_dump(exclude_unset=True, exclude={"ref"})
                     merged_data = pool_entry.model_dump()
                     merged_data.update(overrides)
                     merged_data.pop("ref", None)  # resolved refs don't carry ref
@@ -275,6 +270,7 @@ class PipelineConfig(BaseModel):
         feedback = tier.active_learning.label_feedback
         if feedback.enabled and feedback.auto_retrain:
             from bq_entity_resolution.naming import labels_table
+
             return TrainingConfig(
                 method="labeled",
                 labeled_pairs_table=labels_table(self),
@@ -296,9 +292,7 @@ class PipelineConfig(BaseModel):
         try:
             import yaml
         except ImportError:
-            raise ImportError(
-                "PyYAML is required for to_yaml(). Install with: pip install pyyaml"
-            )
+            raise ImportError("PyYAML is required for to_yaml(). Install with: pip install pyyaml")
 
         data = self.model_dump(exclude_defaults=True, exclude_none=True)
         return yaml.dump(data, default_flow_style=False, sort_keys=False, width=100)

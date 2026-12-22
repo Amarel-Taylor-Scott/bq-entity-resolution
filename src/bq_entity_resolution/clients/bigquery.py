@@ -140,9 +140,7 @@ class BigQueryClient:
                     cancelled += 1
                     logger.info("Cancelled BigQuery job: %s", job.job_id)
                 except Exception:
-                    logger.warning(
-                        "Failed to cancel job %s", job.job_id, exc_info=True
-                    )
+                    logger.warning("Failed to cancel job %s", job.job_id, exc_info=True)
             self._active_jobs.clear()
         return cancelled
 
@@ -172,7 +170,9 @@ class BigQueryClient:
                 pass  # Job already removed from list (e.g. concurrent untrack call)
 
     def _make_job_config(
-        self, job_label: str, dry_run: bool = False,
+        self,
+        job_label: str,
+        dry_run: bool = False,
     ) -> bigquery.QueryJobConfig:
         """Create a job config with cost controls applied."""
         config = bigquery.QueryJobConfig(
@@ -217,7 +217,10 @@ class BigQueryClient:
                 wait = base_wait + jitter
                 logger.warning(
                     "Retryable error (attempt %d/%d), waiting %.1fs: %s",
-                    attempt, MAX_RETRIES, wait, e,
+                    attempt,
+                    MAX_RETRIES,
+                    wait,
+                    e,
                 )
                 time.sleep(wait)
             except BadRequest as e:
@@ -227,7 +230,8 @@ class BigQueryClient:
                 logger.error("SQL:\n%s", _redact_sql(sql))
                 self._record_circuit_failure()
                 raise SQLExecutionError(
-                    f"SQL syntax/semantic error: {e}", sql=sql,
+                    f"SQL syntax/semantic error: {e}",
+                    sql=sql,
                 ) from e
 
         raise SQLExecutionError(f"{context} failed: exceeded retry logic", sql=sql)
@@ -260,14 +264,15 @@ class BigQueryClient:
             except FuturesTimeoutError:
                 logger.error(
                     "Query timed out after %ds, cancelling job %s",
-                    effective_timeout, job.job_id,
+                    effective_timeout,
+                    job.job_id,
                 )
                 job.cancel()
                 self._untrack_job(job)
                 raise SQLExecutionError(
-                    f"Query timed out after {effective_timeout}s "
-                    f"(job {job.job_id} cancelled)",
-                    sql=sql, job_id=job.job_id,
+                    f"Query timed out after {effective_timeout}s (job {job.job_id} cancelled)",
+                    sql=sql,
+                    job_id=job.job_id,
                 )
             finally:
                 self._untrack_job(job)
@@ -288,7 +293,10 @@ class BigQueryClient:
 
             logger.info(
                 "Query complete: job=%s duration=%.1fs bytes_billed=%d label=%s",
-                job.job_id, duration, qr.bytes_billed, job_label,
+                job.job_id,
+                duration,
+                qr.bytes_billed,
+                job_label,
             )
             return qr
 
@@ -318,13 +326,15 @@ class BigQueryClient:
             except FuturesTimeoutError:
                 logger.error(
                     "Fetch query timed out after %ds, cancelling job %s",
-                    effective_timeout, job.job_id,
+                    effective_timeout,
+                    job.job_id,
                 )
                 job.cancel()
                 raise SQLExecutionError(
                     f"Fetch query timed out after {effective_timeout}s "
                     f"(job {job.job_id} cancelled)",
-                    sql=sql, job_id=job.job_id,
+                    sql=sql,
+                    job_id=job.job_id,
                 )
             finally:
                 self._untrack_job(job)
@@ -352,9 +362,7 @@ class BigQueryClient:
         job_config = self._make_job_config(job_label)
 
         def _do() -> list[dict[str, Any]]:
-            logger.debug(
-                "Executing script+fetch (label=%s): %.200s...", job_label, sql
-            )
+            logger.debug("Executing script+fetch (label=%s): %.200s...", job_label, sql)
             job = self._client.query(sql, job_config=job_config)
             self._track_job(job)
             try:
@@ -362,13 +370,15 @@ class BigQueryClient:
             except FuturesTimeoutError:
                 logger.error(
                     "Script timed out after %ds, cancelling job %s",
-                    effective_timeout, job.job_id,
+                    effective_timeout,
+                    job.job_id,
                 )
                 job.cancel()
                 raise SQLExecutionError(
                     f"Script query timed out after {effective_timeout}s "
                     f"(job {job.job_id} cancelled)",
-                    sql=sql, job_id=job.job_id,
+                    sql=sql,
+                    job_id=job.job_id,
                 )
             finally:
                 self._untrack_job(job)
@@ -378,7 +388,9 @@ class BigQueryClient:
                 self._total_bytes_billed += bytes_billed
             logger.info(
                 "Script+fetch complete: job=%s rows=%d label=%s",
-                job.job_id, len(rows), job_label,
+                job.job_id,
+                len(rows),
+                job_label,
             )
             return rows
 

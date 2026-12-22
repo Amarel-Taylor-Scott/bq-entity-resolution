@@ -104,50 +104,62 @@ class TestSourceSchemaAlignment:
         validate_source_schema_alignment(config)  # no error
 
     def test_identical_sources_pass(self):
-        config = _make_config([
-            _make_source("s1", ["a", "b"]),
-            _make_source("s2", ["a", "b"]),
-        ])
+        config = _make_config(
+            [
+                _make_source("s1", ["a", "b"]),
+                _make_source("s2", ["a", "b"]),
+            ]
+        )
         validate_source_schema_alignment(config)  # no error
 
     def test_missing_column_fails(self):
-        config = _make_config([
-            _make_source("crm", ["a", "b", "c"]),
-            _make_source("erp", ["a", "b"]),
-        ])
+        config = _make_config(
+            [
+                _make_source("crm", ["a", "b", "c"]),
+                _make_source("erp", ["a", "b"]),
+            ]
+        )
         with pytest.raises(ConfigurationError, match="missing columns"):
             validate_source_schema_alignment(config)
 
     def test_extra_column_fails(self):
-        config = _make_config([
-            _make_source("crm", ["a", "b"]),
-            _make_source("erp", ["a", "b", "extra"]),
-        ])
+        config = _make_config(
+            [
+                _make_source("crm", ["a", "b"]),
+                _make_source("erp", ["a", "b", "extra"]),
+            ]
+        )
         with pytest.raises(ConfigurationError, match="extra columns"):
             validate_source_schema_alignment(config)
 
     def test_both_missing_and_extra_fails(self):
-        config = _make_config([
-            _make_source("crm", ["a", "b"]),
-            _make_source("erp", ["a", "c"]),
-        ])
+        config = _make_config(
+            [
+                _make_source("crm", ["a", "b"]),
+                _make_source("erp", ["a", "c"]),
+            ]
+        )
         with pytest.raises(ConfigurationError, match="Source schema alignment"):
             validate_source_schema_alignment(config)
 
     def test_three_sources_all_must_match(self):
-        config = _make_config([
-            _make_source("s1", ["a", "b"]),
-            _make_source("s2", ["a", "b"]),
-            _make_source("s3", ["a"]),
-        ])
+        config = _make_config(
+            [
+                _make_source("s1", ["a", "b"]),
+                _make_source("s2", ["a", "b"]),
+                _make_source("s3", ["a"]),
+            ]
+        )
         with pytest.raises(ConfigurationError, match="s3"):
             validate_source_schema_alignment(config)
 
     def test_runs_in_validate_full(self):
-        config = _make_config([
-            _make_source("s1", ["a", "b"]),
-            _make_source("s2", ["a"]),
-        ])
+        config = _make_config(
+            [
+                _make_source("s1", ["a", "b"]),
+                _make_source("s2", ["a"]),
+            ]
+        )
         with pytest.raises(ConfigurationError, match="Source schema alignment"):
             validate_full(config)
 
@@ -236,7 +248,8 @@ class TestMethodRegistryValidation:
                     ],
                     hard_negatives=[
                         HardNegativeDef(
-                            left="a", method="custom_thing",
+                            left="a",
+                            method="custom_thing",
                             sql="l.a != r.a",
                         ),
                     ],
@@ -252,9 +265,11 @@ class TestMethodRegistryValidation:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[_make_source("s1", ["a"])],
             feature_engineering=FeatureEngineeringConfig(
-                name_features=FeatureGroupConfig(features=[
-                    FeatureDef(name="a_clean", function="name_kleen", inputs=["a"]),
-                ]),
+                name_features=FeatureGroupConfig(
+                    features=[
+                        FeatureDef(name="a_clean", function="name_kleen", inputs=["a"]),
+                    ]
+                ),
                 blocking_keys=[
                     BlockingKeyDef(name="bk", function="farm_fingerprint", inputs=["a"]),
                 ],
@@ -505,6 +520,7 @@ class TestToYaml:
     def test_to_yaml_roundtrip_structure(self):
         """YAML output can be parsed back as a dict."""
         import yaml
+
         config = _make_config([_make_source("s1", ["a"])])
         yaml_str = config.to_yaml()
         data = yaml.safe_load(yaml_str)
@@ -527,7 +543,8 @@ class TestTierComparisons:
             feature_engineering=FeatureEngineeringConfig(
                 blocking_keys=[
                     BlockingKeyDef(
-                        name="bk", function="farm_fingerprint",
+                        name="bk",
+                        function="farm_fingerprint",
                         inputs=["a"],
                     ),
                 ],
@@ -553,7 +570,8 @@ class TestTierComparisons:
             feature_engineering=FeatureEngineeringConfig(
                 blocking_keys=[
                     BlockingKeyDef(
-                        name="bk", function="farm_fingerprint",
+                        name="bk",
+                        function="farm_fingerprint",
                         inputs=["a"],
                     ),
                 ],
@@ -566,8 +584,10 @@ class TestTierComparisons:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="a", right="a",
-                            method="exact", weight=0.0,
+                            left="a",
+                            right="a",
+                            method="exact",
+                            weight=0.0,
                         ),
                     ],
                     threshold=ThresholdConfig(min_score=1.0),
@@ -584,7 +604,8 @@ class TestTierComparisons:
             feature_engineering=FeatureEngineeringConfig(
                 blocking_keys=[
                     BlockingKeyDef(
-                        name="bk", function="farm_fingerprint",
+                        name="bk",
+                        function="farm_fingerprint",
                         inputs=["a"],
                     ),
                 ],
@@ -597,12 +618,15 @@ class TestTierComparisons:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="a", right="a",
-                            method="exact", weight=3.0,
+                            left="a",
+                            right="a",
+                            method="exact",
+                            weight=3.0,
                         ),
                     ],
                     threshold=ThresholdConfig(
-                        method="sum", min_score=100.0,
+                        method="sum",
+                        min_score=100.0,
                     ),
                 ),
             ],
@@ -617,7 +641,8 @@ class TestTierComparisons:
             feature_engineering=FeatureEngineeringConfig(
                 blocking_keys=[
                     BlockingKeyDef(
-                        name="bk", function="farm_fingerprint",
+                        name="bk",
+                        function="farm_fingerprint",
                         inputs=["a"],
                     ),
                 ],
@@ -630,12 +655,15 @@ class TestTierComparisons:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="a", right="a",
-                            method="exact", weight=5.0,
+                            left="a",
+                            right="a",
+                            method="exact",
+                            weight=5.0,
                         ),
                     ],
                     threshold=ThresholdConfig(
-                        method="sum", min_score=3.0,
+                        method="sum",
+                        min_score=3.0,
                     ),
                 ),
             ],
@@ -649,7 +677,8 @@ class TestTierComparisons:
             feature_engineering=FeatureEngineeringConfig(
                 blocking_keys=[
                     BlockingKeyDef(
-                        name="bk", function="farm_fingerprint",
+                        name="bk",
+                        function="farm_fingerprint",
                         inputs=["a"],
                     ),
                 ],
@@ -676,7 +705,8 @@ class TestTierComparisons:
             feature_engineering=FeatureEngineeringConfig(
                 blocking_keys=[
                     BlockingKeyDef(
-                        name="bk", function="farm_fingerprint",
+                        name="bk",
+                        function="farm_fingerprint",
                         inputs=["a"],
                     ),
                 ],
@@ -689,8 +719,10 @@ class TestTierComparisons:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="a", right="a",
-                            method="exact", weight=1.0,
+                            left="a",
+                            right="a",
+                            method="exact",
+                            weight=1.0,
                         ),
                     ],
                     threshold=ThresholdConfig(
@@ -709,6 +741,7 @@ class TestSkipStagesValidator:
     def test_valid_skip_stages_pass(self):
         """Known stage names pass validation."""
         from bq_entity_resolution.config.models.infrastructure import ExecutionConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.execution = ExecutionConfig(skip_stages=["cluster_quality"])
         validate_skip_stages(config)
@@ -721,6 +754,7 @@ class TestSkipStagesValidator:
     def test_unknown_stage_fails(self):
         """Typo in skip_stages is caught."""
         from bq_entity_resolution.config.models.infrastructure import ExecutionConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.execution = ExecutionConfig(skip_stages=["cluter_quality"])
         with pytest.raises(ConfigurationError, match="cluter_quality"):
@@ -729,6 +763,7 @@ class TestSkipStagesValidator:
     def test_suggestion_offered(self):
         """Close matches are suggested."""
         from bq_entity_resolution.config.models.infrastructure import ExecutionConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.execution = ExecutionConfig(skip_stages=["clustring"])
         with pytest.raises(ConfigurationError, match="Did you mean"):
@@ -737,6 +772,7 @@ class TestSkipStagesValidator:
     def test_tier_specific_stage_names_valid(self):
         """Tier-specific stage names (blocking_t1, matching_t1) pass."""
         from bq_entity_resolution.config.models.infrastructure import ExecutionConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.execution = ExecutionConfig(skip_stages=["blocking_t1"])
         validate_skip_stages(config)
@@ -744,6 +780,7 @@ class TestSkipStagesValidator:
     def test_runs_in_validate_full(self):
         """skip_stages validator runs as part of validate_full."""
         from bq_entity_resolution.config.models.infrastructure import ExecutionConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.execution = ExecutionConfig(skip_stages=["nonexistent_stage"])
         with pytest.raises(ConfigurationError, match="nonexistent_stage"):
@@ -762,6 +799,7 @@ class TestIncrementalCursorValidator:
     def test_missing_cursor_column_fails(self):
         """Cursor column not in source columns is caught."""
         from bq_entity_resolution.config.models.infrastructure import IncrementalConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.incremental = IncrementalConfig(
             cursor_columns=["nonexistent_cursor"],
@@ -772,6 +810,7 @@ class TestIncrementalCursorValidator:
     def test_cursor_column_in_source_columns(self):
         """Cursor column defined as a source column passes."""
         from bq_entity_resolution.config.models.infrastructure import IncrementalConfig
+
         config = _make_config([_make_source("s1", ["a", "batch_id"])])
         config.incremental = IncrementalConfig(
             cursor_columns=["batch_id"],
@@ -784,6 +823,7 @@ class TestIncrementalCursorValidator:
             IncrementalConfig,
             PartitionCursorConfig,
         )
+
         config = _make_config([_make_source("s1", ["a"])])
         config.incremental = IncrementalConfig(
             partition_cursors=[
@@ -796,6 +836,7 @@ class TestIncrementalCursorValidator:
     def test_disabled_incremental_skips_validation(self):
         """Disabled incremental config skips cursor validation."""
         from bq_entity_resolution.config.models.infrastructure import IncrementalConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.incremental = IncrementalConfig(
             enabled=False,
@@ -810,6 +851,7 @@ class TestEmbeddingSourceColumns:
     def test_disabled_embeddings_skip(self):
         """Disabled embeddings skip validation."""
         from bq_entity_resolution.config.models.infrastructure import EmbeddingConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.embeddings = EmbeddingConfig(enabled=False, source_columns=["nonexistent"])
         validate_embedding_source_columns(config)  # no error
@@ -817,6 +859,7 @@ class TestEmbeddingSourceColumns:
     def test_valid_source_column_passes(self):
         """Embedding source_columns referencing real columns pass."""
         from bq_entity_resolution.config.models.infrastructure import EmbeddingConfig
+
         config = _make_config([_make_source("s1", ["a", "name"])])
         config.embeddings = EmbeddingConfig(enabled=True, source_columns=["a", "name"])
         validate_embedding_source_columns(config)
@@ -824,6 +867,7 @@ class TestEmbeddingSourceColumns:
     def test_missing_source_column_fails(self):
         """Embedding source_columns referencing unknown columns fail."""
         from bq_entity_resolution.config.models.infrastructure import EmbeddingConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.embeddings = EmbeddingConfig(enabled=True, source_columns=["nonexistent"])
         with pytest.raises(ConfigurationError, match="nonexistent"):
@@ -832,6 +876,7 @@ class TestEmbeddingSourceColumns:
     def test_feature_names_accepted(self):
         """Embedding source_columns can reference engineered features."""
         from bq_entity_resolution.config.models.infrastructure import EmbeddingConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.feature_engineering.name_features = FeatureGroupConfig(
             features=[FeatureDef(name="name_clean", function="name_clean", input="a")]
@@ -854,6 +899,7 @@ class TestHashCursorColumn:
             HashCursorConfig,
             IncrementalConfig,
         )
+
         config = _make_config([_make_source("s1", ["a", "batch_id"])])
         config.incremental = IncrementalConfig(
             hash_cursor=HashCursorConfig(column="batch_id"),
@@ -866,6 +912,7 @@ class TestHashCursorColumn:
             HashCursorConfig,
             IncrementalConfig,
         )
+
         config = _make_config([_make_source("s1", ["a"])])
         config.incremental = IncrementalConfig(
             hash_cursor=HashCursorConfig(column="entity_uid"),
@@ -878,6 +925,7 @@ class TestHashCursorColumn:
             HashCursorConfig,
             IncrementalConfig,
         )
+
         config = _make_config([_make_source("s1", ["a"])])
         config.incremental = IncrementalConfig(
             hash_cursor=HashCursorConfig(column="nonexistent_col"),
@@ -987,6 +1035,7 @@ class TestClusteringMethod:
     def test_valid_methods_pass(self):
         """All supported clustering methods pass."""
         from bq_entity_resolution.config.models.reconciliation import ClusteringConfig
+
         for method in ("connected_components", "star", "best_match"):
             config = _make_config([_make_source("s1", ["a"])])
             config.reconciliation.clustering = ClusteringConfig(method=method)
@@ -1009,6 +1058,7 @@ class TestGoldenRecordColumns:
     def test_valid_cluster_columns_pass(self):
         """Cluster columns referencing known columns pass."""
         from bq_entity_resolution.config.models.reconciliation import OutputConfig
+
         config = _make_config([_make_source("s1", ["a", "name"])])
         config.reconciliation.output = OutputConfig(cluster_columns=["a", "name"])
         validate_golden_record_columns(config)
@@ -1016,15 +1066,15 @@ class TestGoldenRecordColumns:
     def test_system_columns_pass(self):
         """System columns (entity_uid, cluster_id) pass."""
         from bq_entity_resolution.config.models.reconciliation import OutputConfig
+
         config = _make_config([_make_source("s1", ["a"])])
-        config.reconciliation.output = OutputConfig(
-            cluster_columns=["entity_uid", "cluster_id"]
-        )
+        config.reconciliation.output = OutputConfig(cluster_columns=["entity_uid", "cluster_id"])
         validate_golden_record_columns(config)
 
     def test_unknown_column_fails(self):
         """Unknown cluster column fails with suggestion."""
         from bq_entity_resolution.config.models.reconciliation import OutputConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.reconciliation.output = OutputConfig(cluster_columns=["nonexistent_col"])
         with pytest.raises(ConfigurationError, match="nonexistent_col"):
@@ -1045,6 +1095,7 @@ class TestCanonicalFieldStrategies:
             CanonicalSelectionConfig,
             FieldMergeStrategy,
         )
+
         config = _make_config([_make_source("s1", ["a", "name"])])
         config.reconciliation.canonical_selection = CanonicalSelectionConfig(
             method="field_merge",
@@ -1061,6 +1112,7 @@ class TestCanonicalFieldStrategies:
             CanonicalSelectionConfig,
             FieldMergeStrategy,
         )
+
         config = _make_config([_make_source("s1", ["a"])])
         config.reconciliation.canonical_selection = CanonicalSelectionConfig(
             method="field_merge",
@@ -1083,6 +1135,7 @@ class TestActiveLearningConfig:
     def test_enabled_with_table_passes(self):
         """Active learning enabled with review_queue_table passes."""
         from bq_entity_resolution.config.models.matching import ActiveLearningConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.matching_tiers[0].active_learning = ActiveLearningConfig(
             enabled=True,
@@ -1093,6 +1146,7 @@ class TestActiveLearningConfig:
     def test_enabled_without_table_fails(self):
         """Active learning enabled without review_queue_table fails."""
         from bq_entity_resolution.config.models.matching import ActiveLearningConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.matching_tiers[0].active_learning = ActiveLearningConfig(
             enabled=True,
@@ -1106,6 +1160,7 @@ class TestActiveLearningConfig:
             ActiveLearningConfig,
             LabelFeedbackConfig,
         )
+
         config = _make_config([_make_source("s1", ["a"])])
         config.matching_tiers[0].active_learning = ActiveLearningConfig(
             enabled=True,
@@ -1127,6 +1182,7 @@ class TestEnrichmentJoinTableFormat:
     def test_valid_table_ref_passes(self):
         """Fully-qualified table reference passes."""
         from bq_entity_resolution.config.models.features import EnrichmentJoinConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.feature_engineering.enrichment_joins = [
             EnrichmentJoinConfig(
@@ -1143,6 +1199,7 @@ class TestEnrichmentJoinTableFormat:
     def test_invalid_table_ref_fails(self):
         """Non-qualified table reference fails."""
         from bq_entity_resolution.config.models.features import EnrichmentJoinConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.feature_engineering.enrichment_joins = [
             EnrichmentJoinConfig(
@@ -1177,9 +1234,11 @@ class TestValidateComparisonColumnsExist:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[_make_source("s1", ["a"])],
             feature_engineering=FeatureEngineeringConfig(
-                name_features=FeatureGroupConfig(features=[
-                    FeatureDef(name="a_clean", function="name_clean", input="a"),
-                ]),
+                name_features=FeatureGroupConfig(
+                    features=[
+                        FeatureDef(name="a_clean", function="name_clean", input="a"),
+                    ]
+                ),
                 blocking_keys=[
                     BlockingKeyDef(name="bk", function="farm_fingerprint", inputs=["a"]),
                 ],
@@ -1264,12 +1323,16 @@ class TestValidateFeatureInputsExist:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[_make_source("s1", ["first_name"])],
             feature_engineering=FeatureEngineeringConfig(
-                name_features=FeatureGroupConfig(features=[
-                    FeatureDef(name="fn_clean", function="name_clean", input="first_name"),
-                ]),
+                name_features=FeatureGroupConfig(
+                    features=[
+                        FeatureDef(name="fn_clean", function="name_clean", input="first_name"),
+                    ]
+                ),
                 blocking_keys=[
                     BlockingKeyDef(
-                        name="bk", function="farm_fingerprint", inputs=["first_name"],
+                        name="bk",
+                        function="farm_fingerprint",
+                        inputs=["first_name"],
                     ),
                 ],
             ),
@@ -1281,7 +1344,9 @@ class TestValidateFeatureInputsExist:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="first_name", right="first_name", method="exact",
+                            left="first_name",
+                            right="first_name",
+                            method="exact",
                         ),
                     ],
                     threshold=ThresholdConfig(min_score=1.0),
@@ -1296,12 +1361,15 @@ class TestValidateFeatureInputsExist:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[_make_source("s1", ["a"])],
             feature_engineering=FeatureEngineeringConfig(
-                name_features=FeatureGroupConfig(features=[
-                    FeatureDef(
-                        name="fn_clean", function="name_clean",
-                        input="nonexistent_column",
-                    ),
-                ]),
+                name_features=FeatureGroupConfig(
+                    features=[
+                        FeatureDef(
+                            name="fn_clean",
+                            function="name_clean",
+                            input="nonexistent_column",
+                        ),
+                    ]
+                ),
                 blocking_keys=[
                     BlockingKeyDef(name="bk", function="farm_fingerprint", inputs=["a"]),
                 ],
@@ -1328,10 +1396,12 @@ class TestValidateFeatureInputsExist:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[_make_source("s1", ["a"])],
             feature_engineering=FeatureEngineeringConfig(
-                name_features=FeatureGroupConfig(features=[
-                    FeatureDef(name="a_clean", function="name_clean", input="a"),
-                    FeatureDef(name="a_upper", function="upper", input="a_clean"),
-                ]),
+                name_features=FeatureGroupConfig(
+                    features=[
+                        FeatureDef(name="a_clean", function="name_clean", input="a"),
+                        FeatureDef(name="a_upper", function="upper", input="a_clean"),
+                    ]
+                ),
                 blocking_keys=[
                     BlockingKeyDef(name="bk", function="farm_fingerprint", inputs=["a"]),
                 ],
@@ -1366,13 +1436,17 @@ class TestValidateFeatureDependencies:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[_make_source("s1", ["a"])],
             feature_engineering=FeatureEngineeringConfig(
-                name_features=FeatureGroupConfig(features=[
-                    FeatureDef(name="a_clean", function="name_clean", input="a"),
-                    FeatureDef(
-                        name="a_upper", function="upper", input="a",
-                        depends_on=["a_clean"],
-                    ),
-                ]),
+                name_features=FeatureGroupConfig(
+                    features=[
+                        FeatureDef(name="a_clean", function="name_clean", input="a"),
+                        FeatureDef(
+                            name="a_upper",
+                            function="upper",
+                            input="a",
+                            depends_on=["a_clean"],
+                        ),
+                    ]
+                ),
                 blocking_keys=[
                     BlockingKeyDef(name="bk", function="farm_fingerprint", inputs=["a"]),
                 ],
@@ -1398,12 +1472,16 @@ class TestValidateFeatureDependencies:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[_make_source("s1", ["a"])],
             feature_engineering=FeatureEngineeringConfig(
-                name_features=FeatureGroupConfig(features=[
-                    FeatureDef(
-                        name="a_clean", function="name_clean", input="a",
-                        depends_on=["totally_unknown"],
-                    ),
-                ]),
+                name_features=FeatureGroupConfig(
+                    features=[
+                        FeatureDef(
+                            name="a_clean",
+                            function="name_clean",
+                            input="a",
+                            depends_on=["totally_unknown"],
+                        ),
+                    ]
+                ),
                 blocking_keys=[
                     BlockingKeyDef(name="bk", function="farm_fingerprint", inputs=["a"]),
                 ],
@@ -1451,7 +1529,10 @@ class TestValidateComparisonWeights:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="a", right="a", method="exact", weight=0.0,
+                            left="a",
+                            right="a",
+                            method="exact",
+                            weight=0.0,
                         ),
                     ],
                     threshold=ThresholdConfig(min_score=0.0),
@@ -1525,13 +1606,21 @@ class TestValidateFellegiSunterConfig:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="a", right="a", method="exact",
+                            left="a",
+                            right="a",
+                            method="exact",
                             levels=[
                                 ComparisonLevelDef(
-                                    label="exact", method="exact", m=0.9, u=0.1,
+                                    label="exact",
+                                    method="exact",
+                                    m=0.9,
+                                    u=0.1,
                                 ),
                                 ComparisonLevelDef(
-                                    label="else", method=None, m=0.1, u=0.9,
+                                    label="else",
+                                    method=None,
+                                    m=0.1,
+                                    u=0.9,
                                 ),
                             ],
                         ),
@@ -1560,13 +1649,21 @@ class TestValidateFellegiSunterConfig:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="a", right="a", method="exact",
+                            left="a",
+                            right="a",
+                            method="exact",
                             levels=[
                                 ComparisonLevelDef(
-                                    label="exact", method="exact", m=0.9, u=0.1,
+                                    label="exact",
+                                    method="exact",
+                                    m=0.9,
+                                    u=0.1,
                                 ),
                                 ComparisonLevelDef(
-                                    label="fuzzy", method="levenshtein", m=0.5, u=0.5,
+                                    label="fuzzy",
+                                    method="levenshtein",
+                                    m=0.5,
+                                    u=0.5,
                                 ),
                             ],
                         ),
@@ -1631,7 +1728,9 @@ class TestValidateTfColumnsExist:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="a", right="a", method="exact",
+                            left="a",
+                            right="a",
+                            method="exact",
                             tf_adjustment=TermFrequencyConfig(enabled=True),
                         ),
                     ],
@@ -1659,7 +1758,9 @@ class TestValidateTfColumnsExist:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="a", right="a", method="exact",
+                            left="a",
+                            right="a",
+                            method="exact",
                             tf_adjustment=TermFrequencyConfig(
                                 enabled=True,
                                 tf_adjustment_column="nonexistent_col",
@@ -1694,7 +1795,8 @@ class TestValidateEntityTypeConditions:
             ),
             global_hard_negatives=[
                 HardNegativeDef(
-                    left="a", method="different",
+                    left="a",
+                    method="different",
                     entity_type_condition="person",
                 ),
             ],
@@ -1725,7 +1827,8 @@ class TestValidateEntityTypeConditions:
             ),
             global_hard_negatives=[
                 HardNegativeDef(
-                    left="a", method="different",
+                    left="a",
+                    method="different",
                     entity_type_condition="alien_species",
                 ),
             ],
@@ -1766,7 +1869,8 @@ class TestValidateEntityTypeConditions:
                     ],
                     hard_negatives=[
                         HardNegativeDef(
-                            left="a", method="different",
+                            left="a",
+                            method="different",
                             entity_type_condition="unknown_type",
                         ),
                     ],
@@ -1789,6 +1893,7 @@ class TestValidateEntityTypeRoles:
     def test_unknown_entity_type_warns(self, caplog):
         """Unknown entity_type on a source logs a warning."""
         import logging
+
         source = SourceConfig(
             name="s1",
             table="proj.ds.s1",
@@ -1806,6 +1911,7 @@ class TestValidateEntityTypeRoles:
     def test_valid_entity_type_with_required_roles_passes(self, caplog):
         """Source with Person entity_type and matching roles passes."""
         import logging
+
         source = SourceConfig(
             name="s1",
             table="proj.ds.s1",
@@ -1836,6 +1942,7 @@ class TestValidateEnrichmentJoins:
     def test_valid_join_passes(self):
         """Enrichment join with valid function and inputs passes."""
         from bq_entity_resolution.config.models.features import EnrichmentJoinConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.feature_engineering.enrichment_joins = [
             EnrichmentJoinConfig(
@@ -1852,6 +1959,7 @@ class TestValidateEnrichmentJoins:
     def test_unknown_source_key_function_fails(self):
         """Enrichment join with unknown source_key_function fails."""
         from bq_entity_resolution.config.models.features import EnrichmentJoinConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.feature_engineering.enrichment_joins = [
             EnrichmentJoinConfig(
@@ -1869,6 +1977,7 @@ class TestValidateEnrichmentJoins:
     def test_unknown_source_key_input_fails(self):
         """Enrichment join referencing unknown input column fails."""
         from bq_entity_resolution.config.models.features import EnrichmentJoinConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.feature_engineering.enrichment_joins = [
             EnrichmentJoinConfig(
@@ -1886,6 +1995,7 @@ class TestValidateEnrichmentJoins:
     def test_duplicate_join_names_fails(self):
         """Duplicate enrichment join names raise ConfigurationError."""
         from bq_entity_resolution.config.models.features import EnrichmentJoinConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.feature_engineering.enrichment_joins = [
             EnrichmentJoinConfig(
@@ -1920,6 +2030,7 @@ class TestValidateUdfUsage:
     def test_allow_udfs_false_with_udf_method_fails(self):
         """When allow_udfs=False, a UDF comparison method fails."""
         from bq_entity_resolution.config.models.infrastructure import ExecutionConfig
+
         config = PipelineConfig(
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[_make_source("s1", ["a"])],
@@ -1936,7 +2047,9 @@ class TestValidateUdfUsage:
                     ),
                     comparisons=[
                         ComparisonDef(
-                            left="a", right="a", method="jaro_winkler",
+                            left="a",
+                            right="a",
+                            method="jaro_winkler",
                         ),
                     ],
                     threshold=ThresholdConfig(min_score=1.0),
@@ -1950,6 +2063,7 @@ class TestValidateUdfUsage:
     def test_allow_udfs_false_with_native_method_passes(self):
         """When allow_udfs=False, native comparison methods are allowed."""
         from bq_entity_resolution.config.models.infrastructure import ExecutionConfig
+
         config = _make_config([_make_source("s1", ["a"])])
         config.execution = ExecutionConfig(allow_udfs=False)
         # 'exact' is a native method, should pass
@@ -1977,7 +2091,9 @@ class TestValidateCompositeKeyInputs:
         config = _make_config([_make_source("s1", ["a"])])
         config.feature_engineering.composite_keys = [
             CompositeKeyDef(
-                name="ck1", function="concat", inputs=["a", "nonexistent"],
+                name="ck1",
+                function="concat",
+                inputs=["a", "nonexistent"],
             ),
         ]
         with pytest.raises(ConfigurationError, match="nonexistent"):
@@ -1998,12 +2114,16 @@ class TestValidateBlockingKeyInputs:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[_make_source("s1", ["a"])],
             feature_engineering=FeatureEngineeringConfig(
-                name_features=FeatureGroupConfig(features=[
-                    FeatureDef(name="a_clean", function="name_clean", input="a"),
-                ]),
+                name_features=FeatureGroupConfig(
+                    features=[
+                        FeatureDef(name="a_clean", function="name_clean", input="a"),
+                    ]
+                ),
                 blocking_keys=[
                     BlockingKeyDef(
-                        name="bk", function="farm_fingerprint", inputs=["a_clean"],
+                        name="bk",
+                        function="farm_fingerprint",
+                        inputs=["a_clean"],
                     ),
                 ],
             ),
@@ -2030,7 +2150,8 @@ class TestValidateBlockingKeyInputs:
             feature_engineering=FeatureEngineeringConfig(
                 blocking_keys=[
                     BlockingKeyDef(
-                        name="bk", function="farm_fingerprint",
+                        name="bk",
+                        function="farm_fingerprint",
                         inputs=["nonexistent_col"],
                     ),
                 ],
@@ -2072,9 +2193,11 @@ class TestValidateEntityTypeColumn:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[_make_source("s1", ["a"])],
             feature_engineering=FeatureEngineeringConfig(
-                name_features=FeatureGroupConfig(features=[
-                    FeatureDef(name="etype", function="name_clean", input="a"),
-                ]),
+                name_features=FeatureGroupConfig(
+                    features=[
+                        FeatureDef(name="etype", function="name_clean", input="a"),
+                    ]
+                ),
                 blocking_keys=[
                     BlockingKeyDef(name="bk", function="farm_fingerprint", inputs=["a"]),
                 ],
@@ -2117,6 +2240,7 @@ class TestValidateScoreBanding:
             ScoreBandDef,
             ScoreBandingConfig,
         )
+
         config = _make_config([_make_source("s1", ["a"])])
         config.matching_tiers[0].score_banding = ScoreBandingConfig(
             enabled=True,
@@ -2134,6 +2258,7 @@ class TestValidateScoreBanding:
             ScoreBandDef,
             ScoreBandingConfig,
         )
+
         config = _make_config([_make_source("s1", ["a"])])
         config.matching_tiers[0].score_banding = ScoreBandingConfig(
             enabled=True,
@@ -2151,6 +2276,7 @@ class TestValidateScoreBanding:
             ScoreBandDef,
             ScoreBandingConfig,
         )
+
         config = _make_config([_make_source("s1", ["a"])])
         config.matching_tiers[0].score_banding = ScoreBandingConfig(
             enabled=True,

@@ -61,9 +61,7 @@ class WatermarkManager:
         try:
             rows = self.bq_client.execute_and_fetch(expr.render())
         except Exception as exc:
-            raise WatermarkError(
-                f"Failed to read watermark for '{source_name}': {exc}"
-            ) from exc
+            raise WatermarkError(f"Failed to read watermark for '{source_name}': {exc}") from exc
 
         if not rows:
             logger.info("No watermark found for source '%s'", source_name)
@@ -123,7 +121,10 @@ class WatermarkManager:
                 "fencing_token=%s, lock_table=%s, pipeline_name=%s. "
                 "All three must be provided for fenced writes; "
                 "falling back to unfenced write.",
-                source_name, fencing_token, lock_table, pipeline_name,
+                source_name,
+                fencing_token,
+                lock_table,
+                pipeline_name,
             )
 
         if fencing_provided == 3:
@@ -150,9 +151,7 @@ class WatermarkManager:
             )
 
         try:
-            self.bq_client.execute(
-                expr.render(), job_label=f"watermark_update_{source_name}"
-            )
+            self.bq_client.execute(expr.render(), job_label=f"watermark_update_{source_name}")
         except LockFencingError:
             raise
         except Exception as exc:
@@ -161,9 +160,7 @@ class WatermarkManager:
                 raise LockFencingError(
                     f"Lock lost during watermark write for '{source_name}': {exc}"
                 ) from exc
-            raise WatermarkError(
-                f"Failed to write watermark for '{source_name}': {exc}"
-            ) from exc
+            raise WatermarkError(f"Failed to write watermark for '{source_name}': {exc}") from exc
 
         logger.info("Watermark updated for '%s': %s", source_name, cursors)
 
@@ -176,9 +173,7 @@ class WatermarkManager:
         validate_table_ref(source_table)
         for col in cursor_columns:
             validate_identifier(col, context="cursor column")
-        max_exprs = ", ".join(
-            f"MAX({col}) AS max_{col}" for col in cursor_columns
-        )
+        max_exprs = ", ".join(f"MAX({col}) AS max_{col}" for col in cursor_columns)
         sql = f"SELECT {max_exprs} FROM `{source_table}`"
 
         try:
@@ -193,9 +188,7 @@ class WatermarkManager:
 
         row = rows[0]
         return {
-            col: row[f"max_{col}"]
-            for col in cursor_columns
-            if row.get(f"max_{col}") is not None
+            col: row[f"max_{col}"] for col in cursor_columns if row.get(f"max_{col}") is not None
         }
 
     def compute_new_watermark_from_staged(
@@ -227,8 +220,7 @@ class WatermarkManager:
         for mapped_col in mapping.values():
             validate_identifier(mapped_col, context="mapped cursor column")
         max_exprs = ", ".join(
-            f"MAX({mapping.get(col, col)}) AS max_{col}"
-            for col in cursor_columns
+            f"MAX({mapping.get(col, col)}) AS max_{col}" for col in cursor_columns
         )
         sql = f"SELECT {max_exprs} FROM `{staged_table}`"
 
@@ -244,9 +236,7 @@ class WatermarkManager:
 
         row = rows[0]
         return {
-            col: row[f"max_{col}"]
-            for col in cursor_columns
-            if row.get(f"max_{col}") is not None
+            col: row[f"max_{col}"] for col in cursor_columns if row.get(f"max_{col}") is not None
         }
 
     def has_unprocessed_records(
@@ -310,17 +300,12 @@ class WatermarkManager:
                 return True
             where_clause = " OR ".join(conditions)
 
-        sql = (
-            f"SELECT COUNT(*) AS cnt FROM `{source_table}` "
-            f"WHERE {where_clause} LIMIT 1"
-        )
+        sql = f"SELECT COUNT(*) AS cnt FROM `{source_table}` WHERE {where_clause} LIMIT 1"
 
         try:
             rows = self.bq_client.execute_and_fetch(sql)
         except Exception as exc:
-            logger.warning(
-                "Failed to check unprocessed records, assuming more exist: %s", exc
-            )
+            logger.warning("Failed to check unprocessed records, assuming more exist: %s", exc)
             return True  # Fail-open: assume more records to prevent data loss
 
         return bool(rows and rows[0].get("cnt", 0) > 0)

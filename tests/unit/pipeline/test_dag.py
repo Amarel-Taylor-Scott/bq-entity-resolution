@@ -136,10 +136,12 @@ class TestStageDAG:
         a = DummyStage("same")
         b = DummyStage("same")
         with pytest.raises(ValueError, match="Duplicate stage name"):
-            StageDAG([
-                StageNode(stage=a),
-                StageNode(stage=b),
-            ])
+            StageDAG(
+                [
+                    StageNode(stage=a),
+                    StageNode(stage=b),
+                ]
+            )
 
     def test_get_stage(self):
         """get_stage returns the correct stage."""
@@ -196,6 +198,7 @@ class TestBuildPipelineDAG:
 
     def _make_config(self):
         """Minimal config for DAG building tests."""
+
         class NS:
             def __init__(self, **kw):
                 for k, v in kw.items():

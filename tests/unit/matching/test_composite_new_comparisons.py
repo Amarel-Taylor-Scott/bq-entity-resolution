@@ -4,6 +4,7 @@ from bq_entity_resolution.matching.comparisons import COMPARISON_FUNCTIONS
 
 # -- Euclidean distance --
 
+
 def test_euclidean_distance_registered():
     assert "euclidean_distance" in COMPARISON_FUNCTIONS
 
@@ -43,6 +44,7 @@ def test_euclidean_distance_score_custom_max():
 
 # -- Manhattan distance --
 
+
 def test_manhattan_distance_registered():
     assert "manhattan_distance" in COMPARISON_FUNCTIONS
 
@@ -75,6 +77,7 @@ def test_manhattan_distance_score():
 
 
 # -- Jaccard n-gram --
+
 
 def test_jaccard_ngram_registered():
     assert "jaccard_ngram" in COMPARISON_FUNCTIONS
@@ -119,6 +122,7 @@ def test_jaccard_ngram_score_custom_n():
 
 # -- Regex match --
 
+
 def test_regex_match_registered():
     assert "regex_match" in COMPARISON_FUNCTIONS
 
@@ -136,6 +140,7 @@ def test_regex_match_custom_pattern():
 
 
 # -- Existing cosine_similarity still works --
+
 
 def test_cosine_similarity_still_works():
     assert "cosine_similarity" in COMPARISON_FUNCTIONS

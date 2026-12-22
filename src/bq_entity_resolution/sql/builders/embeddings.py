@@ -17,6 +17,7 @@ from bq_entity_resolution.sql.utils import validate_identifier, validate_table_r
 @dataclass(frozen=True)
 class EmbeddingsParams:
     """Parameters for embedding generation SQL."""
+
     target_table: str
     source_table: str
     concat_expression: str
@@ -32,6 +33,7 @@ class EmbeddingsParams:
 @dataclass(frozen=True)
 class LSHParams:
     """Parameters for LSH bucket computation SQL."""
+
     target_table: str
     embedding_table: str
     num_tables: int
@@ -113,12 +115,8 @@ def build_lsh_buckets_sql(params: LSHParams) -> SQLExpression:
     lines.append("      )")
     lines.append("    ) / 9223372036854775807.0) AS projection_value")
     lines.append("  FROM")
-    lines.append(
-        f"    UNNEST(GENERATE_ARRAY(0, {params.num_tables - 1})) AS table_id,"
-    )
-    lines.append(
-        f"    UNNEST(GENERATE_ARRAY(0, {params.num_functions - 1})) AS func_id,"
-    )
+    lines.append(f"    UNNEST(GENERATE_ARRAY(0, {params.num_tables - 1})) AS table_id,")
+    lines.append(f"    UNNEST(GENERATE_ARRAY(0, {params.num_functions - 1})) AS func_id,")
     lines.append("    UNNEST(GENERATE_ARRAY(0, dim - 1)) AS dim_idx")
     lines.append("),")
     lines.append("")
@@ -163,8 +161,7 @@ def build_lsh_buckets_sql(params: LSHParams) -> SQLExpression:
     pivot_cols: list[str] = []
     for i in range(params.num_tables):
         pivot_cols.append(
-            f"  MAX(IF(table_id = {i}, bucket_hash, NULL)) "
-            f"AS {params.bucket_prefix}_{i}"
+            f"  MAX(IF(table_id = {i}, bucket_hash, NULL)) AS {params.bucket_prefix}_{i}"
         )
     lines.append(",\n".join(pivot_cols))
     lines.append("FROM signatures")

@@ -109,9 +109,7 @@ class TestPipelinePlan:
     def test_plan_sql_contains_create_table(self, pipeline):
         plan = pipeline.plan(full_refresh=True)
         all_sql = plan.all_sql()
-        create_count = sum(
-            1 for sql in all_sql if "CREATE" in sql.upper()
-        )
+        create_count = sum(1 for sql in all_sql if "CREATE" in sql.upper())
         assert create_count >= 3  # staging + features + blocking + matching + ...
 
     def test_plan_is_immutable(self, pipeline):
@@ -130,6 +128,7 @@ class TestPipelineExecution:
         """Create a DuckDB backend with seed data for testing."""
         try:
             from bq_entity_resolution.backends.duckdb import DuckDBBackend
+
             backend = DuckDBBackend()
         except ImportError:
             pytest.skip("DuckDB not available")
@@ -195,10 +194,12 @@ class TestPipelineRunConvenience:
 
             def execute(self, sql, label=""):
                 from bq_entity_resolution.backends.protocol import QueryResult
+
                 return QueryResult()
 
             def execute_script(self, sql, label=""):
                 from bq_entity_resolution.backends.protocol import QueryResult
+
                 return QueryResult()
 
             def execute_and_fetch(self, sql, label=""):

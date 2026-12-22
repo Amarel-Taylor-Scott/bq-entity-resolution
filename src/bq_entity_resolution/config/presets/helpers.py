@@ -43,10 +43,7 @@ def _build_config(
 ) -> PipelineConfig:
     """Build a full PipelineConfig from a role map."""
     # Column mappings
-    col_mappings = [
-        ColumnMapping(name=col, role=role)
-        for col, role in role_map.items()
-    ]
+    col_mappings = [ColumnMapping(name=col, role=role) for col, role in role_map.items()]
 
     # Source
     source = SourceConfig(
@@ -138,20 +135,24 @@ def _generate_from_roles(
     for col, role in role_map.items():
         # Features
         for feat_dict in features_for_role(col, role):
-            all_features.append(FeatureDef(
-                name=feat_dict["name"],
-                function=feat_dict["function"],
-                inputs=feat_dict["inputs"],
-            ))
+            all_features.append(
+                FeatureDef(
+                    name=feat_dict["name"],
+                    function=feat_dict["function"],
+                    inputs=feat_dict["inputs"],
+                )
+            )
 
         # Blocking keys (deduplicate by name)
         for bk_dict in blocking_keys_for_role(col, role):
             if bk_dict["name"] not in seen_bk_names:
-                all_blocking_keys.append(BlockingKeyDef(
-                    name=bk_dict["name"],
-                    function=bk_dict["function"],
-                    inputs=bk_dict["inputs"],
-                ))
+                all_blocking_keys.append(
+                    BlockingKeyDef(
+                        name=bk_dict["name"],
+                        function=bk_dict["function"],
+                        inputs=bk_dict["inputs"],
+                    )
+                )
                 seen_bk_names.add(bk_dict["name"])
 
         # Comparisons → pool entries keyed by name
@@ -195,8 +196,8 @@ def _build_default_tiers(
 
     # Split blocking keys across tiers if we have enough
     if len(blocking_key_names) >= 2:
-        exact_keys = blocking_key_names[:len(blocking_key_names) // 2]
-        fuzzy_keys = blocking_key_names[len(blocking_key_names) // 2:]
+        exact_keys = blocking_key_names[: len(blocking_key_names) // 2]
+        fuzzy_keys = blocking_key_names[len(blocking_key_names) // 2 :]
     else:
         exact_keys = blocking_key_names
         fuzzy_keys = blocking_key_names

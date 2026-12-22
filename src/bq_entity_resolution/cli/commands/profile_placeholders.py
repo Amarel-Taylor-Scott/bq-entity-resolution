@@ -60,10 +60,7 @@ def profile_placeholders(
             src = cfg.sources[0]
 
         # Build column-role pairs
-        columns_with_roles = [
-            (col.name, getattr(col, "role", ""))
-            for col in src.columns
-        ]
+        columns_with_roles = [(col.name, getattr(col, "role", "")) for col in src.columns]
         all_columns = [col.name for col in src.columns]
 
         click.echo(f"Source: {src.table}")
@@ -74,17 +71,13 @@ def profile_placeholders(
         # For offline use (no BQ credentials), show the generated SQL.
         profiler = PlaceholderProfiler(backend=None)
 
-        known_sql = profiler.build_known_pattern_sql(
-            src.table, columns_with_roles
-        )
+        known_sql = profiler.build_known_pattern_sql(src.table, columns_with_roles)
         if known_sql:
             click.echo("Known pattern scan SQL:")
             click.echo(known_sql.render())
             click.echo("")
 
-        suspected_sql = profiler.build_suspected_pattern_sql(
-            src.table, all_columns, top_n=top_n
-        )
+        suspected_sql = profiler.build_suspected_pattern_sql(src.table, all_columns, top_n=top_n)
         click.echo("Suspected pattern scan SQL:")
         click.echo(suspected_sql.render())
 

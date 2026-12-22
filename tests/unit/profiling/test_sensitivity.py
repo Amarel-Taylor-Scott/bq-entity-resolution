@@ -46,8 +46,10 @@ def sample_config() -> PipelineConfig:
                 ),
                 comparisons=[
                     ComparisonDef(
-                        left="first_name", right="first_name",
-                        method="jaro_winkler", weight=3.0,
+                        left="first_name",
+                        right="first_name",
+                        method="jaro_winkler",
+                        weight=3.0,
                     ),
                     ComparisonDef(left="last_name", right="last_name", method="exact", weight=5.0),
                     ComparisonDef(left="email", right="email", method="exact", weight=4.0),

@@ -92,12 +92,14 @@ class TestAnalyzeResults:
     def test_known_findings(self):
         profiler = PlaceholderProfiler(backend=None)
         findings = profiler.analyze_results(
-            known_rows=[{
-                "column_name": "phone",
-                "value": "9999999999",
-                "match_count": 500,
-                "role": "phone",
-            }],
+            known_rows=[
+                {
+                    "column_name": "phone",
+                    "value": "9999999999",
+                    "match_count": 500,
+                    "role": "phone",
+                }
+            ],
             suspected_rows=[],
         )
         assert len(findings) == 1
@@ -107,18 +109,22 @@ class TestAnalyzeResults:
     def test_deduplicates_known_from_suspected(self):
         profiler = PlaceholderProfiler(backend=None)
         findings = profiler.analyze_results(
-            known_rows=[{
-                "column_name": "phone",
-                "value": "9999999999",
-                "match_count": 500,
-                "role": "phone",
-            }],
-            suspected_rows=[{
-                "column_name": "phone",
-                "value": "9999999999",
-                "match_count": 500,
-                "frequency_ratio": 0.05,
-            }],
+            known_rows=[
+                {
+                    "column_name": "phone",
+                    "value": "9999999999",
+                    "match_count": 500,
+                    "role": "phone",
+                }
+            ],
+            suspected_rows=[
+                {
+                    "column_name": "phone",
+                    "value": "9999999999",
+                    "match_count": 500,
+                    "frequency_ratio": 0.05,
+                }
+            ],
         )
         assert len(findings) == 1
 
@@ -126,12 +132,14 @@ class TestAnalyzeResults:
         profiler = PlaceholderProfiler(backend=None)
         findings = profiler.analyze_results(
             known_rows=[],
-            suspected_rows=[{
-                "column_name": "email",
-                "value": "test@test.com",
-                "match_count": 100,
-                "frequency_ratio": 0.02,
-            }],
+            suspected_rows=[
+                {
+                    "column_name": "email",
+                    "value": "test@test.com",
+                    "match_count": 100,
+                    "frequency_ratio": 0.02,
+                }
+            ],
         )
         assert len(findings) == 1
         assert findings[0].pattern_type == "suspected"

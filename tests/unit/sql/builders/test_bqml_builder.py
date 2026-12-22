@@ -17,6 +17,7 @@ from bq_entity_resolution.sql.builders.bqml import (
 
 # -- Feature matrix export --
 
+
 class TestBuildFeatureMatrixSql:
     def test_basic_with_comparison_columns(self):
         params = FeatureMatrixParams(
@@ -109,6 +110,7 @@ class TestBuildFeatureMatrixSql:
 
 
 # -- Create model --
+
 
 class TestBuildCreateModelSql:
     def test_logistic_regression_default(self):
@@ -208,6 +210,7 @@ class TestBuildCreateModelSql:
 
 # -- Predict --
 
+
 class TestBuildPredictSql:
     def test_basic_predict(self):
         params = BQMLPredictParams(
@@ -270,6 +273,7 @@ class TestBuildPredictSql:
 
 # -- Evaluate --
 
+
 class TestBuildEvaluateSql:
     def test_basic_evaluate(self):
         params = BQMLEvaluateParams(
@@ -304,6 +308,7 @@ class TestBuildEvaluateSql:
 
 
 # -- Feature importance + model weights --
+
 
 def test_feature_importance_sql():
     sql = build_feature_importance_sql("proj.ds.model").render()

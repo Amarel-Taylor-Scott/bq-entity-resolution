@@ -63,9 +63,7 @@ class SQLRunner:
         self.executed_queries.append(entry)
 
         try:
-            rows = self.bq_client.execute_script_and_fetch(
-                sql, job_label=job_label
-            )
+            rows = self.bq_client.execute_script_and_fetch(sql, job_label=job_label)
             entry["status"] = "success"
             entry["rows_returned"] = len(rows)
             return rows
@@ -78,9 +76,7 @@ class SQLRunner:
     def total_bytes_billed(self) -> int:
         """Sum of bytes billed across all executed queries."""
         return sum(
-            q.get("bytes_billed", 0)
-            for q in self.executed_queries
-            if q["status"] == "success"
+            q.get("bytes_billed", 0) for q in self.executed_queries if q["status"] == "success"
         )
 
     @property

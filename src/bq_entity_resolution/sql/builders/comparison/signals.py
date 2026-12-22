@@ -55,18 +55,13 @@ def _build_hard_positive_boosts(hard_positives: list[HardPositive]) -> list[str]
     lines: list[str] = []
     for hp in hard_positives:
         if hp.action == "boost":
-            lines.append(
-                f"      + CASE WHEN {hp.sql_condition} "
-                f"THEN {hp.boost} ELSE 0.0 END"
-            )
+            lines.append(f"      + CASE WHEN {hp.sql_condition} THEN {hp.boost} ELSE 0.0 END")
     return lines
 
 
 def _build_auto_match_flag(hard_positives: list[HardPositive]) -> str | None:
     """Build SQL expression for auto_match flag if any hard positives use it."""
-    auto_match_conds = [
-        hp.sql_condition for hp in hard_positives if hp.action == "auto_match"
-    ]
+    auto_match_conds = [hp.sql_condition for hp in hard_positives if hp.action == "auto_match"]
     if not auto_match_conds:
         return None
     combined = " OR ".join(f"({c})" for c in auto_match_conds)
@@ -91,9 +86,7 @@ def _build_score_banding_expr(score_bands: list[ScoreBand]) -> str | None:
     return "\n".join(parts)
 
 
-def _build_band_elevation_expr(
-    base_band_expr: str, hard_positives: list[HardPositive]
-) -> str:
+def _build_band_elevation_expr(base_band_expr: str, hard_positives: list[HardPositive]) -> str:
     """Wrap band expression with hard positive elevations."""
     elevate_hps = [hp for hp in hard_positives if hp.action == "elevate_band"]
     if not elevate_hps:
@@ -101,10 +94,7 @@ def _build_band_elevation_expr(
     # Innermost CASE: highest priority elevation first
     result = base_band_expr
     for hp in reversed(elevate_hps):
-        result = (
-            f"CASE WHEN {hp.sql_condition} "
-            f"THEN '{hp.target_band}' ELSE {result} END"
-        )
+        result = f"CASE WHEN {hp.sql_condition} THEN '{hp.target_band}' ELSE {result} END"
     return result
 
 
