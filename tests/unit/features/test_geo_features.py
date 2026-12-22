@@ -39,9 +39,7 @@ def test_lat_lon_bucket_generates_grid_key():
 
 def test_haversine_distance_uses_st_distance():
     """haversine_distance generates ST_DISTANCE SQL."""
-    result = FEATURE_FUNCTIONS["haversine_distance"](
-        ["lat1", "lon1", "lat2", "lon2"]
-    )
+    result = FEATURE_FUNCTIONS["haversine_distance"](["lat1", "lon1", "lat2", "lon2"])
     assert "ST_DISTANCE" in result
     assert "ST_GEOGPOINT" in result
     assert "1000.0" in result  # converts meters to km

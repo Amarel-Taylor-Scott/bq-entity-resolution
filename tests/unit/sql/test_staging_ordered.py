@@ -19,10 +19,7 @@ class TestBuildOrderedWatermark:
         result = _build_ordered_watermark(watermark)
 
         assert "updated_at > TIMESTAMP('2024-01-15T00:00:00')" in result
-        assert (
-            "updated_at = TIMESTAMP('2024-01-15T00:00:00') AND policy_id > 500"
-            in result
-        )
+        assert "updated_at = TIMESTAMP('2024-01-15T00:00:00') AND policy_id > 500" in result
         assert "OR" in result
 
     def test_three_columns_generates_nested_sql(self):
@@ -37,10 +34,7 @@ class TestBuildOrderedWatermark:
         # First clause: updated_at > v1
         assert "updated_at > TIMESTAMP('2024-01-15T00:00:00')" in result
         # Second clause: (updated_at = v1 AND policy_id > v2)
-        assert (
-            "updated_at = TIMESTAMP('2024-01-15T00:00:00') AND policy_id > 500"
-            in result
-        )
+        assert "updated_at = TIMESTAMP('2024-01-15T00:00:00') AND policy_id > 500" in result
         # Third clause: (updated_at = v1 AND policy_id = v2 AND seq_num > v3)
         assert "policy_id = 500 AND seq_num > 42" in result
 
@@ -254,7 +248,7 @@ class TestBuildOrderByColumns:
         assert "ORDER BY" in sql
         assert "LIMIT 10000" in sql
         # Both watermark columns should be in ORDER BY
-        order_section = sql[sql.index("ORDER BY"):]
+        order_section = sql[sql.index("ORDER BY") :]
         assert "updated_at" in order_section
         assert "policy_id" in order_section
         assert "entity_uid" in order_section

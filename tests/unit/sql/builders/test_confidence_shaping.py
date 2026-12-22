@@ -1,4 +1,5 @@
 """Tests for confidence shaping SQL builder."""
+
 from __future__ import annotations
 
 from bq_entity_resolution.sql.builders.clustering import (
@@ -9,6 +10,7 @@ from bq_entity_resolution.sql.builders.clustering import (
 
 class TestConfidenceShapingSQL:
     """Tests for build_confidence_shaping_sql()."""
+
     def _make_params(self, **kwargs):
         defaults = dict(
             cluster_table="proj.silver.clusters",
@@ -16,6 +18,7 @@ class TestConfidenceShapingSQL:
         )
         defaults.update(kwargs)
         return ConfidenceShapingParams(**defaults)
+
     def test_group_size_penalty_generates_correct_sql(self):
         params = self._make_params(
             group_size_penalty=True,
@@ -30,6 +33,7 @@ class TestConfidenceShapingSQL:
         # adjusted value replaces match_confidence (not a separate column)
         assert "AS match_confidence" in sql
         assert "original_confidence" in sql
+
     def test_hub_node_detection_generates_degree_and_flag(self):
         params = self._make_params(hub_node_detection=True, hub_degree_threshold=20)
         sql = build_confidence_shaping_sql(params).render()
@@ -37,6 +41,7 @@ class TestConfidenceShapingSQL:
         assert "20" in sql
         assert "is_hub_node" in sql
         assert "node_degrees" in sql
+
     def test_both_features_enabled(self):
         params = self._make_params(
             group_size_penalty=True,
@@ -47,6 +52,7 @@ class TestConfidenceShapingSQL:
         )
         sql = build_confidence_shaping_sql(params).render()
         assert "cluster_size" in sql and "degree" in sql and "is_hub_node" in sql
+
     def test_neither_feature_enabled_passthrough(self):
         params = self._make_params(group_size_penalty=False, hub_node_detection=False)
         sql = build_confidence_shaping_sql(params).render()
@@ -54,6 +60,7 @@ class TestConfidenceShapingSQL:
         assert "m.match_confidence," in sql
         assert "original_confidence" in sql
         assert "FALSE AS is_hub_node" in sql
+
     def test_match_confidence_column_is_replaced_not_appended(self):
         """Verify that adjusted confidence overwrites match_confidence
         rather than being appended as a separate adjusted_confidence column."""

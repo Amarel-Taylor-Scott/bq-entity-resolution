@@ -37,6 +37,7 @@ class BlockingPathDef(BaseModel):
         for key in v:
             validate_identifier(key, context="blocking key")
         return v
+
     candidate_limit: int = 200
     bucket_size_limit: int = 10_000  # max entities per bucket; set 0 to disable
     lsh_min_bands: int = 1  # for LSH blocking: min matching bands

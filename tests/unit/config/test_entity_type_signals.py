@@ -1,4 +1,5 @@
 """Tests for type-driven default signal injection."""
+
 from __future__ import annotations
 
 from bq_entity_resolution.config.entity_types import (

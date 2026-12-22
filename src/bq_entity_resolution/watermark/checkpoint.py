@@ -134,9 +134,7 @@ class CheckpointManager:
                 pipeline_name=pipeline_name,
                 fencing_token=fencing_token,
             )
-            self._client.execute_script(
-                expr.render(), job_label=f"fenced_checkpoint_{stage_name}"
-            )
+            self._client.execute_script(expr.render(), job_label=f"fenced_checkpoint_{stage_name}")
         else:
             sql = (
                 f"INSERT INTO `{self._table}` "

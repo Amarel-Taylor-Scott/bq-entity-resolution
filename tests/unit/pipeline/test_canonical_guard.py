@@ -37,7 +37,8 @@ def _minimal_config(cross_batch: bool = False) -> PipelineConfig:
         feature_engineering=FeatureEngineeringConfig(
             blocking_keys=[
                 BlockingKeyDef(
-                    name="bk1", function="farm_fingerprint",
+                    name="bk1",
+                    function="farm_fingerprint",
                     inputs=["name"],
                 ),
             ],

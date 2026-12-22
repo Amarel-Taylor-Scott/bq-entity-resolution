@@ -35,9 +35,7 @@ class EmbeddingManager:
         """Generate SQL to compute embeddings using BigQuery ML."""
         source_cols = self.emb_config.source_columns
         sep = self.emb_config.concat_separator
-        concat_parts = f", '{sep}', ".join(
-            f"COALESCE({c}, '')" for c in source_cols
-        )
+        concat_parts = f", '{sep}', ".join(f"COALESCE({c}, '')" for c in source_cols)
         concat_expr = f"CONCAT({concat_parts})"
 
         params = EmbeddingsParams(

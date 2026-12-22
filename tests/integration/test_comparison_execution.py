@@ -63,11 +63,13 @@ _COMPARISON_TEST_ARGS = {
     "initials_match": ("initials", "initials", {}),
     "abbreviation_match": ("first_name", "first_name", {}),
     "geo_within_km": (
-        "latitude", "latitude",
+        "latitude",
+        "latitude",
         {"max_km": 100, "left_lon": "longitude", "right_lon": "longitude"},
     ),
     "geo_distance_score": (
-        "latitude", "latitude",
+        "latitude",
+        "latitude",
         {"left_lon": "longitude", "right_lon": "longitude"},
     ),
     "metaphone_match": ("first_name", "first_name", {}),
@@ -126,10 +128,7 @@ class TestComparisonExecution:
         sql_expr = func(left, right, **params)
 
         # Wrap in a SELECT with paired data
-        query = (
-            f"SELECT {sql_expr} AS result "
-            f"FROM comp_left l, comp_right r"
-        )
+        query = f"SELECT {sql_expr} AS result FROM comp_left l, comp_right r"
         try:
             rows = db.execute_and_fetch(query)
             assert len(rows) == 1

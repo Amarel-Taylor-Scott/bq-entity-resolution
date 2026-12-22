@@ -5,6 +5,7 @@ from bq_entity_resolution.stages.clustering import ClusteringStage
 
 def _make_config(method="connected_components", max_iterations=20, incremental=False):
     """Create a minimal config for ClusteringStage testing."""
+
     class NS:
         def __init__(self, **kw):
             for k, v in kw.items():

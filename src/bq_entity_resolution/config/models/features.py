@@ -285,9 +285,7 @@ class FeatureEngineeringConfig(BaseModel):
     composite_keys: list[CompositeKeyDef] = Field(default_factory=list)
     custom_features: list[FeatureDef] = Field(default_factory=list)
     enrichment_joins: list[EnrichmentJoinConfig] = Field(default_factory=list)
-    compound_detection: CompoundDetectionConfig = Field(
-        default_factory=CompoundDetectionConfig
-    )
+    compound_detection: CompoundDetectionConfig = Field(default_factory=CompoundDetectionConfig)
     placeholder: PlaceholderConfig = Field(default_factory=PlaceholderConfig)
     entity_type_column: str = ""  # Feature column for entity type gating
 

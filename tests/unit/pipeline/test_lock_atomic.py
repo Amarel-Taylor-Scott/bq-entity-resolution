@@ -46,9 +46,7 @@ class TestAtomicMergeAcquisition:
         """acquire() should use MERGE (not INSERT) for atomic acquisition."""
         client = MagicMock()
         # After MERGE, verify SELECT returns our holder
-        client.execute_and_fetch.return_value = [
-            {"lock_holder": None, "fencing_token": 12345}
-        ]
+        client.execute_and_fetch.return_value = [{"lock_holder": None, "fencing_token": 12345}]
         lock = PipelineLock(client, "p.d.locks", max_wait_seconds=1)
 
         # First call won't match holder_id, override to match
@@ -58,10 +56,7 @@ class TestAtomicMergeAcquisition:
         lock.acquire("test_pipeline")
 
         # Check that MERGE was used (not separate SELECT + INSERT)
-        merge_calls = [
-            c for c in client.execute.call_args_list
-            if "MERGE" in str(c)
-        ]
+        merge_calls = [c for c in client.execute.call_args_list if "MERGE" in str(c)]
         assert len(merge_calls) >= 1, "Should use MERGE for acquisition"
 
     def test_acquire_merge_handles_no_existing_row(self):
@@ -108,7 +103,8 @@ class TestAtomicMergeAcquisition:
         """acquire() should retry when another holder has the lock."""
         client = MagicMock()
         lock = PipelineLock(
-            client, "p.d.locks",
+            client,
+            "p.d.locks",
             retry_seconds=0,  # No sleep for testing
             max_wait_seconds=0,
         )
@@ -125,7 +121,8 @@ class TestAtomicMergeAcquisition:
         """Timeout error should report who holds the lock."""
         client = MagicMock()
         lock = PipelineLock(
-            client, "p.d.locks",
+            client,
+            "p.d.locks",
             retry_seconds=0,
             max_wait_seconds=0,
         )
@@ -158,6 +155,7 @@ class TestAtomicMergeAcquisition:
         assert "TIMESTAMP_ADD(CURRENT_TIMESTAMP()" in merge_sql
         # Should NOT contain Python-generated ISO timestamps
         import re
+
         iso_pattern = re.compile(r"TIMESTAMP '\d{4}-\d{2}-\d{2}T")
         assert not iso_pattern.search(merge_sql), (
             "MERGE SQL should not contain Python-generated timestamps"
@@ -240,9 +238,7 @@ class TestFencingTokens:
         # Set up as if acquired
         lock._fencing_token = 42
 
-        client.execute_and_fetch.return_value = [
-            {"lock_holder": lock.holder_id}
-        ]
+        client.execute_and_fetch.return_value = [{"lock_holder": lock.holder_id}]
         assert lock.verify_lock("test") is True
 
     def test_verify_lock_detects_stolen_lock(self):
@@ -539,33 +535,39 @@ class TestPipelineHealthProbeFix:
         from bq_entity_resolution.config.schema import PipelineConfig
         from bq_entity_resolution.pipeline.pipeline import Pipeline
 
-        cfg = PipelineConfig(**{
-            "project": {
-                "name": "test",
-                "bq_project": "p",
-                "watermark_dataset": "er_meta",
-            },
-            "sources": [{
-                "name": "s",
-                "table": "p.d.t",
-                "unique_key": "id",
-                "updated_at": "updated_at",
-                "columns": [{"name": "id"}],
-            }],
-            "matching_tiers": [{
-                "name": "exact",
-                "blocking": {"paths": []},
-                "comparisons": [],
-                "threshold": {"min_score": 0.0},
-            }],
-            "deployment": {
-                "health_probe": {"enabled": True, "path": "/tmp/test_probe"},
-                "distributed_lock": {
-                    "enabled": deploy_lock_enabled,
-                    "lock_table": "pipeline_locks",
+        cfg = PipelineConfig(
+            **{
+                "project": {
+                    "name": "test",
+                    "bq_project": "p",
+                    "watermark_dataset": "er_meta",
                 },
-            },
-        })
+                "sources": [
+                    {
+                        "name": "s",
+                        "table": "p.d.t",
+                        "unique_key": "id",
+                        "updated_at": "updated_at",
+                        "columns": [{"name": "id"}],
+                    }
+                ],
+                "matching_tiers": [
+                    {
+                        "name": "exact",
+                        "blocking": {"paths": []},
+                        "comparisons": [],
+                        "threshold": {"min_score": 0.0},
+                    }
+                ],
+                "deployment": {
+                    "health_probe": {"enabled": True, "path": "/tmp/test_probe"},
+                    "distributed_lock": {
+                        "enabled": deploy_lock_enabled,
+                        "lock_table": "pipeline_locks",
+                    },
+                },
+            }
+        )
         return Pipeline(cfg)
 
     def test_health_probe_unhealthy_on_lock_failure(self):
@@ -578,11 +580,12 @@ class TestPipelineHealthProbeFix:
         hp = "bq_entity_resolution.pipeline.pipeline.HealthProbe"
         gs = "bq_entity_resolution.pipeline.pipeline.GracefulShutdown"
         lk = "bq_entity_resolution.pipeline.lock.PipelineLock"
-        with patch.object(pipeline, "validate", return_value=[]), \
-             patch(hp) as mock_probe_cls, \
-             patch(gs) as mock_shutdown_cls, \
-             patch(lk) as mock_lock_cls:
-
+        with (
+            patch.object(pipeline, "validate", return_value=[]),
+            patch(hp) as mock_probe_cls,
+            patch(gs) as mock_shutdown_cls,
+            patch(lk) as mock_lock_cls,
+        ):
             probe_instance = MagicMock()
             mock_probe_cls.return_value = probe_instance
             mock_shutdown_cls.return_value = MagicMock()
@@ -603,11 +606,12 @@ class TestPipelineHealthProbeFix:
 
         mock_backend = MagicMock()
 
-        with patch.object(pipeline, "validate", return_value=[]), \
-             patch.object(pipeline, "_run_loop") as mock_run_loop, \
-             patch("bq_entity_resolution.pipeline.pipeline.HealthProbe") as mock_probe_cls, \
-             patch("bq_entity_resolution.pipeline.pipeline.GracefulShutdown") as mock_shutdown_cls:
-
+        with (
+            patch.object(pipeline, "validate", return_value=[]),
+            patch.object(pipeline, "_run_loop") as mock_run_loop,
+            patch("bq_entity_resolution.pipeline.pipeline.HealthProbe") as mock_probe_cls,
+            patch("bq_entity_resolution.pipeline.pipeline.GracefulShutdown") as mock_shutdown_cls,
+        ):
             probe_instance = MagicMock()
             mock_probe_cls.return_value = probe_instance
             mock_shutdown_cls.return_value = MagicMock()
@@ -619,9 +623,7 @@ class TestPipelineHealthProbeFix:
             pipeline.run(backend=mock_backend)
 
             # Should call mark_healthy with "complete"
-            probe_instance.mark_healthy.assert_any_call(
-                stage="complete", run_id=""
-            )
+            probe_instance.mark_healthy.assert_any_call(stage="complete", run_id="")
 
 
 # ===================================================================
@@ -666,12 +668,10 @@ class TestExecutorHealthHeartbeat:
 
         # Health probe should be called per SQL + per stage completion
         heartbeat_calls = [
-            c for c in health_probe.mark_healthy.call_args_list
-            if "test_stage" in str(c)
+            c for c in health_probe.mark_healthy.call_args_list if "test_stage" in str(c)
         ]
         assert len(heartbeat_calls) >= 3, (
-            f"Expected at least 3 heartbeats for 3 SQL statements, "
-            f"got {len(heartbeat_calls)}"
+            f"Expected at least 3 heartbeats for 3 SQL statements, got {len(heartbeat_calls)}"
         )
 
 
@@ -975,12 +975,11 @@ class TestSequenceBasedFencingTokens:
         # The new pattern is: fencing_token = COALESCE(T.fencing_token, 0) + 1
         # or fencing_token VALUES(..., 1)
         import re
+
         # Check there's no fencing_token = <digits> pattern (old wall clock)
         # Exclude the COALESCE pattern and the VALUES 1
         matches = re.findall(r"fencing_token\s*=\s*(\d{10,})", merge_sql)
-        assert not matches, (
-            f"Found wall-clock token in MERGE SQL: {matches}"
-        )
+        assert not matches, f"Found wall-clock token in MERGE SQL: {matches}"
 
     def test_verification_reads_sequence_token(self):
         """After MERGE, verification SELECT should set fencing_token from BQ."""
@@ -1179,7 +1178,8 @@ class TestCheckpointManagerFenced:
         # Only fencing_token, missing lock_table and pipeline_name
         with pytest.raises(ValueError, match="Partial fencing config"):
             mgr.mark_stage_complete(
-                "run_001", "staging",
+                "run_001",
+                "staging",
                 fencing_token=42,
             )
 
@@ -1231,7 +1231,8 @@ class TestExecutorFencingKwargs:
 
         # mark_stage_complete should be called with fencing kwargs
         checkpoint.mark_stage_complete.assert_called_once_with(
-            "run_001", "staging",
+            "run_001",
+            "staging",
             fencing_token=42,
             lock_table="p.d.locks",
             pipeline_name="my_pipe",
@@ -1273,5 +1274,6 @@ class TestExecutorFencingKwargs:
 
         # mark_stage_complete should be called without fencing kwargs
         checkpoint.mark_stage_complete.assert_called_once_with(
-            "run_001", "staging",
+            "run_001",
+            "staging",
         )

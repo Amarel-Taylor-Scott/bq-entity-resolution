@@ -62,9 +62,11 @@ FEATURE_FUNCTIONS: dict[str, FeatureFunction] = {}
 
 # Feature functions that require BigQuery JavaScript UDFs.
 # Used by config validation to reject these when allow_udfs=False.
-UDF_FEATURE_FUNCTIONS: frozenset[str] = frozenset({
-    "metaphone",
-})
+UDF_FEATURE_FUNCTIONS: frozenset[str] = frozenset(
+    {
+        "metaphone",
+    }
+)
 
 _plugins_loaded = False
 _lock = threading.Lock()
@@ -99,8 +101,7 @@ def register(name: str) -> Callable[[FeatureFunction], FeatureFunction]:
         with _lock:
             if name in FEATURE_FUNCTIONS:
                 logger.warning(
-                    "Feature function '%s' registered by %s is being "
-                    "overwritten by %s",
+                    "Feature function '%s' registered by %s is being overwritten by %s",
                     name,
                     getattr(FEATURE_FUNCTIONS[name], "__module__", "?"),
                     getattr(func, "__module__", "?"),

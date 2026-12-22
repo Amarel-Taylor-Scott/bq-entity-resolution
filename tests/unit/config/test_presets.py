@@ -65,10 +65,7 @@ class TestQuickConfig:
             source_table="test-proj.raw.data",
             column_roles={"fn": "first_name", "ln": "last_name"},
         )
-        bk_names = [
-            bk.name
-            for bk in config.feature_engineering.blocking_keys
-        ]
+        bk_names = [bk.name for bk in config.feature_engineering.blocking_keys]
         assert len(bk_names) > 0
 
     def test_no_recognized_columns_raises(self):

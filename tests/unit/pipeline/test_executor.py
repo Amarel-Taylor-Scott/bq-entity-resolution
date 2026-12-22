@@ -59,17 +59,16 @@ def _make_plan(stage_names, sql_per_stage=1):
     """Create a simple pipeline plan."""
     stages = []
     for name in stage_names:
-        exprs = tuple(
-            SQLExpression.from_raw(f"SELECT '{name}_{i}'")
-            for i in range(sql_per_stage)
+        exprs = tuple(SQLExpression.from_raw(f"SELECT '{name}_{i}'") for i in range(sql_per_stage))
+        stages.append(
+            StagePlan(
+                stage_name=name,
+                sql_expressions=exprs,
+                inputs={},
+                outputs={},
+                dependencies=(),
+            )
         )
-        stages.append(StagePlan(
-            stage_name=name,
-            sql_expressions=exprs,
-            inputs={},
-            outputs={},
-            dependencies=(),
-        ))
     return PipelinePlan(stages=tuple(stages))
 
 
@@ -122,9 +121,7 @@ class TestPipelineExecutor:
         executor = PipelineExecutor(backend)
         plan = _make_plan(["a", "b", "c"])
 
-        result = executor.execute(
-            plan, run_id="test_run", skip_stages={"a", "c"}
-        )
+        result = executor.execute(plan, run_id="test_run", skip_stages={"a", "c"})
 
         assert result.success
         assert result.completed_stages == ["b"]
@@ -238,9 +235,7 @@ class TestQualityGateIntegration:
                 )
 
         backend = MockBackend()
-        executor = PipelineExecutor(
-            backend, quality_gates=[AlwaysFailGate()]
-        )
+        executor = PipelineExecutor(backend, quality_gates=[AlwaysFailGate()])
         plan = _make_plan(["a"])
 
         with pytest.raises(RuntimeError, match="Quality gate failed"):
@@ -280,9 +275,7 @@ class TestPipelineResult:
 
         start = datetime(2024, 1, 1, tzinfo=UTC)
         end = start + timedelta(seconds=42)
-        result = PipelineResult(
-            run_id="test", started_at=start, finished_at=end
-        )
+        result = PipelineResult(run_id="test", started_at=start, finished_at=end)
         assert result.duration_seconds == 42.0
 
 

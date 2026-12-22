@@ -42,6 +42,7 @@ from bq_entity_resolution.exceptions import ConfigurationError
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_source(
     name: str = "customers",
     columns: list[str] | None = None,
@@ -96,6 +97,7 @@ def _make_config(
 # validate_incremental_config
 # ---------------------------------------------------------------------------
 
+
 class TestValidateIncrementalConfig:
     """Tests for validate_incremental_config."""
 
@@ -122,6 +124,7 @@ class TestValidateIncrementalConfig:
     def test_source_without_updated_at_raises(self):
         """Source missing updated_at raises at model validation time."""
         from pydantic import ValidationError
+
         with pytest.raises(ValidationError, match="non-empty"):
             SourceConfig(
                 name="customers",
@@ -135,6 +138,7 @@ class TestValidateIncrementalConfig:
 # ---------------------------------------------------------------------------
 # validate_clustering_compatibility
 # ---------------------------------------------------------------------------
+
 
 class TestValidateClusteringCompatibility:
     """Tests for validate_clustering_compatibility."""
@@ -199,6 +203,7 @@ class TestValidateClusteringCompatibility:
 # validate_threshold_consistency
 # ---------------------------------------------------------------------------
 
+
 class TestValidateThresholdConsistency:
     """Tests for validate_threshold_consistency."""
 
@@ -220,9 +225,7 @@ class TestValidateThresholdConsistency:
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             validate_threshold_consistency(config)
-            threshold_warnings = [
-                x for x in w if "match_threshold" in str(x.message)
-            ]
+            threshold_warnings = [x for x in w if "match_threshold" in str(x.message)]
             assert len(threshold_warnings) == 0
 
     def test_sum_with_match_threshold_warns(self):
@@ -247,9 +250,7 @@ class TestValidateThresholdConsistency:
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             validate_threshold_consistency(config)
-            threshold_warnings = [
-                x for x in w if "match_threshold" in str(x.message)
-            ]
+            threshold_warnings = [x for x in w if "match_threshold" in str(x.message)]
             assert len(threshold_warnings) == 1
             assert "min_score" in str(threshold_warnings[0].message)
 
@@ -274,15 +275,14 @@ class TestValidateThresholdConsistency:
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             validate_threshold_consistency(config)
-            threshold_warnings = [
-                x for x in w if "match_threshold" in str(x.message)
-            ]
+            threshold_warnings = [x for x in w if "match_threshold" in str(x.message)]
             assert len(threshold_warnings) == 0
 
 
 # ---------------------------------------------------------------------------
 # validate_name_collisions
 # ---------------------------------------------------------------------------
+
 
 class TestValidateNameCollisions:
     """Tests for validate_name_collisions."""
@@ -382,6 +382,7 @@ class TestValidateNameCollisions:
 # ---------------------------------------------------------------------------
 # validate_feature_dependencies
 # ---------------------------------------------------------------------------
+
 
 class TestValidateFeatureDependencies:
     """Tests for validate_feature_dependencies cycle detection."""

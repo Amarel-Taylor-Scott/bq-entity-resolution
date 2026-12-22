@@ -75,9 +75,7 @@ matching_tiers:
 """,
         )
 
-        cfg = load_config(
-            config_dir / "main.yml", skip_env_interpolation=True
-        )
+        cfg = load_config(config_dir / "main.yml", skip_env_interpolation=True)
         assert cfg.project.name == "base_project"
         assert cfg.project.bq_project == "my-project"
         assert len(cfg.sources) == 1
@@ -134,9 +132,7 @@ matching_tiers:
 """,
         )
 
-        cfg = load_config(
-            config_dir / "main.yml", skip_env_interpolation=True
-        )
+        cfg = load_config(config_dir / "main.yml", skip_env_interpolation=True)
         assert cfg.project.name == "overridden_name"
 
     def test_multiple_includes(self, config_dir: Path):
@@ -192,9 +188,7 @@ matching_tiers:
 """,
         )
 
-        cfg = load_config(
-            config_dir / "main.yml", skip_env_interpolation=True
-        )
+        cfg = load_config(config_dir / "main.yml", skip_env_interpolation=True)
         assert cfg.project.name == "from_base"
         assert len(cfg.feature_engineering.blocking_keys) >= 1
 
@@ -252,9 +246,7 @@ matching_tiers:
 """,
         )
 
-        cfg = load_config(
-            config_dir / "main.yml", skip_env_interpolation=True
-        )
+        cfg = load_config(config_dir / "main.yml", skip_env_interpolation=True)
         assert cfg.project.name == "from_nested"
 
     def test_circular_include_detected(self, config_dir: Path):
@@ -353,9 +345,7 @@ matching_tiers:
 """,
         )
 
-        cfg = load_config(
-            config_dir / "main.yml", skip_env_interpolation=True
-        )
+        cfg = load_config(config_dir / "main.yml", skip_env_interpolation=True)
         assert cfg.project.name == "from_base"
 
     def test_no_includes_works_as_before(self, config_dir: Path):
@@ -396,7 +386,5 @@ matching_tiers:
 """,
         )
 
-        cfg = load_config(
-            config_dir / "main.yml", skip_env_interpolation=True
-        )
+        cfg = load_config(config_dir / "main.yml", skip_env_interpolation=True)
         assert cfg.project.name == "no_includes"

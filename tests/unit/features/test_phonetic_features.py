@@ -1,4 +1,5 @@
 """Tests for phonetic feature functions."""
+
 from __future__ import annotations
 
 from bq_entity_resolution.features.registry import FEATURE_FUNCTIONS

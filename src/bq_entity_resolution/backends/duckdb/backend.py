@@ -106,18 +106,21 @@ class DuckDBBackend:
     def _rewrite_unnest(sql: str) -> str:
         """Rewrite UNNEST patterns. Delegates to sql_adapter module."""
         from bq_entity_resolution.backends.duckdb.sql_adapter import rewrite_unnest
+
         return rewrite_unnest(sql)
 
     @staticmethod
     def _rewrite_ml_distance(sql: str) -> str:
         """Rewrite ML.DISTANCE. Delegates to sql_adapter module."""
         from bq_entity_resolution.backends.duckdb.sql_adapter import rewrite_ml_distance
+
         return rewrite_ml_distance(sql)
 
     @staticmethod
     def _substitute_vars(sql: str, variables: dict[str, object]) -> str:
         """Substitute variables in SQL. Delegates to scripting module."""
         from bq_entity_resolution.backends.duckdb.scripting import substitute_vars
+
         return substitute_vars(sql, variables)
 
     def execute(self, sql: str, label: str = "") -> QueryResult:
@@ -252,8 +255,7 @@ class DuckDBBackend:
         validate_identifier(table_name, "table_name")
         safe_path = csv_path.replace("'", "''")
         self._conn.execute(
-            f"CREATE OR REPLACE TABLE {table_name} AS "
-            f"SELECT * FROM read_csv_auto('{safe_path}')"
+            f"CREATE OR REPLACE TABLE {table_name} AS SELECT * FROM read_csv_auto('{safe_path}')"
         )
 
     def create_table_from_data(self, table_name: str, data: list[dict[str, Any]]) -> None:
@@ -270,8 +272,7 @@ class DuckDBBackend:
         self._conn.execute(f"CREATE OR REPLACE TABLE {table_name} ({col_defs})")
         for row in data:
             values = ", ".join(
-                f"'{sql_escape(v)}'" if v is not None else "NULL"
-                for v in row.values()
+                f"'{sql_escape(v)}'" if v is not None else "NULL" for v in row.values()
             )
             self._conn.execute(f"INSERT INTO {table_name} VALUES ({values})")
 

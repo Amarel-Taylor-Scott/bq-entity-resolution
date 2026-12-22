@@ -101,18 +101,16 @@ class CursorProfiler:
 
         for col in candidate_columns:
             try:
-                result = self._profile_column(
-                    table, primary_cursor, col, batch_size
-                )
+                result = self._profile_column(table, primary_cursor, col, batch_size)
                 results.append(result)
             except Exception as exc:
-                logger.warning(
-                    "Failed to profile column '%s': %s", col, exc
+                logger.warning("Failed to profile column '%s': %s", col, exc)
+                results.append(
+                    CursorProfileResult(
+                        column=col,
+                        recommendation=f"Error: {exc}",
+                    )
                 )
-                results.append(CursorProfileResult(
-                    column=col,
-                    recommendation=f"Error: {exc}",
-                ))
 
         results.sort(key=lambda r: r.score, reverse=True)
         return results
@@ -150,14 +148,10 @@ class CursorProfiler:
 
         for mod in modulus_values:
             try:
-                result = self._profile_hash(
-                    table, hash_column, primary_cursor, mod, batch_size
-                )
+                result = self._profile_hash(table, hash_column, primary_cursor, mod, batch_size)
                 results.append(result)
             except Exception as exc:
-                logger.warning(
-                    "Failed to profile hash cursor (MOD %d): %s", mod, exc
-                )
+                logger.warning("Failed to profile hash cursor (MOD %d): %s", mod, exc)
 
         results.sort(key=lambda r: r.score, reverse=True)
         return results
@@ -187,9 +181,7 @@ class CursorProfiler:
             lines.append("Natural Columns (preferred — no compute cost):")
             for r in natural_results[:3]:
                 stars = "*" * max(1, int(r.score * 5))
-                lines.append(
-                    f"  {r.column}: {stars} (score={r.score:.2f})"
-                )
+                lines.append(f"  {r.column}: {stars} (score={r.score:.2f})")
                 lines.append(f"    {r.recommendation}")
                 lines.append(
                     f"    distinct={r.distinct_values:,}, "
@@ -201,9 +193,7 @@ class CursorProfiler:
         if hash_results:
             lines.append("Hash Cursors (fallback — adds FARM_FINGERPRINT cost):")
             for hr in hash_results[:3]:
-                lines.append(
-                    f"  MOD {hr.modulus}: score={hr.score:.2f}"
-                )
+                lines.append(f"  MOD {hr.modulus}: score={hr.score:.2f}")
                 lines.append(f"    {hr.recommendation}")
                 lines.append(
                     f"    avg/bucket={hr.avg_records_per_bucket:,.0f}, "
@@ -218,13 +208,11 @@ class CursorProfiler:
 
         if best_natural and best_natural.score >= 0.5:
             lines.append(
-                f"RECOMMENDATION: Use natural column '{best_natural.column}' "
-                f"as secondary cursor."
+                f"RECOMMENDATION: Use natural column '{best_natural.column}' as secondary cursor."
             )
         elif best_hash:
             lines.append(
-                f"RECOMMENDATION: Use hash cursor with "
-                f"FARM_FINGERPRINT MOD {best_hash.modulus}."
+                f"RECOMMENDATION: Use hash cursor with FARM_FINGERPRINT MOD {best_hash.modulus}."
             )
         else:
             lines.append(
@@ -291,25 +279,20 @@ class CursorProfiler:
 
         # Score: higher distinct values + higher uniformity = better
         cardinality_score = min(1.0, total_distinct / max(1, estimated_batches * 2))
-        score = (cardinality_score * 0.6 + uniformity * 0.4)
+        score = cardinality_score * 0.6 + uniformity * 0.4
 
         # Generate recommendation
         if score >= 0.7:
             rec = (
-                f"Excellent cursor — high cardinality"
-                f" ({total_distinct:,}) and uniform distribution"
+                f"Excellent cursor — high cardinality ({total_distinct:,}) and uniform distribution"
             )
         elif score >= 0.5:
             rec = f"Good cursor — adequate cardinality ({total_distinct:,})"
         elif score >= 0.3:
-            rec = (
-                f"Marginal cursor — low cardinality"
-                f" ({total_distinct:,}), consider hash fallback"
-            )
+            rec = f"Marginal cursor — low cardinality ({total_distinct:,}), consider hash fallback"
         else:
             rec = (
-                f"Poor cursor — very low cardinality"
-                f" ({total_distinct:,}), use hash cursor instead"
+                f"Poor cursor — very low cardinality ({total_distinct:,}), use hash cursor instead"
             )
 
         return CursorProfileResult(

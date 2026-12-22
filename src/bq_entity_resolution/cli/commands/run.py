@@ -56,9 +56,7 @@ def run(
         if tier:
             tier_names = set(tier)
             original_count = len(cfg.matching_tiers)
-            cfg.matching_tiers = [
-                t for t in cfg.matching_tiers if t.name in tier_names
-            ]
+            cfg.matching_tiers = [t for t in cfg.matching_tiers if t.name in tier_names]
             if not cfg.matching_tiers:
                 click.echo(
                     f"No matching tiers found for: {tier_names}. "
@@ -84,8 +82,10 @@ def run(
 
                 with BigQueryBackend(project=cfg.project.bq_project) as backend:
                     estimate = pipeline.estimate_cost(backend=backend)
-                    click.echo(f"\nEstimated cost: {estimate.total_gb:.2f} GB "
-                               f"(~${estimate.estimated_cost_usd:.4f})")
+                    click.echo(
+                        f"\nEstimated cost: {estimate.total_gb:.2f} GB "
+                        f"(~${estimate.estimated_cost_usd:.4f})"
+                    )
             except Exception:
                 pass  # Cost estimation requires BQ access; skip if unavailable
         else:

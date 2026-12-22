@@ -4,6 +4,7 @@ Covers telecom, logistics, retail, real estate, public sector,
 education, travel, manufacturing, vendor master, and identity/fraud
 role categories added for cross-industry entity resolution.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -82,22 +83,35 @@ class TestRoleSetContents:
 
     def test_telecom_contains_domain_roles(self):
         for role in [
-            "subscriber_id", "imsi", "imei", "msisdn",
-            "service_point_id", "meter_id", "circuit_id", "equipment_serial",
+            "subscriber_id",
+            "imsi",
+            "imei",
+            "msisdn",
+            "service_point_id",
+            "meter_id",
+            "circuit_id",
+            "equipment_serial",
         ]:
             assert role in TELECOM_ROLES, f"{role} missing from TELECOM_ROLES"
 
     def test_logistics_contains_domain_roles(self):
         for role in [
-            "duns_number", "mc_dot_number", "carrier_scac",
-            "bill_of_lading", "container_id", "tracking_number",
+            "duns_number",
+            "mc_dot_number",
+            "carrier_scac",
+            "bill_of_lading",
+            "container_id",
+            "tracking_number",
         ]:
             assert role in LOGISTICS_ROLES, f"{role} missing from LOGISTICS_ROLES"
 
     def test_retail_contains_domain_roles(self):
         for role in [
-            "loyalty_id", "customer_id", "order_id",
-            "device_fingerprint_id", "payment_token_id",
+            "loyalty_id",
+            "customer_id",
+            "order_id",
+            "device_fingerprint_id",
+            "payment_token_id",
         ]:
             assert role in RETAIL_ROLES, f"{role} missing from RETAIL_ROLES"
 
@@ -107,8 +121,11 @@ class TestRoleSetContents:
 
     def test_public_sector_contains_domain_roles(self):
         for role in [
-            "passport", "national_id", "voter_registration",
-            "license_number", "case_number",
+            "passport",
+            "national_id",
+            "voter_registration",
+            "license_number",
+            "case_number",
         ]:
             assert role in PUBLIC_SECTOR_ROLES, f"{role} missing from PUBLIC_SECTOR_ROLES"
 
@@ -528,27 +545,54 @@ class TestDetectRoleCaseInsensitive:
 # All new cross-industry roles that should appear in ROLE_FEATURES
 _NEW_ROLES_WITH_FEATURES = [
     # Telecom
-    "subscriber_id", "imsi", "imei", "msisdn",
-    "service_point_id", "meter_id", "circuit_id", "equipment_serial",
+    "subscriber_id",
+    "imsi",
+    "imei",
+    "msisdn",
+    "service_point_id",
+    "meter_id",
+    "circuit_id",
+    "equipment_serial",
     # Logistics
-    "duns_number", "mc_dot_number", "carrier_scac",
-    "bill_of_lading", "container_id", "tracking_number",
+    "duns_number",
+    "mc_dot_number",
+    "carrier_scac",
+    "bill_of_lading",
+    "container_id",
+    "tracking_number",
     # Retail
-    "loyalty_id", "customer_id", "order_id",
-    "device_fingerprint_id", "payment_token_id",
+    "loyalty_id",
+    "customer_id",
+    "order_id",
+    "device_fingerprint_id",
+    "payment_token_id",
     # Real Estate
-    "parcel_number", "mls_id", "deed_reference",
+    "parcel_number",
+    "mls_id",
+    "deed_reference",
     # Public Sector
-    "passport", "national_id", "voter_registration",
-    "license_number", "case_number",
+    "passport",
+    "national_id",
+    "voter_registration",
+    "license_number",
+    "case_number",
     # Education
-    "student_id", "enrollment_id", "institution_code",
+    "student_id",
+    "enrollment_id",
+    "institution_code",
     # Travel
-    "guest_id", "booking_reference", "frequent_flyer_number",
+    "guest_id",
+    "booking_reference",
+    "frequent_flyer_number",
     # Manufacturing
-    "device_id", "serial_number", "asset_tag", "mac_address",
+    "device_id",
+    "serial_number",
+    "asset_tag",
+    "mac_address",
     # Vendor Master
-    "vendor_id", "cage_code", "sam_uei",
+    "vendor_id",
+    "cage_code",
+    "sam_uei",
     # Identity / Fraud
     "ip_address",
 ]
@@ -615,7 +659,8 @@ class TestFeaturesForNewRoles:
 
 # Roles that should produce blocking keys (all new roles except user_agent)
 _NEW_ROLES_WITH_BLOCKING = [
-    r for r in _NEW_ROLES_WITH_FEATURES
+    r
+    for r in _NEW_ROLES_WITH_FEATURES
     # user_agent has no blocking key
 ]
 
@@ -649,9 +694,7 @@ class TestBlockingKeysForNewRoles:
         """Telecom identifiers use farm_fingerprint for high-cardinality blocking."""
         for role in ["subscriber_id", "imsi", "imei", "service_point_id", "meter_id"]:
             keys = blocking_keys_for_role(role, role)
-            assert keys[0]["function"] == "farm_fingerprint", (
-                f"{role} should use farm_fingerprint"
-            )
+            assert keys[0]["function"] == "farm_fingerprint", f"{role} should use farm_fingerprint"
 
     def test_msisdn_uses_phone_last_four(self):
         """MSISDN blocking uses phone_last_four (like phone)."""
@@ -660,16 +703,25 @@ class TestBlockingKeysForNewRoles:
 
     def test_logistics_uses_farm_fingerprint(self):
         """Logistics identifiers use farm_fingerprint for exact-match blocking."""
-        for role in ["duns_number", "mc_dot_number", "carrier_scac",
-                      "bill_of_lading", "container_id", "tracking_number"]:
+        for role in [
+            "duns_number",
+            "mc_dot_number",
+            "carrier_scac",
+            "bill_of_lading",
+            "container_id",
+            "tracking_number",
+        ]:
             keys = blocking_keys_for_role(role, role)
-            assert keys[0]["function"] == "farm_fingerprint", (
-                f"{role} should use farm_fingerprint"
-            )
+            assert keys[0]["function"] == "farm_fingerprint", f"{role} should use farm_fingerprint"
 
     def test_retail_uses_farm_fingerprint(self):
-        for role in ["loyalty_id", "customer_id", "order_id",
-                      "device_fingerprint_id", "payment_token_id"]:
+        for role in [
+            "loyalty_id",
+            "customer_id",
+            "order_id",
+            "device_fingerprint_id",
+            "payment_token_id",
+        ]:
             keys = blocking_keys_for_role(role, role)
             assert keys[0]["function"] == "farm_fingerprint"
 
@@ -679,8 +731,13 @@ class TestBlockingKeysForNewRoles:
             assert keys[0]["function"] == "farm_fingerprint"
 
     def test_public_sector_uses_farm_fingerprint(self):
-        for role in ["passport", "national_id", "voter_registration",
-                      "license_number", "case_number"]:
+        for role in [
+            "passport",
+            "national_id",
+            "voter_registration",
+            "license_number",
+            "case_number",
+        ]:
             keys = blocking_keys_for_role(role, role)
             assert keys[0]["function"] == "farm_fingerprint"
 
@@ -715,19 +772,46 @@ class TestBlockingKeysForNewRoles:
 
 # All new cross-industry roles that should produce comparisons
 _NEW_ROLES_WITH_COMPARISONS = [
-    "subscriber_id", "imsi", "imei", "msisdn",
-    "service_point_id", "meter_id", "circuit_id", "equipment_serial",
-    "duns_number", "mc_dot_number", "carrier_scac",
-    "bill_of_lading", "container_id", "tracking_number",
-    "loyalty_id", "customer_id", "order_id",
-    "device_fingerprint_id", "payment_token_id",
-    "parcel_number", "mls_id", "deed_reference",
-    "passport", "national_id", "voter_registration",
-    "license_number", "case_number",
-    "student_id", "enrollment_id", "institution_code",
-    "guest_id", "booking_reference", "frequent_flyer_number",
-    "device_id", "serial_number", "asset_tag", "mac_address",
-    "vendor_id", "cage_code", "sam_uei",
+    "subscriber_id",
+    "imsi",
+    "imei",
+    "msisdn",
+    "service_point_id",
+    "meter_id",
+    "circuit_id",
+    "equipment_serial",
+    "duns_number",
+    "mc_dot_number",
+    "carrier_scac",
+    "bill_of_lading",
+    "container_id",
+    "tracking_number",
+    "loyalty_id",
+    "customer_id",
+    "order_id",
+    "device_fingerprint_id",
+    "payment_token_id",
+    "parcel_number",
+    "mls_id",
+    "deed_reference",
+    "passport",
+    "national_id",
+    "voter_registration",
+    "license_number",
+    "case_number",
+    "student_id",
+    "enrollment_id",
+    "institution_code",
+    "guest_id",
+    "booking_reference",
+    "frequent_flyer_number",
+    "device_id",
+    "serial_number",
+    "asset_tag",
+    "mac_address",
+    "vendor_id",
+    "cage_code",
+    "sam_uei",
     "ip_address",
 ]
 
@@ -760,11 +844,23 @@ class TestComparisonsForNewRoles:
     def test_most_identifiers_use_exact_method(self):
         """Most new identifier roles use 'exact' comparison method."""
         exact_roles = [
-            "subscriber_id", "imsi", "imei", "service_point_id",
-            "duns_number", "carrier_scac", "loyalty_id", "customer_id",
-            "parcel_number", "passport", "national_id",
-            "student_id", "device_id", "serial_number",
-            "vendor_id", "cage_code", "sam_uei",
+            "subscriber_id",
+            "imsi",
+            "imei",
+            "service_point_id",
+            "duns_number",
+            "carrier_scac",
+            "loyalty_id",
+            "customer_id",
+            "parcel_number",
+            "passport",
+            "national_id",
+            "student_id",
+            "device_id",
+            "serial_number",
+            "vendor_id",
+            "cage_code",
+            "sam_uei",
         ]
         for role in exact_roles:
             comparisons = comparisons_for_role(role, role)
@@ -774,15 +870,19 @@ class TestComparisonsForNewRoles:
     def test_high_confidence_identifiers_have_high_weight(self):
         """Government/unique identifiers should have weight >= 6.0."""
         high_weight_roles = [
-            "imsi", "imei", "duns_number", "parcel_number",
-            "passport", "national_id", "serial_number", "sam_uei",
+            "imsi",
+            "imei",
+            "duns_number",
+            "parcel_number",
+            "passport",
+            "national_id",
+            "serial_number",
+            "sam_uei",
         ]
         for role in high_weight_roles:
             comparisons = comparisons_for_role(role, role)
             max_weight = max(c["weight"] for c in comparisons)
-            assert max_weight >= 6.0, (
-                f"{role} expected weight >= 6.0, got {max_weight}"
-            )
+            assert max_weight >= 6.0, f"{role} expected weight >= 6.0, got {max_weight}"
 
     def test_msisdn_uses_exact_on_std(self):
         """MSISDN comparison uses 'exact' on the standardized phone feature."""

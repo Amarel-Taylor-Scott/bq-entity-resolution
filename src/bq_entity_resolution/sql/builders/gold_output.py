@@ -42,6 +42,7 @@ from bq_entity_resolution.sql.utils import sql_escape, validate_identifier, vali
 @dataclass(frozen=True)
 class GoldOutputParams:
     """Parameters for gold output SQL generation."""
+
     target_table: str
     source_table: str
     cluster_table: str
@@ -139,9 +140,7 @@ def _build_standard_sql(params: GoldOutputParams) -> SQLExpression:
     if params.canonical_method == "completeness":
         score_terms: list[str] = []
         for col in params.scoring_columns:
-            score_terms.append(
-                f"CASE WHEN {col} IS NOT NULL THEN 1 ELSE 0 END"
-            )
+            score_terms.append(f"CASE WHEN {col} IS NOT NULL THEN 1 ELSE 0 END")
         if score_terms:
             parts.append(f"    ({' + '.join(score_terms)}) AS {CANONICAL_SCORE},")
         else:
@@ -153,9 +152,7 @@ def _build_standard_sql(params: GoldOutputParams) -> SQLExpression:
         for i, src in enumerate(params.source_priority):
             cases.append(f"WHEN '{sql_escape(src)}' THEN {1000 - i}")
         case_expr = " ".join(cases)
-        parts.append(
-            f"    CASE {SOURCE_NAME} {case_expr} ELSE 0 END AS {CANONICAL_SCORE},"
-        )
+        parts.append(f"    CASE {SOURCE_NAME} {case_expr} ELSE 0 END AS {CANONICAL_SCORE},")
 
     # Remove trailing comma from last line
     parts[-1] = parts[-1].rstrip(",")
@@ -172,8 +169,7 @@ def _build_standard_sql(params: GoldOutputParams) -> SQLExpression:
     parts.append(f"      {ENTITY_UID},")
     parts.append("      ROW_NUMBER() OVER (")
     parts.append(
-        f"        PARTITION BY {CLUSTER_ID} "
-        f"ORDER BY {CANONICAL_SCORE} DESC, {ENTITY_UID} ASC"
+        f"        PARTITION BY {CLUSTER_ID} ORDER BY {CANONICAL_SCORE} DESC, {ENTITY_UID} ASC"
     )
     parts.append("      ) AS rn")
     parts.append("    FROM canonical_scores")
@@ -188,9 +184,7 @@ def _build_standard_sql(params: GoldOutputParams) -> SQLExpression:
     parts.append(f"    cl.{CLUSTER_ID} AS {RESOLVED_ENTITY_ID},")
     parts.append(f"    cl.{CLUSTER_ID},")
     parts.append(f"    can.{CANONICAL_ENTITY_UID},")
-    parts.append(
-        f"    (f.{ENTITY_UID} = can.{CANONICAL_ENTITY_UID}) AS {IS_CANONICAL},"
-    )
+    parts.append(f"    (f.{ENTITY_UID} = can.{CANONICAL_ENTITY_UID}) AS {IS_CANONICAL},")
 
     # Source columns
     for col in params.source_columns:
@@ -207,9 +201,7 @@ def _build_standard_sql(params: GoldOutputParams) -> SQLExpression:
     parts.append("")
     parts.append("  FROM clustered f")
     parts.append(f"  JOIN canonicals can ON f.{CLUSTER_ID} = can.{CLUSTER_ID}")
-    parts.append(
-        f"  JOIN `{params.cluster_table}` cl ON f.{ENTITY_UID} = cl.{ENTITY_UID}"
-    )
+    parts.append(f"  JOIN `{params.cluster_table}` cl ON f.{ENTITY_UID} = cl.{ENTITY_UID}")
     parts.append(")")
     parts.append("")
 
@@ -246,13 +238,15 @@ def _build_field_merge_sql(params: GoldOutputParams) -> SQLExpression:
     parts.append("")
 
     # Golden record CTEs
-    golden_cte = build_golden_record_cte(GoldenRecordParams(
-        source_columns=params.source_columns,
-        field_strategies=params.field_strategies,
-        default_strategy=params.default_field_strategy,
-        source_priority=params.source_priority,
-        scoring_columns=params.scoring_columns,
-    ))
+    golden_cte = build_golden_record_cte(
+        GoldenRecordParams(
+            source_columns=params.source_columns,
+            field_strategies=params.field_strategies,
+            default_strategy=params.default_field_strategy,
+            source_priority=params.source_priority,
+            scoring_columns=params.scoring_columns,
+        )
+    )
     parts.append(golden_cte.render() + ",")
     parts.append("")
 

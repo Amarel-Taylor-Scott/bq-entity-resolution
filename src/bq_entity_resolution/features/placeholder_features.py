@@ -175,10 +175,7 @@ def nullify_placeholder(inputs: list[str], **kwargs: Any) -> str:
     if not patterns:
         return col
     quoted = ", ".join(f"'{p.upper()}'" for p in patterns)
-    return (
-        f"CASE WHEN UPPER(TRIM(CAST({col} AS STRING))) IN ({quoted}) "
-        f"THEN NULL ELSE {col} END"
-    )
+    return f"CASE WHEN UPPER(TRIM(CAST({col} AS STRING))) IN ({quoted}) THEN NULL ELSE {col} END"
 
 
 @register("nullify_placeholder_phone")

@@ -30,9 +30,7 @@ def test_cluster_quality_config_has_abort_field():
 
 def test_abort_message_includes_sizes():
     """PipelineAbortError message includes both sizes."""
-    err = PipelineAbortError(
-        "Cluster explosion: max cluster size 500 exceeds threshold 100"
-    )
+    err = PipelineAbortError("Cluster explosion: max cluster size 500 exceeds threshold 100")
     assert "500" in str(err)
     assert "100" in str(err)
     assert "Cluster explosion" in str(err)

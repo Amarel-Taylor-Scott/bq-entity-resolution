@@ -31,9 +31,7 @@ def validate_blocking_path(path: BlockingPathDef) -> list[str]:
         )
 
     if path.candidate_limit <= 0:
-        warnings.append(
-            "Candidate limit is 0 or negative — no pairs will be generated."
-        )
+        warnings.append("Candidate limit is 0 or negative — no pairs will be generated.")
 
     return warnings
 

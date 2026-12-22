@@ -27,9 +27,7 @@ def test_double_metaphone_match_registered():
 
 
 def test_double_metaphone_match_checks_both_codes():
-    result = COMPARISON_FUNCTIONS["double_metaphone_match"](
-        "name", "name", udf_dataset="proj.udfs"
-    )
+    result = COMPARISON_FUNCTIONS["double_metaphone_match"]("name", "name", udf_dataset="proj.udfs")
     assert "double_metaphone_primary" in result
     assert "double_metaphone_alternate" in result
     assert "OR" in result

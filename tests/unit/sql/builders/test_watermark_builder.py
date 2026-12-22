@@ -61,11 +61,13 @@ class TestBuildUpdateWatermarkSql:
         result = build_update_watermark_sql(
             table="proj.meta.watermarks",
             source_name="customers",
-            cursors=[{
-                "column": "updated_at",
-                "value": "2024-01-01T00:00:00Z",
-                "type": "timestamp",
-            }],
+            cursors=[
+                {
+                    "column": "updated_at",
+                    "value": "2024-01-01T00:00:00Z",
+                    "type": "timestamp",
+                }
+            ],
             run_id="run-123",
             now="2024-01-02T00:00:00Z",
         )

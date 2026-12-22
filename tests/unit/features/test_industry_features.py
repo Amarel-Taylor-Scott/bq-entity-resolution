@@ -4,6 +4,7 @@ from bq_entity_resolution.features.registry import FEATURE_FUNCTIONS
 
 # -- Insurance features --
 
+
 def test_vin_normalize_registered():
     assert "vin_normalize" in FEATURE_FUNCTIONS
 
@@ -50,6 +51,7 @@ def test_policy_number_clean_removes_leading_zeros():
 
 
 # -- Banking features --
+
 
 def test_iban_normalize_registered():
     assert "iban_normalize" in FEATURE_FUNCTIONS
@@ -106,6 +108,7 @@ def test_amount_bucket_custom_size():
 
 # -- Healthcare features --
 
+
 def test_npi_validate_registered():
     assert "npi_validate" in FEATURE_FUNCTIONS
 
@@ -157,6 +160,7 @@ def test_icd_code_normalize():
 
 
 # -- Business features --
+
 
 def test_ein_format_registered():
     assert "ein_format" in FEATURE_FUNCTIONS

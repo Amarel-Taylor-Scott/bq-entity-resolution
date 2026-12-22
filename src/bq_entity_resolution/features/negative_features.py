@@ -39,10 +39,7 @@ def extract_roman_numeral(inputs: list[str], **_: Any) -> str:
     indicate different entities.
     """
     col = inputs[0]
-    return (
-        f"REGEXP_EXTRACT(UPPER({col}), "
-        f"r'\\b(II|III|IV|VI|VII|VIII|IX|XI|XII)\\b')"
-    )
+    return f"REGEXP_EXTRACT(UPPER({col}), r'\\b(II|III|IV|VI|VII|VIII|IX|XI|XII)\\b')"
 
 
 @register("is_hoa_trust_careof")

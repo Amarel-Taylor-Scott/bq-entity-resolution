@@ -181,9 +181,7 @@ def build_fenced_watermark_update_sql(
     lines.append("  LIMIT 1")
     lines.append(");")
     lines.append("")
-    lines.append(
-        f"IF current_token IS NULL OR current_token != {fencing_token} THEN"
-    )
+    lines.append(f"IF current_token IS NULL OR current_token != {fencing_token} THEN")
     lines.append("  ROLLBACK TRANSACTION;")
     lines.append("END IF;")
     lines.append("")
@@ -268,9 +266,7 @@ def build_fenced_checkpoint_insert_sql(
     lines.append("  LIMIT 1")
     lines.append(");")
     lines.append("")
-    lines.append(
-        f"IF current_token IS NULL OR current_token != {fencing_token} THEN"
-    )
+    lines.append(f"IF current_token IS NULL OR current_token != {fencing_token} THEN")
     lines.append("  ROLLBACK TRANSACTION;")
     lines.append("END IF;")
     lines.append("")

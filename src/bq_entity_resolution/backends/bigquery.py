@@ -83,8 +83,7 @@ class BigQueryBackend:
             self._owns_client = True
         else:
             raise TypeError(
-                "BigQueryBackend requires either project: str or "
-                "client: BigQueryClient"
+                "BigQueryBackend requires either project: str or client: BigQueryClient"
             )
 
     def _check_open(self) -> None:

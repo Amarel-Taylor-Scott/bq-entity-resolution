@@ -47,6 +47,7 @@ from bq_entity_resolution.sql.utils import validate_table_ref
 @dataclass(frozen=True)
 class ClusteringParams:
     """Parameters for cluster assignment SQL generation."""
+
     all_matches_table: str
     cluster_table: str
     source_table: str
@@ -62,6 +63,7 @@ class ClusteringParams:
 @dataclass(frozen=True)
 class ClusterMetricsParams:
     """Parameters for cluster quality metrics SQL generation."""
+
     cluster_table: str
     matches_table: str
     source_table: str = ""  # Featured table with source_name column
@@ -86,17 +88,13 @@ def build_cluster_assignment_sql(params: ClusteringParams) -> SQLExpression:
     # Step 1: Initialize ALL entities as their own cluster (singletons).
     # PERF: entity_uid is INT64, so cluster_id starts as INT64. All subsequent
     # MIN/LEAST operations stay in INT64 space — no type conversions needed.
-    lines.append(
-        f"CREATE OR REPLACE TABLE `{params.cluster_table}` AS"
-    )
+    lines.append(f"CREATE OR REPLACE TABLE `{params.cluster_table}` AS")
     lines.append(f"SELECT DISTINCT {ENTITY_UID}, {ENTITY_UID} AS {CLUSTER_ID}")
     lines.append(f"FROM `{params.source_table}`;")
     lines.append("")
 
     # Step 2: Iterative propagation loop
-    lines.append(
-        f"WHILE rows_updated > 0 AND iteration < {params.max_iterations} DO"
-    )
+    lines.append(f"WHILE rows_updated > 0 AND iteration < {params.max_iterations} DO")
     lines.append("")
 
     # Build edge list with current cluster assignments
@@ -107,12 +105,8 @@ def build_cluster_assignment_sql(params: ClusteringParams) -> SQLExpression:
     lines.append(f"    c2.{ENTITY_UID} AS {CLUSTER_UID2},")
     lines.append(f"    c2.{CLUSTER_ID} AS {CLUSTER_CID2}")
     lines.append(f"  FROM `{params.all_matches_table}` m")
-    lines.append(
-        f"  JOIN `{params.cluster_table}` c1 ON m.{LEFT_ENTITY_UID} = c1.{ENTITY_UID}"
-    )
-    lines.append(
-        f"  JOIN `{params.cluster_table}` c2 ON m.{RIGHT_ENTITY_UID} = c2.{ENTITY_UID};"
-    )
+    lines.append(f"  JOIN `{params.cluster_table}` c1 ON m.{LEFT_ENTITY_UID} = c1.{ENTITY_UID}")
+    lines.append(f"  JOIN `{params.cluster_table}` c2 ON m.{RIGHT_ENTITY_UID} = c2.{ENTITY_UID};")
     lines.append("")
 
     # Compute new cluster_id = minimum reachable cluster_id
@@ -158,7 +152,6 @@ def build_cluster_assignment_sql(params: ClusteringParams) -> SQLExpression:
     lines.append("END WHILE;")
 
     return SQLExpression.from_raw("\n".join(lines))
-
 
 
 __all__ = [

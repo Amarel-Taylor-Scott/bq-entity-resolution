@@ -18,10 +18,7 @@ from bq_entity_resolution.matching.comparisons import register
 @register("different")
 def different(left: str, right: str, **_: Any) -> str:
     """Returns TRUE when values differ (both non-null). For hard negatives."""
-    return (
-        f"(l.{left} != r.{right} "
-        f"AND l.{left} IS NOT NULL AND r.{right} IS NOT NULL)"
-    )
+    return f"(l.{left} != r.{right} AND l.{left} IS NOT NULL AND r.{right} IS NOT NULL)"
 
 
 @register("null_either")
@@ -31,9 +28,7 @@ def null_either(left: str, right: str, **_: Any) -> str:
 
 
 @register("length_mismatch")
-def length_mismatch(
-    left: str, right: str, max_diff: int = 5, **_: Any
-) -> str:
+def length_mismatch(left: str, right: str, max_diff: int = 5, **_: Any) -> str:
     """Returns TRUE when string lengths differ by more than threshold."""
     return (
         f"(ABS(CHAR_LENGTH(l.{left}) - CHAR_LENGTH(r.{right})) > {max_diff} "

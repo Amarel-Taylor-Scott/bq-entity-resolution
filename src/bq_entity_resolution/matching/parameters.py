@@ -106,20 +106,24 @@ class ParameterEstimator:
             levels = []
             if comp.levels:
                 for lvl in comp.levels:
-                    levels.append({
-                        "label": lvl.label,
-                        "m": lvl.m if lvl.m is not None else 0.5,
-                        "u": lvl.u if lvl.u is not None else 0.5,
-                    })
+                    levels.append(
+                        {
+                            "label": lvl.label,
+                            "m": lvl.m if lvl.m is not None else 0.5,
+                            "u": lvl.u if lvl.u is not None else 0.5,
+                        }
+                    )
             else:
                 levels = [
                     {"label": "match", "m": 0.9, "u": 0.1},
                     {"label": "else", "m": 0.1, "u": 0.9},
                 ]
-            comparisons.append(ComparisonParameters(
-                comparison_name=safe_name,
-                levels=levels,
-            ))
+            comparisons.append(
+                ComparisonParameters(
+                    comparison_name=safe_name,
+                    levels=levels,
+                )
+            )
         return TierParameters(tier_name=tier.name, comparisons=comparisons)
 
     def generate_label_estimation_sql(
@@ -127,9 +131,7 @@ class ParameterEstimator:
     ) -> str:
         """Generate SQL to estimate m/u from labeled pairs."""
         if not training.labeled_pairs_table:
-            raise ParameterEstimationError(
-                "labeled training requires labeled_pairs_table"
-            )
+            raise ParameterEstimationError("labeled training requires labeled_pairs_table")
         comparisons = self._build_level_expressions(tier)
         params = LabelEstimationParams(
             labeled_pairs_table=training.labeled_pairs_table,
@@ -138,9 +140,7 @@ class ParameterEstimator:
         )
         return build_estimate_from_labels_sql(params).render()
 
-    def generate_em_estimation_sql(
-        self, tier: MatchingTierConfig, training: TrainingConfig
-    ) -> str:
+    def generate_em_estimation_sql(self, tier: MatchingTierConfig, training: TrainingConfig) -> str:
         """Generate SQL for EM parameter estimation."""
         comparisons = self._build_level_expressions(tier)
 
@@ -155,12 +155,14 @@ class ParameterEstimator:
                 )
                 for lvl in comp["levels"]
             ]
-            em_comparisons.append(EMComparison(
-                name=comp["name"],
-                left=comp["left"],
-                right=comp["right"],
-                levels=em_levels,
-            ))
+            em_comparisons.append(
+                EMComparison(
+                    name=comp["name"],
+                    left=comp["left"],
+                    right=comp["right"],
+                    levels=em_levels,
+                )
+            )
 
         params = EMParams(
             candidates_table=candidates_table(self.config, tier.name),
@@ -185,11 +187,13 @@ class ParameterEstimator:
             name = row["comparison_name"]
             if name not in comp_map:
                 comp_map[name] = []
-            comp_map[name].append({
-                "label": row["level_label"],
-                "m": max(0.001, min(0.999, row["m_probability"])),
-                "u": max(0.001, min(0.999, row["u_probability"])),
-            })
+            comp_map[name].append(
+                {
+                    "label": row["level_label"],
+                    "m": max(0.001, min(0.999, row["m_probability"])),
+                    "u": max(0.001, min(0.999, row["u_probability"])),
+                }
+            )
 
         comparisons = [
             ComparisonParameters(comparison_name=name, levels=levels)
@@ -256,24 +260,26 @@ class ParameterEstimator:
                             )
                         params = {**lvl.params, "udf_dataset": udf_ds}
                         sql_expr = _validated_call(func, comp.left, comp.right, **params)
-                        levels.append({
-                            "label": lvl.label,
-                            "sql_expr": sql_expr,
-                            "has_expr": True,
-                        })
+                        levels.append(
+                            {
+                                "label": lvl.label,
+                                "sql_expr": sql_expr,
+                                "has_expr": True,
+                            }
+                        )
                     else:
-                        levels.append({
-                            "label": lvl.label,
-                            "sql_expr": None,
-                            "has_expr": False,
-                        })
+                        levels.append(
+                            {
+                                "label": lvl.label,
+                                "sql_expr": None,
+                                "has_expr": False,
+                            }
+                        )
             else:
                 # Auto-create binary levels
                 func = COMPARISON_FUNCTIONS.get(comp.method)
                 if func is None:
-                    raise ParameterEstimationError(
-                        f"Unknown comparison method '{comp.method}'"
-                    )
+                    raise ParameterEstimationError(f"Unknown comparison method '{comp.method}'")
                 params = {**comp.params, "udf_dataset": udf_ds}
                 sql_expr = _validated_call(func, comp.left, comp.right, **params)
                 levels = [
@@ -281,18 +287,18 @@ class ParameterEstimator:
                     {"label": "else", "sql_expr": None, "has_expr": False},
                 ]
 
-            result.append({
-                "name": safe_name,
-                "left": comp.left,
-                "right": comp.right,
-                "levels": levels,
-            })
+            result.append(
+                {
+                    "name": safe_name,
+                    "left": comp.left,
+                    "right": comp.right,
+                    "levels": levels,
+                }
+            )
 
         return result
 
-    def generate_persist_params_sql(
-        self, params: TierParameters, target_table: str
-    ) -> str:
+    def generate_persist_params_sql(self, params: TierParameters, target_table: str) -> str:
         """Generate SQL to persist estimated parameters to a table."""
         from bq_entity_resolution.sql.utils import sql_escape
 
@@ -303,7 +309,7 @@ class ParameterEstimator:
                 u = lvl["u"]
                 log_w = math.log2(max(0.001, m) / max(0.001, u))
                 safe_name = sql_escape(cp.comparison_name)
-                safe_label = sql_escape(lvl['label'])
+                safe_label = sql_escape(lvl["label"])
                 rows.append(
                     f"  STRUCT<comparison_name STRING, level_label STRING, "
                     f"m_probability FLOAT64, u_probability FLOAT64, "
@@ -315,8 +321,7 @@ class ParameterEstimator:
                 )
         values = ",\n".join(rows)
         return (
-            f"CREATE OR REPLACE TABLE `{target_table}` AS\n"
-            f"SELECT * FROM UNNEST([\n"
-            f"{values}\n"
-            f"])"
-        ) if rows else ""
+            (f"CREATE OR REPLACE TABLE `{target_table}` AS\nSELECT * FROM UNNEST([\n{values}\n])")
+            if rows
+            else ""
+        )

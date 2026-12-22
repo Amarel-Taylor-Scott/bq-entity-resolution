@@ -35,6 +35,7 @@ from bq_entity_resolution.sql.utils import validate_table_ref
 @dataclass(frozen=True)
 class ClusterMetricsParams:
     """Parameters for cluster quality metrics SQL generation."""
+
     cluster_table: str
     matches_table: str
     source_table: str = ""  # Featured table with source_name column
@@ -44,7 +45,6 @@ class ClusterMetricsParams:
         validate_table_ref(self.matches_table)
         if self.source_table:
             validate_table_ref(self.source_table)
-
 
 
 def build_cluster_quality_metrics_sql(
@@ -90,25 +90,19 @@ def build_cluster_quality_metrics_sql(
         f"  SUM(CASE WHEN cluster_size = 1 THEN 1 ELSE 0 END) AS {CLUSTER_METRIC_SINGLETON_COUNT},"
     )
     lines.append("  SAFE_DIVIDE(")
-    lines.append(
-        "    SUM(CASE WHEN cluster_size = 1 THEN 1 ELSE 0 END),"
-    )
+    lines.append("    SUM(CASE WHEN cluster_size = 1 THEN 1 ELSE 0 END),")
     lines.append("    COUNT(*)")
     lines.append(f"  ) AS {CLUSTER_METRIC_SINGLETON_RATIO},")
     lines.append(f"  MAX(cluster_size) AS {CLUSTER_METRIC_MAX_SIZE},")
     lines.append(f"  AVG(cluster_size) AS {CLUSTER_METRIC_AVG_SIZE},")
-    lines.append(
-        f"  APPROX_QUANTILES(cluster_size, 2)[OFFSET(1)] AS {CLUSTER_METRIC_MEDIAN_SIZE},"
-    )
+    lines.append(f"  APPROX_QUANTILES(cluster_size, 2)[OFFSET(1)] AS {CLUSTER_METRIC_MEDIAN_SIZE},")
     lines.append(f"  AVG(source_count) AS {CLUSTER_METRIC_AVG_SOURCE_DIVERSITY},")
     lines.append(f"  cs.{CLUSTER_METRIC_AVG_CONFIDENCE},")
     lines.append(f"  cs.{CLUSTER_METRIC_MIN_CONFIDENCE},")
     lines.append(f"  CURRENT_TIMESTAMP() AS {CLUSTER_METRIC_COMPUTED_AT}")
     lines.append("FROM cluster_stats")
     lines.append("CROSS JOIN confidence_stats cs")
-    lines.append(
-        f"GROUP BY cs.{CLUSTER_METRIC_AVG_CONFIDENCE}, cs.{CLUSTER_METRIC_MIN_CONFIDENCE}"
-    )
+    lines.append(f"GROUP BY cs.{CLUSTER_METRIC_AVG_CONFIDENCE}, cs.{CLUSTER_METRIC_MIN_CONFIDENCE}")
 
     return SQLExpression.from_raw("\n".join(lines))
 
@@ -116,6 +110,7 @@ def build_cluster_quality_metrics_sql(
 @dataclass(frozen=True)
 class ConfidenceShapingParams:
     """Parameters for post-clustering confidence shaping."""
+
     cluster_table: str
     matches_table: str
     group_size_penalty: bool = False
@@ -156,15 +151,9 @@ def build_confidence_shaping_sql(
         lines.append(f"    {ENTITY_UID},")
         lines.append("    COUNT(*) AS degree")
         lines.append("  FROM (")
-        lines.append(
-            f"    SELECT {LEFT_ENTITY_UID} AS {ENTITY_UID} "
-            f"FROM `{params.matches_table}`"
-        )
+        lines.append(f"    SELECT {LEFT_ENTITY_UID} AS {ENTITY_UID} FROM `{params.matches_table}`")
         lines.append("    UNION ALL")
-        lines.append(
-            f"    SELECT {RIGHT_ENTITY_UID} AS {ENTITY_UID} "
-            f"FROM `{params.matches_table}`"
-        )
+        lines.append(f"    SELECT {RIGHT_ENTITY_UID} AS {ENTITY_UID} FROM `{params.matches_table}`")
         lines.append("  )")
         lines.append(f"  GROUP BY {ENTITY_UID}")
         lines.append("),")
@@ -189,9 +178,7 @@ def build_confidence_shaping_sql(
     else:
         lines.append(f"    m.{MATCH_CONFIDENCE},")
 
-    lines.append(
-        f"    m.{MATCH_CONFIDENCE} AS original_confidence,"
-    )
+    lines.append(f"    m.{MATCH_CONFIDENCE} AS original_confidence,")
 
     if params.hub_node_detection:
         lines.append(
@@ -203,28 +190,17 @@ def build_confidence_shaping_sql(
         lines.append(f"    FALSE AS {IS_HUB_NODE}")
 
     lines.append(f"  FROM `{params.matches_table}` m")
+    lines.append(f"  JOIN `{params.cluster_table}` cl_l ON m.{LEFT_ENTITY_UID} = cl_l.{ENTITY_UID}")
     lines.append(
-        f"  JOIN `{params.cluster_table}` cl_l "
-        f"ON m.{LEFT_ENTITY_UID} = cl_l.{ENTITY_UID}"
+        f"  JOIN `{params.cluster_table}` cl_r ON m.{RIGHT_ENTITY_UID} = cl_r.{ENTITY_UID}"
     )
     lines.append(
-        f"  JOIN `{params.cluster_table}` cl_r "
-        f"ON m.{RIGHT_ENTITY_UID} = cl_r.{ENTITY_UID}"
-    )
-    lines.append(
-        f"  JOIN cluster_sizes cs ON cs.{CLUSTER_ID} = "
-        f"LEAST(cl_l.{CLUSTER_ID}, cl_r.{CLUSTER_ID})"
+        f"  JOIN cluster_sizes cs ON cs.{CLUSTER_ID} = LEAST(cl_l.{CLUSTER_ID}, cl_r.{CLUSTER_ID})"
     )
 
     if params.hub_node_detection:
-        lines.append(
-            f"  LEFT JOIN node_degrees nd_l "
-            f"ON m.{LEFT_ENTITY_UID} = nd_l.{ENTITY_UID}"
-        )
-        lines.append(
-            f"  LEFT JOIN node_degrees nd_r "
-            f"ON m.{RIGHT_ENTITY_UID} = nd_r.{ENTITY_UID}"
-        )
+        lines.append(f"  LEFT JOIN node_degrees nd_l ON m.{LEFT_ENTITY_UID} = nd_l.{ENTITY_UID}")
+        lines.append(f"  LEFT JOIN node_degrees nd_r ON m.{RIGHT_ENTITY_UID} = nd_r.{ENTITY_UID}")
 
     lines.append(")")
 
@@ -240,6 +216,7 @@ def build_confidence_shaping_sql(
 @dataclass(frozen=True)
 class ClusterStabilityParams:
     """Parameters for cluster stability comparison."""
+
     current_cluster_table: str
     prior_canonical_table: str
     output_table: str

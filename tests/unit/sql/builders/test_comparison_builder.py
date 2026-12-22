@@ -24,12 +24,8 @@ def test_sum_scoring_basic():
         candidates_table="proj.ds.candidates_t1",
         source_table="proj.ds.featured",
         comparisons=[
-            ComparisonDef(
-                name="name", sql_expr="l.name_clean = r.name_clean", weight=2.0
-            ),
-            ComparisonDef(
-                name="dob", sql_expr="l.dob = r.dob", weight=1.5
-            ),
+            ComparisonDef(name="name", sql_expr="l.name_clean = r.name_clean", weight=2.0),
+            ComparisonDef(name="dob", sql_expr="l.dob = r.dob", weight=1.5),
         ],
         threshold=Threshold(min_score=2.0),
         max_possible_score=3.5,

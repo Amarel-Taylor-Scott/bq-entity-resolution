@@ -134,8 +134,10 @@ class TestAllowUdfsValidation:
         config = _make_config(
             comparisons=[
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="jaro_winkler", weight=3.0,
+                    left="first_name",
+                    right="first_name",
+                    method="jaro_winkler",
+                    weight=3.0,
                 ),
             ],
             allow_udfs=True,
@@ -147,8 +149,10 @@ class TestAllowUdfsValidation:
         config = _make_config(
             comparisons=[
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="jaro_winkler", weight=3.0,
+                    left="first_name",
+                    right="first_name",
+                    method="jaro_winkler",
+                    weight=3.0,
                 ),
             ],
             allow_udfs=False,
@@ -160,8 +164,10 @@ class TestAllowUdfsValidation:
         config = _make_config(
             comparisons=[
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="jaro_winkler_score", weight=3.0,
+                    left="first_name",
+                    right="first_name",
+                    method="jaro_winkler_score",
+                    weight=3.0,
                 ),
             ],
             allow_udfs=False,
@@ -173,8 +179,10 @@ class TestAllowUdfsValidation:
         config = _make_config(
             comparisons=[
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="metaphone_match", weight=3.0,
+                    left="first_name",
+                    right="first_name",
+                    method="metaphone_match",
+                    weight=3.0,
                 ),
             ],
             allow_udfs=False,
@@ -186,8 +194,10 @@ class TestAllowUdfsValidation:
         config = _make_config(
             comparisons=[
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="double_metaphone_match", weight=3.0,
+                    left="first_name",
+                    right="first_name",
+                    method="double_metaphone_match",
+                    weight=3.0,
                 ),
             ],
             allow_udfs=False,
@@ -199,8 +209,10 @@ class TestAllowUdfsValidation:
         config = _make_config(
             comparisons=[
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="levenshtein_normalized", weight=3.0,
+                    left="first_name",
+                    right="first_name",
+                    method="levenshtein_normalized",
+                    weight=3.0,
                 ),
             ],
             allow_udfs=False,
@@ -212,8 +224,10 @@ class TestAllowUdfsValidation:
         config = _make_config(
             comparisons=[
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="exact", weight=3.0,
+                    left="first_name",
+                    right="first_name",
+                    method="exact",
+                    weight=3.0,
                 ),
             ],
             allow_udfs=False,
@@ -242,17 +256,28 @@ class TestAllowUdfsValidation:
         config = _make_config(
             comparisons=[
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="exact", weight=3.0,
+                    left="first_name",
+                    right="first_name",
+                    method="exact",
+                    weight=3.0,
                     levels=[
                         ComparisonLevelDef(
-                            label="exact", method="exact", m=0.95, u=0.01,
+                            label="exact",
+                            method="exact",
+                            m=0.95,
+                            u=0.01,
                         ),
                         ComparisonLevelDef(
-                            label="fuzzy", method="jaro_winkler", m=0.8, u=0.1,
+                            label="fuzzy",
+                            method="jaro_winkler",
+                            m=0.8,
+                            u=0.1,
                         ),
                         ComparisonLevelDef(
-                            label="else", method=None, m=0.1, u=0.9,
+                            label="else",
+                            method=None,
+                            m=0.1,
+                            u=0.9,
                         ),
                     ],
                 ),
@@ -266,8 +291,10 @@ class TestAllowUdfsValidation:
         config = _make_config(
             comparisons=[
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="jaro_winkler", weight=3.0,
+                    left="first_name",
+                    right="first_name",
+                    method="jaro_winkler",
+                    weight=3.0,
                 ),
             ],
             allow_udfs=False,
@@ -279,12 +306,16 @@ class TestAllowUdfsValidation:
         config = _make_config(
             comparisons=[
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="jaro_winkler", weight=3.0,
+                    left="first_name",
+                    right="first_name",
+                    method="jaro_winkler",
+                    weight=3.0,
                 ),
                 ComparisonDef(
-                    left="first_name", right="first_name",
-                    method="metaphone_match", weight=2.0,
+                    left="first_name",
+                    right="first_name",
+                    method="metaphone_match",
+                    weight=2.0,
                 ),
             ],
             allow_udfs=False,

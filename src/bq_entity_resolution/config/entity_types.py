@@ -119,10 +119,7 @@ def register_entity_type(template: EntityTypeTemplate) -> None:
     Overwrites any existing template with the same name (case-insensitive).
     Logs a warning if overwriting a built-in type.
     """
-    if (
-        template.name in _BUILTIN_TYPE_NAMES
-        and template.name in ENTITY_TYPE_TEMPLATES
-    ):
+    if template.name in _BUILTIN_TYPE_NAMES and template.name in ENTITY_TYPE_TEMPLATES:
         _logger.warning(
             "Overwriting built-in entity type '%s' with a custom definition. "
             "This is allowed but may change default behavior for configs "
@@ -300,10 +297,17 @@ _SUBSCRIBER = EntityTypeTemplate(
 
 _SERVICE_LOCATION = EntityTypeTemplate(
     name="ServiceLocation",
-    valid_roles=frozenset({
-        "service_point_id", "meter_id", "circuit_id",
-        "address_line_1", "city", "state", "zip_code",
-    }),
+    valid_roles=frozenset(
+        {
+            "service_point_id",
+            "meter_id",
+            "circuit_id",
+            "address_line_1",
+            "city",
+            "state",
+            "zip_code",
+        }
+    ),
     required_roles=frozenset({"address_line_1"}),
     parent="PostalAddress",
     schema_org_type="",

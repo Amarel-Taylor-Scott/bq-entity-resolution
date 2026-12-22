@@ -208,9 +208,7 @@ class TestStageOverrides:
         """Overriding a nonexistent stage has no effect."""
         config = _make_config()
         custom = CustomStage("nonexistent")
-        dag = build_pipeline_dag(
-            config, stage_overrides={"nonexistent": custom}
-        )
+        dag = build_pipeline_dag(config, stage_overrides={"nonexistent": custom})
         assert "nonexistent" not in dag.stage_names
 
 

@@ -179,9 +179,7 @@ class TestWeightedSumDeprecation:
             warnings.simplefilter("always")
             config = ThresholdConfig(method="weighted_sum", min_score=1.0)
             assert config.method == "sum"
-            deprecation_warnings = [
-                x for x in w if issubclass(x.category, DeprecationWarning)
-            ]
+            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
             assert len(deprecation_warnings) >= 1
             assert "weighted_sum" in str(deprecation_warnings[0].message)
 
@@ -191,9 +189,7 @@ class TestWeightedSumDeprecation:
             warnings.simplefilter("always")
             config = ThresholdConfig(method="sum", min_score=1.0)
             assert config.method == "sum"
-            deprecation_warnings = [
-                x for x in w if issubclass(x.category, DeprecationWarning)
-            ]
+            deprecation_warnings = [x for x in w if issubclass(x.category, DeprecationWarning)]
             assert len(deprecation_warnings) == 0
 
 

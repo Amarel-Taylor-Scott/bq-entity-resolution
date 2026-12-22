@@ -1,4 +1,5 @@
 """Tests for entity type validation in validators.py and matching.py."""
+
 from __future__ import annotations
 
 import logging
@@ -75,7 +76,8 @@ class TestValidateEntityTypeConditions:
         config = _minimal_config(
             global_hard_negatives=[
                 HardNegativeDef(
-                    left="first_name", method="different",
+                    left="first_name",
+                    method="different",
                     entity_type_condition="personal",
                 ),
             ],
@@ -86,7 +88,8 @@ class TestValidateEntityTypeConditions:
         config = _minimal_config(
             global_hard_negatives=[
                 HardNegativeDef(
-                    left="first_name", method="different",
+                    left="first_name",
+                    method="different",
                     entity_type_condition="Person",
                 ),
             ],
@@ -97,7 +100,8 @@ class TestValidateEntityTypeConditions:
         config = _minimal_config(
             global_hard_negatives=[
                 HardNegativeDef(
-                    left="first_name", method="different",
+                    left="first_name",
+                    method="different",
                     entity_type_condition="alien",
                 ),
             ],
@@ -123,7 +127,8 @@ class TestValidateEntityTypeConditions:
                     threshold=ThresholdConfig(min_score=1.0),
                     soft_signals=[
                         SoftSignalDef(
-                            left="first_name", method="exact",
+                            left="first_name",
+                            method="exact",
                             entity_type_condition="martian",
                         ),
                     ],
@@ -138,7 +143,8 @@ class TestValidateEntityTypeConditions:
         config = _minimal_config(
             global_hard_negatives=[
                 HardNegativeDef(
-                    left="first_name", method="different",
+                    left="first_name",
+                    method="different",
                     entity_type_condition="PERSON",
                 ),
             ],

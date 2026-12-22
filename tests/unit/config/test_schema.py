@@ -61,8 +61,11 @@ def test_pipeline_config_duplicate_tier_names():
             project=ProjectConfig(name="t", bq_project="p"),
             sources=[
                 SourceConfig(
-                    name="s", table="t", unique_key="id",
-                    updated_at="ts", columns=[ColumnMapping(name="c")],
+                    name="s",
+                    table="t",
+                    unique_key="id",
+                    updated_at="ts",
+                    columns=[ColumnMapping(name="c")],
                 )
             ],
             matching_tiers=[

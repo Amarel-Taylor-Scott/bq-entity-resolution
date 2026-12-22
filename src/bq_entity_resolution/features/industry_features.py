@@ -68,10 +68,7 @@ def policy_number_clean(inputs: list[str], **_: Any) -> str:
     different formatting conventions.
     """
     col = inputs[0]
-    return (
-        f"UPPER(REGEXP_REPLACE(REGEXP_REPLACE(TRIM({col}), "
-        f"r'[-\\s]', ''), r'^0+', ''))"
-    )
+    return f"UPPER(REGEXP_REPLACE(REGEXP_REPLACE(TRIM({col}), r'[-\\s]', ''), r'^0+', ''))"
 
 
 # ---------------------------------------------------------------------------
@@ -116,10 +113,7 @@ def account_number_clean(inputs: list[str], **_: Any) -> str:
     When to use: Bank account matching across statements and systems.
     """
     col = inputs[0]
-    return (
-        f"REGEXP_REPLACE(REGEXP_REPLACE(TRIM({col}), "
-        f"r'[\\s-]', ''), r'^0+', '')"
-    )
+    return f"REGEXP_REPLACE(REGEXP_REPLACE(TRIM({col}), r'[\\s-]', ''), r'^0+', '')"
 
 
 @register("amount_bucket")
@@ -133,10 +127,7 @@ def amount_bucket(inputs: list[str], bucket_size: int = 100, **_: Any) -> str:
     transaction matching.
     """
     col = inputs[0]
-    return (
-        f"CAST(FLOOR(CAST({col} AS FLOAT64) / {bucket_size}) "
-        f"* {bucket_size} AS INT64)"
-    )
+    return f"CAST(FLOOR(CAST({col} AS FLOAT64) / {bucket_size}) * {bucket_size} AS INT64)"
 
 
 # ---------------------------------------------------------------------------
@@ -185,10 +176,7 @@ def mrn_clean(inputs: list[str], **_: Any) -> str:
     When to use: Patient matching across healthcare facilities.
     """
     col = inputs[0]
-    return (
-        f"UPPER(REGEXP_REPLACE(REGEXP_REPLACE(TRIM({col}), "
-        f"r'[^A-Za-z0-9]', ''), r'^0+', ''))"
-    )
+    return f"UPPER(REGEXP_REPLACE(REGEXP_REPLACE(TRIM({col}), r'[^A-Za-z0-9]', ''), r'^0+', ''))"
 
 
 @register("icd_code_normalize")

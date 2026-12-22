@@ -43,6 +43,7 @@ from bq_entity_resolution.sql.utils import validate_identifier, validate_table_r
 @dataclass(frozen=True)
 class FeatureMatrixParams:
     """Parameters for feature matrix export."""
+
     candidates_table: str
     featured_table: str
     labels_table: str | None = None
@@ -67,11 +68,14 @@ class FeatureMatrixParams:
 @dataclass(frozen=True)
 class BQMLModelParams:
     """Parameters for BQML model creation."""
+
     training_table: str
     model_name: str
     model_type: Literal[
-        "LOGISTIC_REG", "BOOSTED_TREE_CLASSIFIER",
-        "RANDOM_FOREST_CLASSIFIER", "DNN_CLASSIFIER",
+        "LOGISTIC_REG",
+        "BOOSTED_TREE_CLASSIFIER",
+        "RANDOM_FOREST_CLASSIFIER",
+        "DNN_CLASSIFIER",
     ] = "LOGISTIC_REG"
     label_column: str = "is_match"
     feature_columns: list[str] = field(default_factory=list)
@@ -92,6 +96,7 @@ class BQMLModelParams:
 @dataclass(frozen=True)
 class BQMLPredictParams:
     """Parameters for ML.PREDICT scoring."""
+
     model_name: str
     candidates_table: str
     featured_table: str
@@ -115,6 +120,7 @@ class BQMLPredictParams:
 @dataclass(frozen=True)
 class BQMLEvaluateParams:
     """Parameters for ML.EVALUATE diagnostics."""
+
     model_name: str
     evaluation_table: str | None = None
     output_table: str = ""
@@ -140,9 +146,7 @@ def build_feature_matrix_sql(params: FeatureMatrixParams) -> SQLExpression:
     for external ML frameworks (scikit-learn, XGBoost, etc.).
     """
     if not params.comparison_columns and not params.feature_columns:
-        raise ValueError(
-            "Feature matrix requires at least one comparison_column or feature_column"
-        )
+        raise ValueError("Feature matrix requires at least one comparison_column or feature_column")
 
     lines: list[str] = []
 
@@ -164,25 +168,19 @@ def build_feature_matrix_sql(params: FeatureMatrixParams) -> SQLExpression:
 
     # Label column (if labels table provided)
     if params.labels_table:
-        lines.append(
-            "  CASE WHEN lab.human_label = 'match' THEN 1 ELSE 0 END AS is_match"
-        )
+        lines.append("  CASE WHEN lab.human_label = 'match' THEN 1 ELSE 0 END AS is_match")
     else:
-        lines.append(
-            f"  CASE WHEN c.{MATCH_CONFIDENCE} >= 0.5 THEN 1 ELSE 0 END AS is_match"
-        )
+        lines.append(f"  CASE WHEN c.{MATCH_CONFIDENCE} >= 0.5 THEN 1 ELSE 0 END AS is_match")
 
     lines.append(f"FROM `{params.candidates_table}` c")
 
     # Join featured table for left and right feature values
     if params.feature_columns:
         lines.append(
-            f"LEFT JOIN `{params.featured_table}` lf "
-            f"ON c.{LEFT_ENTITY_UID} = lf.{ENTITY_UID}"
+            f"LEFT JOIN `{params.featured_table}` lf ON c.{LEFT_ENTITY_UID} = lf.{ENTITY_UID}"
         )
         lines.append(
-            f"LEFT JOIN `{params.featured_table}` rf "
-            f"ON c.{RIGHT_ENTITY_UID} = rf.{ENTITY_UID}"
+            f"LEFT JOIN `{params.featured_table}` rf ON c.{RIGHT_ENTITY_UID} = rf.{ENTITY_UID}"
         )
 
     # Join labels table if provided
@@ -195,9 +193,11 @@ def build_feature_matrix_sql(params: FeatureMatrixParams) -> SQLExpression:
 
     # Sample if requested
     if params.sample_size > 0:
-        lines.append(f"ORDER BY FARM_FINGERPRINT(CONCAT("
-                     f"CAST(c.{LEFT_ENTITY_UID} AS STRING), "
-                     f"CAST(c.{RIGHT_ENTITY_UID} AS STRING)))")
+        lines.append(
+            f"ORDER BY FARM_FINGERPRINT(CONCAT("
+            f"CAST(c.{LEFT_ENTITY_UID} AS STRING), "
+            f"CAST(c.{RIGHT_ENTITY_UID} AS STRING)))"
+        )
         lines.append(f"LIMIT {params.sample_size}")
 
     return SQLExpression.from_raw("\n".join(lines))
@@ -294,12 +294,10 @@ def build_predict_sql(params: BQMLPredictParams) -> SQLExpression:
 
     if params.feature_columns:
         lines.append(
-            f"    LEFT JOIN `{params.featured_table}` lf "
-            f"ON c.{LEFT_ENTITY_UID} = lf.{ENTITY_UID}"
+            f"    LEFT JOIN `{params.featured_table}` lf ON c.{LEFT_ENTITY_UID} = lf.{ENTITY_UID}"
         )
         lines.append(
-            f"    LEFT JOIN `{params.featured_table}` rf "
-            f"ON c.{RIGHT_ENTITY_UID} = rf.{ENTITY_UID}"
+            f"    LEFT JOIN `{params.featured_table}` rf ON c.{RIGHT_ENTITY_UID} = rf.{ENTITY_UID}"
         )
 
     lines.append("  )")
@@ -341,9 +339,7 @@ def build_feature_importance_sql(model_name: str) -> SQLExpression:
     RANDOM_FOREST_CLASSIFIER). For logistic regression, use ML.WEIGHTS instead.
     """
     validate_table_ref(model_name)
-    return SQLExpression.from_raw(
-        f"SELECT *\nFROM ML.FEATURE_IMPORTANCE(MODEL `{model_name}`)"
-    )
+    return SQLExpression.from_raw(f"SELECT *\nFROM ML.FEATURE_IMPORTANCE(MODEL `{model_name}`)")
 
 
 def build_model_weights_sql(model_name: str) -> SQLExpression:
@@ -353,6 +349,4 @@ def build_model_weights_sql(model_name: str) -> SQLExpression:
     which comparison scores have the most impact on match prediction.
     """
     validate_table_ref(model_name)
-    return SQLExpression.from_raw(
-        f"SELECT *\nFROM ML.WEIGHTS(MODEL `{model_name}`)"
-    )
+    return SQLExpression.from_raw(f"SELECT *\nFROM ML.WEIGHTS(MODEL `{model_name}`)")

@@ -29,9 +29,7 @@ from bq_entity_resolution.matching.comparisons import register
 
 
 @register("cosine_similarity")
-def cosine_similarity(
-    left: str, right: str, min_similarity: float = 0.85, **_: Any
-) -> str:
+def cosine_similarity(left: str, right: str, min_similarity: float = 0.85, **_: Any) -> str:
     """Cosine similarity >= threshold using ML.DISTANCE.
 
     COST: 50 -- most expensive comparison. Use LSH blocking to pre-filter.
@@ -62,9 +60,7 @@ def cosine_similarity_score(left: str, right: str, **_: Any) -> str:
 
 
 @register("euclidean_distance")
-def euclidean_distance(
-    left: str, right: str, max_distance: float = 1.0, **_: Any
-) -> str:
+def euclidean_distance(left: str, right: str, max_distance: float = 1.0, **_: Any) -> str:
     """Euclidean (L2) distance <= threshold using ML.DISTANCE.
 
     COST: 50 -- vector math on FLOAT64 arrays.
@@ -79,9 +75,7 @@ def euclidean_distance(
 
 
 @register("euclidean_distance_score")
-def euclidean_distance_score(
-    left: str, right: str, max_distance: float = 10.0, **_: Any
-) -> str:
+def euclidean_distance_score(left: str, right: str, max_distance: float = 10.0, **_: Any) -> str:
     """Euclidean distance as similarity score (0.0-1.0).
 
     Returns 1 - (distance / max_distance), clamped to [0, 1].
@@ -99,9 +93,7 @@ def euclidean_distance_score(
 
 
 @register("manhattan_distance")
-def manhattan_distance(
-    left: str, right: str, max_distance: float = 1.0, **_: Any
-) -> str:
+def manhattan_distance(left: str, right: str, max_distance: float = 1.0, **_: Any) -> str:
     """Manhattan (L1) distance <= threshold using ML.DISTANCE.
 
     COST: 45 -- slightly cheaper than cosine (no norm computation).
@@ -116,9 +108,7 @@ def manhattan_distance(
 
 
 @register("manhattan_distance_score")
-def manhattan_distance_score(
-    left: str, right: str, max_distance: float = 10.0, **_: Any
-) -> str:
+def manhattan_distance_score(left: str, right: str, max_distance: float = 10.0, **_: Any) -> str:
     """Manhattan distance as similarity score (0.0-1.0).
 
     Returns 1 - (distance / max_distance), clamped to [0, 1].
@@ -136,9 +126,7 @@ def manhattan_distance_score(
 
 
 @register("jaccard_ngram")
-def jaccard_ngram(
-    left: str, right: str, n: int = 2, min_similarity: float = 0.5, **_: Any
-) -> str:
+def jaccard_ngram(left: str, right: str, n: int = 2, min_similarity: float = 0.5, **_: Any) -> str:
     """Character n-gram Jaccard similarity >= threshold.
 
     Splits strings into character n-grams, computes |intersection|/|union|.
@@ -204,9 +192,7 @@ def regex_match(left: str, right: str, pattern: str = ".*", **_: Any) -> str:
     (policy numbers, account IDs, VINs) where valid format is known.
     """
     if "'" in pattern:
-        raise ValueError(
-            f"regex_match pattern must not contain single quotes: {pattern!r}"
-        )
+        raise ValueError(f"regex_match pattern must not contain single quotes: {pattern!r}")
     return (
         f"(REGEXP_CONTAINS(l.{left}, r'{pattern}') "
         f"AND REGEXP_CONTAINS(r.{right}, r'{pattern}') "

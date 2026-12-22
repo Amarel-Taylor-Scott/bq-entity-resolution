@@ -33,7 +33,8 @@ def _get_features_config(config: Any) -> Any:
     Real PipelineConfig uses 'feature_engineering', test mocks use 'features'.
     """
     return getattr(
-        config, "feature_engineering",
+        config,
+        "feature_engineering",
         getattr(config, "features", None),
     )
 
@@ -92,9 +93,7 @@ class FeatureEngineeringStage(Stage):
         logger.debug("Planning %s stage", self.__class__.__name__)
         config = self._config
         target = self.outputs["featured"].fq_name
-        source_tables = [
-            staged_table(config, s.name) for s in config.sources
-        ]
+        source_tables = [staged_table(config, s.name) for s in config.sources]
 
         # Collect source columns
         source_columns = set()
@@ -111,9 +110,9 @@ class FeatureEngineeringStage(Stage):
                 func = FEATURE_FUNCTIONS.get(feat.function)
                 if func is None:
                     logger.warning(
-                        "Unknown feature function '%s' for feature '%s' — skipping. "
-                        "Available: %s",
-                        feat.function, feat.name,
+                        "Unknown feature function '%s' for feature '%s' — skipping. Available: %s",
+                        feat.function,
+                        feat.name,
                         sorted(FEATURE_FUNCTIONS.keys())[:10],
                     )
                     continue
@@ -124,14 +123,18 @@ class FeatureEngineeringStage(Stage):
                 except Exception as exc:
                     logger.warning(
                         "Skipping feature '%s' (function=%s): %s",
-                        feat.name, feat.function, exc,
+                        feat.name,
+                        feat.function,
+                        exc,
                     )
                     continue
-                all_features.append({
-                    "name": feat.name,
-                    "expression": expression,
-                    "inputs": inputs,
-                })
+                all_features.append(
+                    {
+                        "name": feat.name,
+                        "expression": expression,
+                        "inputs": inputs,
+                    }
+                )
 
         # Auto-inject placeholder detection flag features when enabled
         ph = getattr(fc, "placeholder", None)
@@ -179,14 +182,17 @@ class FeatureEngineeringStage(Stage):
                     except Exception as exc:
                         logger.warning(
                             "Skipping placeholder flag '%s': %s",
-                            feat_name, exc,
+                            feat_name,
+                            exc,
                         )
                         continue
-                    all_features.append({
-                        "name": feat_name,
-                        "expression": expression,
-                        "inputs": [col.name],
-                    })
+                    all_features.append(
+                        {
+                            "name": feat_name,
+                            "expression": expression,
+                            "inputs": [col.name],
+                        }
+                    )
                     injected_flags.add(feat_name)
 
         # Auto-inject compound detection features when enabled
@@ -205,14 +211,17 @@ class FeatureEngineeringStage(Stage):
                     except Exception as exc:
                         logger.warning(
                             "Skipping compound feature '%s': %s",
-                            fn_name, exc,
+                            fn_name,
+                            exc,
                         )
                         continue
-                    all_features.append({
-                        "name": feat_name,
-                        "expression": expression,
-                        "inputs": [name_col],
-                    })
+                    all_features.append(
+                        {
+                            "name": feat_name,
+                            "expression": expression,
+                            "inputs": [name_col],
+                        }
+                    )
 
         # Split into independent and dependent
         feature_names = {f["name"] for f in all_features}
@@ -274,7 +283,8 @@ class FeatureEngineeringStage(Stage):
                     except Exception as exc:
                         logger.warning(
                             "Skipping nullify for blocking input '%s': %s",
-                            inp, exc,
+                            inp,
+                            exc,
                         )
                         continue
                     pass1.append(FeatureExpr(safe_name, expression))
@@ -295,7 +305,9 @@ class FeatureEngineeringStage(Stage):
             except Exception as exc:
                 logger.warning(
                     "Skipping blocking key '%s' (function=%s): %s",
-                    bk.name, bk.function, exc,
+                    bk.name,
+                    bk.function,
+                    exc,
                 )
                 continue
             blocking_keys.append(FeatureExpr(bk.name, expression))
@@ -314,7 +326,9 @@ class FeatureEngineeringStage(Stage):
                     ck_expr = func(ck_inputs)
                 except Exception as exc:
                     logger.warning(
-                        "Skipping composite key '%s': %s", ck.name, exc,
+                        "Skipping composite key '%s': %s",
+                        ck.name,
+                        exc,
                     )
                     continue
             composite_keys.append(FeatureExpr(ck.name, ck_expr))
@@ -338,24 +352,26 @@ class FeatureEngineeringStage(Stage):
             except Exception as exc:
                 logger.warning(
                     "Skipping enrichment join '%s' (function=%s): %s",
-                    ej.name, ej.source_key_function, exc,
+                    ej.name,
+                    ej.source_key_function,
+                    exc,
                 )
                 continue
-            enrichment_joins.append(EnrichmentJoin(
-                table=ej.table,
-                alias=ej.name,
-                join_key_expression=key_expr,
-                lookup_key=ej.lookup_key,
-                columns=list(ej.columns),
-                column_prefix=getattr(ej, "column_prefix", ""),
-                match_flag=getattr(ej, "match_flag", ""),
-                join_type=getattr(ej, "type", "LEFT"),
-            ))
+            enrichment_joins.append(
+                EnrichmentJoin(
+                    table=ej.table,
+                    alias=ej.name,
+                    join_key_expression=key_expr,
+                    lookup_key=ej.lookup_key,
+                    columns=list(ej.columns),
+                    column_prefix=getattr(ej, "column_prefix", ""),
+                    match_flag=getattr(ej, "match_flag", ""),
+                    join_type=getattr(ej, "type", "LEFT"),
+                )
+            )
 
         # Clustering from ScaleConfig
-        cluster_by = getattr(
-            getattr(config, "scale", None), "featured_table_clustering", []
-        ) or []
+        cluster_by = getattr(getattr(config, "scale", None), "featured_table_clustering", []) or []
 
         params = FeatureParams(
             target_table=target,
@@ -378,8 +394,7 @@ class FeatureEngineeringStage(Stage):
             for feat in group.features:
                 if feat.function not in FEATURE_FUNCTIONS:
                     errors.append(
-                        f"Unknown feature function: '{feat.function}' "
-                        f"for feature '{feat.name}'"
+                        f"Unknown feature function: '{feat.function}' for feature '{feat.name}'"
                     )
 
         # Schema alignment: all sources must define the same column set
@@ -391,8 +406,7 @@ class FeatureEngineeringStage(Stage):
                 diff = ref_names.symmetric_difference(src_names)
                 if diff:
                     errors.append(
-                        f"Source '{source.name}' columns differ from "
-                        f"'{ref.name}': {sorted(diff)}"
+                        f"Source '{source.name}' columns differ from '{ref.name}': {sorted(diff)}"
                     )
 
         return errors
@@ -418,6 +432,7 @@ class TermFrequencyStage(Stage):
     @property
     def outputs(self) -> dict[str, TableRef]:
         from bq_entity_resolution.naming import term_frequency_table
+
         target = term_frequency_table(self._config)
         return {
             "tf_stats": TableRef(
@@ -436,9 +451,7 @@ class TermFrequencyStage(Stage):
             for comp in tier.comparisons:
                 if getattr(comp, "tf_enabled", False):
                     col_name = getattr(comp, "tf_column", comp.left)
-                    if col_name and not any(
-                        c.column_name == col_name for c in tf_columns
-                    ):
+                    if col_name and not any(c.column_name == col_name for c in tf_columns):
                         tf_columns.append(TFColumn(col_name))
 
         if not tf_columns:

@@ -151,8 +151,11 @@ class TestEnrichmentJoinConfig:
 
     def test_defaults(self):
         ej = EnrichmentJoinConfig(
-            name="x", table="t", lookup_key="k",
-            source_key_function="f", source_key_inputs=["a"],
+            name="x",
+            table="t",
+            lookup_key="k",
+            source_key_function="f",
+            source_key_inputs=["a"],
             columns=["c"],
         )
         assert ej.column_prefix == ""
@@ -181,8 +184,11 @@ class TestFeatureEngineeringConfig:
         cfg = FeatureEngineeringConfig(
             enrichment_joins=[
                 EnrichmentJoinConfig(
-                    name="geo", table="t", lookup_key="k",
-                    source_key_function="f", source_key_inputs=["a"],
+                    name="geo",
+                    table="t",
+                    lookup_key="k",
+                    source_key_function="f",
+                    source_key_inputs=["a"],
                     columns=["lat", "lon"],
                     column_prefix="census_",
                     match_flag="has_geo",
@@ -231,9 +237,7 @@ class TestBlockingPathDef:
 
 class TestTierBlockingConfig:
     def test_has_cross_batch(self):
-        bc = TierBlockingConfig(
-            paths=[BlockingPathDef(keys=["bk"])]
-        )
+        bc = TierBlockingConfig(paths=[BlockingPathDef(keys=["bk"])])
         assert isinstance(bc.cross_batch, bool)
 
 
@@ -249,8 +253,11 @@ class TestComparisonLevelDef:
 
     def test_valid_level(self):
         lvl = ComparisonLevelDef(
-            label="exact", method="exact",
-            m=0.9, u=0.1, tf_adjusted=False,
+            label="exact",
+            method="exact",
+            m=0.9,
+            u=0.1,
+            tf_adjusted=False,
         )
         assert lvl.sql_expr is None
         assert lvl.log_weight is None
@@ -272,13 +279,17 @@ class TestComparisonDef:
 
     def test_inline_with_all_fields(self):
         comp = ComparisonDef(
-            left="email", right="email", method="exact", weight=5.0,
+            left="email",
+            right="email",
+            method="exact",
+            weight=5.0,
         )
         assert comp.weight == 5.0
 
     def test_tf_adjustment(self):
         comp = ComparisonDef(
-            left="name", method="exact",
+            left="name",
+            method="exact",
             tf_adjustment=TermFrequencyConfig(enabled=True),
         )
         assert comp.tf_adjustment.enabled is True
@@ -378,12 +389,8 @@ class TestMatchingTierConfig:
     def test_minimal_tier(self):
         tier = MatchingTierConfig(
             name="exact",
-            blocking=TierBlockingConfig(
-                paths=[BlockingPathDef(keys=["bk"])]
-            ),
-            comparisons=[
-                ComparisonDef(left="email", method="exact", weight=5.0)
-            ],
+            blocking=TierBlockingConfig(paths=[BlockingPathDef(keys=["bk"])]),
+            comparisons=[ComparisonDef(left="email", method="exact", weight=5.0)],
             threshold=ThresholdConfig(min_score=5.0),
         )
         assert tier.name == "exact"
@@ -398,9 +405,7 @@ class TestMatchingTierConfig:
         with pytest.raises(ValidationError, match="alphanumeric"):
             MatchingTierConfig(
                 name="tier with spaces",
-                blocking=TierBlockingConfig(
-                    paths=[BlockingPathDef(keys=["bk"])]
-                ),
+                blocking=TierBlockingConfig(paths=[BlockingPathDef(keys=["bk"])]),
                 comparisons=[ComparisonDef(left="x", method="exact")],
                 threshold=ThresholdConfig(),
             )
@@ -487,9 +492,7 @@ class TestIncrementalConfig:
         assert ic.batch_size == 2_000_000
 
     def test_hash_cursor(self):
-        ic = IncrementalConfig(
-            hash_cursor=HashCursorConfig(column="policy_id", modulus=500)
-        )
+        ic = IncrementalConfig(hash_cursor=HashCursorConfig(column="policy_id", modulus=500))
         assert ic.hash_cursor.modulus == 500
 
 
@@ -563,8 +566,7 @@ class TestPipelineConfig:
         """Create feature_engineering with blocking keys."""
         return FeatureEngineeringConfig(
             blocking_keys=[
-                BlockingKeyDef(name=n, function="farm_fingerprint", inputs=["x"])
-                for n in bk_names
+                BlockingKeyDef(name=n, function="farm_fingerprint", inputs=["x"]) for n in bk_names
             ],
         )
 
@@ -573,7 +575,9 @@ class TestPipelineConfig:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[
                 SourceConfig(
-                    name="crm", table="proj.ds.t", unique_key="id",
+                    name="crm",
+                    table="proj.ds.t",
+                    unique_key="id",
                     updated_at="ts",
                     columns=[ColumnMapping(name="email")],
                 ),
@@ -582,12 +586,8 @@ class TestPipelineConfig:
             matching_tiers=[
                 MatchingTierConfig(
                     name="exact",
-                    blocking=TierBlockingConfig(
-                        paths=[BlockingPathDef(keys=["bk_email"])]
-                    ),
-                    comparisons=[
-                        ComparisonDef(left="email", method="exact", weight=5.0)
-                    ],
+                    blocking=TierBlockingConfig(paths=[BlockingPathDef(keys=["bk_email"])]),
+                    comparisons=[ComparisonDef(left="email", method="exact", weight=5.0)],
                     threshold=ThresholdConfig(min_score=5.0),
                 ),
             ],
@@ -603,7 +603,9 @@ class TestPipelineConfig:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[
                 SourceConfig(
-                    name="src", table="t", unique_key="id",
+                    name="src",
+                    table="t",
+                    unique_key="id",
                     updated_at="ts",
                     columns=[ColumnMapping(name="x")],
                 ),
@@ -611,18 +613,16 @@ class TestPipelineConfig:
             feature_engineering=self._make_fe("bk"),
             matching_tiers=[
                 MatchingTierConfig(
-                    name="t1", enabled=True,
-                    blocking=TierBlockingConfig(
-                        paths=[BlockingPathDef(keys=["bk"])]
-                    ),
+                    name="t1",
+                    enabled=True,
+                    blocking=TierBlockingConfig(paths=[BlockingPathDef(keys=["bk"])]),
                     comparisons=[ComparisonDef(left="x", method="exact")],
                     threshold=ThresholdConfig(),
                 ),
                 MatchingTierConfig(
-                    name="t2", enabled=False,
-                    blocking=TierBlockingConfig(
-                        paths=[BlockingPathDef(keys=["bk"])]
-                    ),
+                    name="t2",
+                    enabled=False,
+                    blocking=TierBlockingConfig(paths=[BlockingPathDef(keys=["bk"])]),
                     comparisons=[ComparisonDef(left="x", method="exact")],
                     threshold=ThresholdConfig(),
                 ),
@@ -637,7 +637,9 @@ class TestPipelineConfig:
             project=ProjectConfig(name="test", bq_project="proj"),
             sources=[
                 SourceConfig(
-                    name="src", table="t", unique_key="id",
+                    name="src",
+                    table="t",
+                    unique_key="id",
                     updated_at="ts",
                     columns=[ColumnMapping(name="x")],
                 ),
@@ -646,9 +648,7 @@ class TestPipelineConfig:
             matching_tiers=[
                 MatchingTierConfig(
                     name="t1",
-                    blocking=TierBlockingConfig(
-                        paths=[BlockingPathDef(keys=["bk"])]
-                    ),
+                    blocking=TierBlockingConfig(paths=[BlockingPathDef(keys=["bk"])]),
                     comparisons=[ComparisonDef(left="x", method="exact")],
                     threshold=ThresholdConfig(),
                 ),

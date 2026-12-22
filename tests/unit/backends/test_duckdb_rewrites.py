@@ -21,26 +21,20 @@ class TestCountifMacro:
         db.execute("CREATE TABLE cf_test (val BIGINT)")
         for v in [1, 2, 3, 4, 5]:
             db.execute(f"INSERT INTO cf_test VALUES ({v})")
-        rows = db.execute_and_fetch(
-            "SELECT COUNTIF(val > 3) AS cnt FROM cf_test"
-        )
+        rows = db.execute_and_fetch("SELECT COUNTIF(val > 3) AS cnt FROM cf_test")
         assert rows[0]["cnt"] == 2
 
     def test_countif_no_matches(self, db):
         db.execute("CREATE TABLE cf_empty (val BIGINT)")
         db.execute("INSERT INTO cf_empty VALUES (1)")
-        rows = db.execute_and_fetch(
-            "SELECT COUNTIF(val > 100) AS cnt FROM cf_empty"
-        )
+        rows = db.execute_and_fetch("SELECT COUNTIF(val > 100) AS cnt FROM cf_empty")
         assert rows[0]["cnt"] == 0
 
     def test_countif_all_match(self, db):
         db.execute("CREATE TABLE cf_all (val BIGINT)")
         for v in [10, 20, 30]:
             db.execute(f"INSERT INTO cf_all VALUES ({v})")
-        rows = db.execute_and_fetch(
-            "SELECT COUNTIF(val > 0) AS cnt FROM cf_all"
-        )
+        rows = db.execute_and_fetch("SELECT COUNTIF(val > 0) AS cnt FROM cf_all")
         assert rows[0]["cnt"] == 3
 
     def test_countif_with_boolean_column(self, db):
@@ -48,9 +42,7 @@ class TestCountifMacro:
         db.execute("INSERT INTO cf_bool VALUES (true)")
         db.execute("INSERT INTO cf_bool VALUES (false)")
         db.execute("INSERT INTO cf_bool VALUES (true)")
-        rows = db.execute_and_fetch(
-            "SELECT COUNTIF(is_match) AS cnt FROM cf_bool"
-        )
+        rows = db.execute_and_fetch("SELECT COUNTIF(is_match) AS cnt FROM cf_bool")
         assert rows[0]["cnt"] == 2
 
     def test_countif_with_negation(self, db):
@@ -59,9 +51,7 @@ class TestCountifMacro:
         db.execute("INSERT INTO cf_neg VALUES (true)")
         db.execute("INSERT INTO cf_neg VALUES (false)")
         db.execute("INSERT INTO cf_neg VALUES (true)")
-        rows = db.execute_and_fetch(
-            "SELECT COUNTIF(NOT is_match) AS cnt FROM cf_neg"
-        )
+        rows = db.execute_and_fetch("SELECT COUNTIF(NOT is_match) AS cnt FROM cf_neg")
         assert rows[0]["cnt"] == 1
 
 
@@ -138,9 +128,7 @@ class TestToJsonStringRewrite:
 class TestFirstValueIgnoreNulls:
     def test_first_value_ignore_nulls(self, db):
         """FIRST_VALUE with IGNORE NULLS skips NULL values."""
-        db.execute(
-            "CREATE TABLE fv_test (grp VARCHAR, val VARCHAR, priority BIGINT)"
-        )
+        db.execute("CREATE TABLE fv_test (grp VARCHAR, val VARCHAR, priority BIGINT)")
         db.execute("INSERT INTO fv_test VALUES ('A', NULL, 1)")
         db.execute("INSERT INTO fv_test VALUES ('A', 'found', 2)")
         db.execute("INSERT INTO fv_test VALUES ('A', 'also', 3)")
@@ -156,9 +144,7 @@ class TestFirstValueIgnoreNulls:
 
     def test_first_value_all_null(self, db):
         """FIRST_VALUE IGNORE NULLS returns NULL when all values are NULL."""
-        db.execute(
-            "CREATE TABLE fv_null (grp VARCHAR, val VARCHAR, priority BIGINT)"
-        )
+        db.execute("CREATE TABLE fv_null (grp VARCHAR, val VARCHAR, priority BIGINT)")
         db.execute("INSERT INTO fv_null VALUES ('A', NULL, 1)")
         db.execute("INSERT INTO fv_null VALUES ('A', NULL, 2)")
         rows = db.execute_and_fetch(

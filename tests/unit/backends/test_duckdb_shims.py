@@ -71,9 +71,7 @@ class TestSoundexShim:
 
     def test_similar_names_same_code(self, db):
         """Similar-sounding names should produce the same SOUNDEX code."""
-        rows = db.execute_and_fetch(
-            "SELECT SOUNDEX('Smith') AS s1, SOUNDEX('Smyth') AS s2"
-        )
+        rows = db.execute_and_fetch("SELECT SOUNDEX('Smith') AS s1, SOUNDEX('Smyth') AS s2")
         assert rows[0]["s1"] == rows[0]["s2"]
 
     def test_null_input(self, db):
@@ -85,9 +83,7 @@ class TestSoundexShim:
         assert rows[0]["s"] is None
 
     def test_deterministic(self, db):
-        rows = db.execute_and_fetch(
-            "SELECT SOUNDEX('Smith') AS s1, SOUNDEX('Smith') AS s2"
-        )
+        rows = db.execute_and_fetch("SELECT SOUNDEX('Smith') AS s1, SOUNDEX('Smith') AS s2")
         assert rows[0]["s1"] == rows[0]["s2"]
 
 
@@ -113,30 +109,22 @@ class TestMetaphoneShim:
 
 class TestDoubleMetaphoneShim:
     def test_primary_code(self, db):
-        rows = db.execute_and_fetch(
-            "SELECT double_metaphone_primary('Smith') AS p"
-        )
+        rows = db.execute_and_fetch("SELECT double_metaphone_primary('Smith') AS p")
         assert rows[0]["p"] is not None
         assert rows[0]["p"] == "SM0"
 
     def test_alternate_code(self, db):
-        rows = db.execute_and_fetch(
-            "SELECT double_metaphone_alternate('Smith') AS a"
-        )
+        rows = db.execute_and_fetch("SELECT double_metaphone_alternate('Smith') AS a")
         # Some names have alternate codes, some don't
         # SM0 for Smith typically has XMT as alternate
         assert rows[0]["a"] is not None or rows[0]["a"] is None
 
     def test_null_input(self, db):
-        rows = db.execute_and_fetch(
-            "SELECT double_metaphone_primary(NULL) AS p"
-        )
+        rows = db.execute_and_fetch("SELECT double_metaphone_primary(NULL) AS p")
         assert rows[0]["p"] is None
 
     def test_empty_input(self, db):
-        rows = db.execute_and_fetch(
-            "SELECT double_metaphone_primary('') AS p"
-        )
+        rows = db.execute_and_fetch("SELECT double_metaphone_primary('') AS p")
         assert rows[0]["p"] is None
 
 
@@ -146,9 +134,7 @@ class TestDoubleMetaphoneShim:
 class TestSplitRewrite:
     def test_split_function(self, db):
         """BQ SPLIT() → DuckDB string_split()."""
-        rows = db.execute_and_fetch(
-            "SELECT string_split('a,b,c', ',') AS parts"
-        )
+        rows = db.execute_and_fetch("SELECT string_split('a,b,c', ',') AS parts")
         assert len(rows[0]["parts"]) == 3
 
     def test_split_via_adaptation(self, db):
@@ -369,9 +355,7 @@ class TestGeoShims:
     )
     def test_st_geogpoint(self, db):
         """ST_GEOGPOINT creates a point geometry."""
-        rows = db.execute_and_fetch(
-            "SELECT ST_GEOGPOINT(-122.4194, 37.7749) AS pt"
-        )
+        rows = db.execute_and_fetch("SELECT ST_GEOGPOINT(-122.4194, 37.7749) AS pt")
         assert rows[0]["pt"] is not None
 
 

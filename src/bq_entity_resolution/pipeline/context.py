@@ -37,12 +37,14 @@ class PipelineContext:
 
     def log_sql(self, stage: str, step: str, sql: str) -> None:
         """Record executed SQL for debugging and audit."""
-        self.sql_log.append({
-            "stage": stage,
-            "step": step,
-            "sql": sql,
-            "timestamp": datetime.now(UTC).isoformat(),
-        })
+        self.sql_log.append(
+            {
+                "stage": stage,
+                "step": step,
+                "sql": sql,
+                "timestamp": datetime.now(UTC).isoformat(),
+            }
+        )
 
     @property
     def duration_seconds(self) -> float:

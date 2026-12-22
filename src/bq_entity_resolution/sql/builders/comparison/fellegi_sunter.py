@@ -112,18 +112,12 @@ def build_fellegi_sunter_sql(params: FellegiSunterParams) -> SQLExpression:
 
     # Soft signal bonuses
     for ss in params.soft_signals:
-        parts.append(
-            f"      + CASE WHEN {ss.sql_condition} "
-            f"THEN {ss.bonus} ELSE 0.0 END"
-        )
+        parts.append(f"      + CASE WHEN {ss.sql_condition} THEN {ss.bonus} ELSE 0.0 END")
 
     # Hard negative penalties
     for hn in params.hard_negatives:
         if hn.action == "penalize":
-            parts.append(
-                f"      + CASE WHEN {hn.sql_condition} "
-                f"THEN {hn.penalty} ELSE 0.0 END"
-            )
+            parts.append(f"      + CASE WHEN {hn.sql_condition} THEN {hn.penalty} ELSE 0.0 END")
 
     # Hard positive boosts
     parts.extend(_build_hard_positive_boosts(params.hard_positives))
@@ -136,14 +130,11 @@ def build_fellegi_sunter_sql(params: FellegiSunterParams) -> SQLExpression:
     if auto_match_expr:
         parts.append(",")
         parts.append(f"    {auto_match_expr} AS {IS_AUTO_MATCH}")
-    elevate_hps = [
-        hp for hp in params.hard_positives if hp.action == "elevate_band"
-    ]
+    elevate_hps = [hp for hp in params.hard_positives if hp.action == "elevate_band"]
     for i, hp in enumerate(elevate_hps):
         parts.append(",")
         parts.append(
-            f"    CASE WHEN {hp.sql_condition} "
-            f"THEN TRUE ELSE FALSE END AS _hp_elevate_{i}"
+            f"    CASE WHEN {hp.sql_condition} THEN TRUE ELSE FALSE END AS _hp_elevate_{i}"
         )
     parts.append("")
 
@@ -151,14 +142,8 @@ def build_fellegi_sunter_sql(params: FellegiSunterParams) -> SQLExpression:
     # PERF: entity_uid is INT64 throughout the pipeline (FARM_FINGERPRINT-based).
     # Both INNER JOINs are 8-byte hash probes — minimal overhead.
     parts.append(f"  FROM `{params.candidates_table}` c")
-    parts.append(
-        f"  INNER JOIN `{params.source_table}` l "
-        f"ON c.{LEFT_ENTITY_UID} = l.{ENTITY_UID}"
-    )
-    parts.append(
-        f"  INNER JOIN `{params.source_table}` r "
-        f"ON c.{RIGHT_ENTITY_UID} = r.{ENTITY_UID}"
-    )
+    parts.append(f"  INNER JOIN `{params.source_table}` l ON c.{LEFT_ENTITY_UID} = l.{ENTITY_UID}")
+    parts.append(f"  INNER JOIN `{params.source_table}` r ON c.{RIGHT_ENTITY_UID} = r.{ENTITY_UID}")
 
     # TF joins
     parts.extend(_build_tf_joins(params.comparisons, params.tf_table))
@@ -183,8 +168,7 @@ def build_fellegi_sunter_sql(params: FellegiSunterParams) -> SQLExpression:
     parts.append(f"    WHEN {MATCH_TOTAL_SCORE} > 50 THEN 1.0")
     parts.append(f"    WHEN {MATCH_TOTAL_SCORE} < -50 THEN 0.0")
     parts.append(
-        f"    ELSE SAFE_DIVIDE(POW(2.0, {MATCH_TOTAL_SCORE}), "
-        f"1.0 + POW(2.0, {MATCH_TOTAL_SCORE}))"
+        f"    ELSE SAFE_DIVIDE(POW(2.0, {MATCH_TOTAL_SCORE}), 1.0 + POW(2.0, {MATCH_TOTAL_SCORE}))"
     )
     parts.append(f"  END, 4) AS {MATCH_CONFIDENCE},")
 
@@ -192,13 +176,8 @@ def build_fellegi_sunter_sql(params: FellegiSunterParams) -> SQLExpression:
         parts.append(f"  {match_log_weight_column(comp.name)},")
 
     if params.audit_trail_enabled:
-        struct_fields = ", ".join(
-            match_log_weight_column(c.name) for c in params.comparisons
-        )
-        parts.append(
-            f"  TO_JSON_STRING(STRUCT({struct_fields})) "
-            f"AS {MATCH_DETAIL},"
-        )
+        struct_fields = ", ".join(match_log_weight_column(c.name) for c in params.comparisons)
+        parts.append(f"  TO_JSON_STRING(STRUCT({struct_fields})) AS {MATCH_DETAIL},")
 
     # Auto-match flag (pre-computed in scored CTE)
     if auto_match_expr:
@@ -211,10 +190,7 @@ def build_fellegi_sunter_sql(params: FellegiSunterParams) -> SQLExpression:
             result = band_expr
             for i, hp in enumerate(reversed(elevate_hps)):
                 idx = len(elevate_hps) - 1 - i
-                result = (
-                    f"CASE WHEN _hp_elevate_{idx} "
-                    f"THEN '{hp.target_band}' ELSE {result} END"
-                )
+                result = f"CASE WHEN _hp_elevate_{idx} THEN '{hp.target_band}' ELSE {result} END"
             parts.append(f"  {result} AS {MATCH_BAND},")
         else:
             parts.append(f"  {band_expr} AS {MATCH_BAND},")
@@ -230,30 +206,24 @@ def build_fellegi_sunter_sql(params: FellegiSunterParams) -> SQLExpression:
 
     # Auto-match pairs bypass threshold (reference pre-computed flag)
     if auto_match_expr:
-        parts.append(
-            f"WHERE ({MATCH_TOTAL_SCORE} >= {threshold_val} "
-            f"OR {IS_AUTO_MATCH} = TRUE)"
-        )
+        parts.append(f"WHERE ({MATCH_TOTAL_SCORE} >= {threshold_val} OR {IS_AUTO_MATCH} = TRUE)")
     else:
-        parts.append(
-            f"WHERE {MATCH_TOTAL_SCORE} >= {threshold_val}"
-        )
+        parts.append(f"WHERE {MATCH_TOTAL_SCORE} >= {threshold_val}")
 
     # Minimum matching comparisons filter: require at least N comparisons
     # with positive log-weight (evidence for match) before accepting the pair.
     if params.threshold.min_matching_comparisons > 0:
         match_count_terms = [
-            f"(CASE WHEN {match_log_weight_column(comp.name)} > 0 "
-            f"THEN 1 ELSE 0 END)"
+            f"(CASE WHEN {match_log_weight_column(comp.name)} > 0 THEN 1 ELSE 0 END)"
             for comp in params.comparisons
         ]
         match_count_expr = "\n    + ".join(match_count_terms)
         parts.append(
-            f"AND (\n    {match_count_expr}\n"
-            f") >= {params.threshold.min_matching_comparisons}"
+            f"AND (\n    {match_count_expr}\n) >= {params.threshold.min_matching_comparisons}"
         )
 
     return SQLExpression.from_raw("\n".join(parts))
+
 
 __all__ = [
     "_build_fs_level_case",

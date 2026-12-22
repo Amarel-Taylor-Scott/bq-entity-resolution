@@ -202,8 +202,13 @@ class TestColumnProfiler:
     def test_format_report(self):
         profiles = [
             ColumnProfile(
-                "email", cardinality=500_000, total_rows=1_000_000,
-                null_count=100_000, null_rate=0.1, avg_frequency=2.0, max_frequency=50,
+                "email",
+                cardinality=500_000,
+                total_rows=1_000_000,
+                null_count=100_000,
+                null_rate=0.1,
+                avg_frequency=2.0,
+                max_frequency=50,
             ),
         ]
         report = self.profiler.format_report(profiles)

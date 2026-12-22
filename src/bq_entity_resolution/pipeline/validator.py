@@ -41,11 +41,7 @@ def validate_dag_contracts(
     violations: list[ContractViolation] = []
 
     # Root stages (no dependencies) have external inputs by definition
-    root_stages = {
-        name
-        for name in dag.stage_names
-        if not dag.get_dependencies(name)
-    }
+    root_stages = {name for name in dag.stage_names if not dag.get_dependencies(name)}
 
     # Track tables produced by stages in topological order
     produced_tables: dict[str, str] = {}  # fq_name -> producer stage name
@@ -65,14 +61,16 @@ def validate_dag_contracts(
                 continue
 
             if input_ref.fq_name not in produced_tables:
-                violations.append(ContractViolation(
-                    stage_name=stage.name,
-                    message=(
-                        f"Input '{input_key}' references table "
-                        f"'{input_ref.fq_name}' which is not produced "
-                        f"by any upstream stage"
-                    ),
-                ))
+                violations.append(
+                    ContractViolation(
+                        stage_name=stage.name,
+                        message=(
+                            f"Input '{input_key}' references table "
+                            f"'{input_ref.fq_name}' which is not produced "
+                            f"by any upstream stage"
+                        ),
+                    )
+                )
 
         # Register this stage's outputs
         for output_ref in stage.outputs.values():
@@ -84,14 +82,13 @@ def validate_dag_contracts(
         if not stage.outputs:
             dependents = dag.get_dependents(stage.name)
             if not dependents:
-                violations.append(ContractViolation(
-                    stage_name=stage.name,
-                    message=(
-                        "Stage has no outputs and no dependents "
-                        "(potential dead end)"
-                    ),
-                    severity="warning",
-                ))
+                violations.append(
+                    ContractViolation(
+                        stage_name=stage.name,
+                        message=("Stage has no outputs and no dependents (potential dead end)"),
+                        severity="warning",
+                    )
+                )
 
     return violations
 
@@ -107,9 +104,11 @@ def validate_stage_configs(dag: StageDAG) -> list[ContractViolation]:
     for stage in dag.stages:
         errors = stage.validate()
         for error in errors:
-            violations.append(ContractViolation(
-                stage_name=stage.name,
-                message=error,
-            ))
+            violations.append(
+                ContractViolation(
+                    stage_name=stage.name,
+                    message=error,
+                )
+            )
 
     return violations

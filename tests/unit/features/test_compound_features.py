@@ -112,12 +112,15 @@ class TestExtractCompoundSecond:
 class TestCompoundFeaturesAcceptKwargs:
     """All feature functions must accept **kwargs for forward compat."""
 
-    @pytest.mark.parametrize("fn_name", [
-        "is_compound_name",
-        "compound_pattern",
-        "extract_compound_first",
-        "extract_compound_second",
-    ])
+    @pytest.mark.parametrize(
+        "fn_name",
+        [
+            "is_compound_name",
+            "compound_pattern",
+            "extract_compound_first",
+            "extract_compound_second",
+        ],
+    )
     def test_accepts_extra_kwargs(self, fn_name):
         func = FEATURE_FUNCTIONS[fn_name]
         # Should not raise

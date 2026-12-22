@@ -16,17 +16,13 @@ class TestBuildCreatePlaceholderTableSql:
     """Tests for build_create_placeholder_table_sql."""
 
     def test_returns_sql_expression(self):
-        result = build_create_placeholder_table_sql(
-            "proj.meta.placeholder_log"
-        )
+        result = build_create_placeholder_table_sql("proj.meta.placeholder_log")
         sql = result.render()
         assert "CREATE TABLE IF NOT EXISTS" in sql
         assert "proj.meta.placeholder_log" in sql
 
     def test_includes_required_columns(self):
-        sql = build_create_placeholder_table_sql(
-            "proj.meta.placeholder_log"
-        ).render()
+        sql = build_create_placeholder_table_sql("proj.meta.placeholder_log").render()
         assert "run_id STRING" in sql
         assert "source_name STRING" in sql
         assert "column_name STRING" in sql
@@ -36,9 +32,7 @@ class TestBuildCreatePlaceholderTableSql:
         assert "detected_at TIMESTAMP" in sql
 
     def test_includes_partitioning_and_clustering(self):
-        sql = build_create_placeholder_table_sql(
-            "proj.meta.placeholder_log"
-        ).render()
+        sql = build_create_placeholder_table_sql("proj.meta.placeholder_log").render()
         assert "PARTITION BY DATE(detected_at)" in sql
         assert "CLUSTER BY run_id, source_name" in sql
 

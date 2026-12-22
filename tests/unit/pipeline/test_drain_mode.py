@@ -44,8 +44,10 @@ class MockBackend:
 
 # -- Config fixture --
 
+
 def _make_config(drain_mode=False, drain_max_iterations=100):
     """Create a minimal config with drain mode settings."""
+
     class NS:
         def __init__(self, **kw):
             for k, v in kw.items():
@@ -89,14 +91,23 @@ def _make_config(drain_mode=False, drain_max_iterations=100):
     blocking_path = NS(keys=["bk_soundex"], lsh_keys=[], candidate_limit=0, bucket_size_limit=0)
     blocking_config = NS(paths=[blocking_path], cross_batch=False)
     comp1 = NS(
-        name="name_exact", method="exact",
-        left="first_name_clean", right="first_name_clean",
-        weight=2.0, params=None, tf_enabled=False,
-        tf_column="", tf_minimum_u=0.01, levels=[],
+        name="name_exact",
+        method="exact",
+        left="first_name_clean",
+        right="first_name_clean",
+        weight=2.0,
+        params=None,
+        tf_enabled=False,
+        tf_column="",
+        tf_minimum_u=0.01,
+        levels=[],
     )
     threshold = NS(
-        method="score", min_score=1.0, match_threshold=None,
-        log_prior_odds=0.0, min_matching_comparisons=0,
+        method="score",
+        min_score=1.0,
+        match_threshold=None,
+        log_prior_odds=0.0,
+        min_matching_comparisons=0,
     )
     al = NS(enabled=False, queue_size=100, uncertainty_window=0.3)
     tier = NS(
@@ -151,7 +162,9 @@ def _make_config(drain_mode=False, drain_max_iterations=100):
         audit_trail_enabled=False,
         blocking_metrics=NS(enabled=False),
         cluster_quality=NS(
-            enabled=False, alert_max_cluster_size=100, abort_on_explosion=False,
+            enabled=False,
+            alert_max_cluster_size=100,
+            abort_on_explosion=False,
         ),
         persist_sql_log=False,
         metrics=NS(enabled=False),

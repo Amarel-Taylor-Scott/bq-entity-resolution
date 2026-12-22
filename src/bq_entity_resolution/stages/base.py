@@ -23,6 +23,7 @@ class TableRef:
     Used to declare stage inputs and outputs so the DAG can be
     validated at compile time (Phase 4).
     """
+
     name: str  # Logical name (e.g., "featured", "candidates_tier1")
     fq_name: str = ""  # Fully-qualified name (e.g., "proj.ds.featured")
     description: str = ""
@@ -31,6 +32,7 @@ class TableRef:
 @dataclass
 class StageResult:
     """Result of executing a stage."""
+
     stage_name: str
     sql_expressions: list[SQLExpression] = field(default_factory=list)
     success: bool = True

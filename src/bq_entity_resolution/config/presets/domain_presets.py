@@ -54,8 +54,14 @@ def person_dedup_preset(
         )
 
     return _preset_from_entity_type(
-        "Person", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="dedupe_only",
+        "Person",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="dedupe_only",
     )
 
 
@@ -82,21 +88,20 @@ def person_linkage_preset(
         raise ConfigurationError("At least 2 source tables required for linkage")
 
     # Build column mappings
-    col_mappings = [
-        ColumnMapping(name=col, role=role)
-        for col, role in columns.items()
-    ]
+    col_mappings = [ColumnMapping(name=col, role=role) for col, role in columns.items()]
 
     # Build sources
     sources = []
     for st in source_tables:
-        sources.append(SourceConfig(
-            name=st["name"],
-            table=st["table"],
-            unique_key=unique_key,
-            updated_at=updated_at,
-            columns=col_mappings,
-        ))
+        sources.append(
+            SourceConfig(
+                name=st["name"],
+                table=st["table"],
+                unique_key=unique_key,
+                updated_at=updated_at,
+                columns=col_mappings,
+            )
+        )
 
     # Generate features, blocking, comparison pool from roles
     features, blocking_keys, comparison_pool = _generate_from_roles(columns)
@@ -150,8 +155,14 @@ def insurance_dedup_preset(
         )
 
     return _preset_from_entity_type(
-        "InsuredEntity", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="dedupe_only",
+        "InsuredEntity",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="dedupe_only",
     )
 
 
@@ -186,8 +197,14 @@ def financial_transaction_preset(
         )
 
     return _preset_from_entity_type(
-        "FinancialAccount", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="link_and_dedupe",
+        "FinancialAccount",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="link_and_dedupe",
     )
 
 
@@ -223,8 +240,14 @@ def healthcare_patient_preset(
         )
 
     return _preset_from_entity_type(
-        "Patient", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="dedupe_only",
+        "Patient",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="dedupe_only",
     )
 
 
@@ -256,8 +279,14 @@ def business_dedup_preset(
         )
 
     return _preset_from_entity_type(
-        "Organization", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="dedupe_only",
+        "Organization",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="dedupe_only",
     )
 
 
@@ -290,8 +319,14 @@ def telecom_subscriber_preset(
         )
 
     return _preset_from_entity_type(
-        "Subscriber", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="link_and_dedupe",
+        "Subscriber",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="link_and_dedupe",
     )
 
 
@@ -323,8 +358,14 @@ def logistics_carrier_preset(
         )
 
     return _preset_from_entity_type(
-        "Carrier", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="link_and_dedupe",
+        "Carrier",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="link_and_dedupe",
     )
 
 
@@ -357,8 +398,14 @@ def retail_customer_preset(
         )
 
     return _preset_from_entity_type(
-        "Merchant", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="link_and_dedupe",
+        "Merchant",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="link_and_dedupe",
     )
 
 
@@ -390,8 +437,14 @@ def real_estate_property_preset(
         )
 
     return _preset_from_entity_type(
-        "Property", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="dedupe_only",
+        "Property",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="dedupe_only",
     )
 
 
@@ -424,8 +477,14 @@ def public_sector_preset(
         )
 
     return _preset_from_entity_type(
-        "Claimant", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="dedupe_only",
+        "Claimant",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="dedupe_only",
     )
 
 
@@ -458,8 +517,14 @@ def education_student_preset(
         )
 
     return _preset_from_entity_type(
-        "Student", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="dedupe_only",
+        "Student",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="dedupe_only",
     )
 
 
@@ -492,8 +557,14 @@ def travel_guest_preset(
         )
 
     return _preset_from_entity_type(
-        "Guest", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="link_and_dedupe",
+        "Guest",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="link_and_dedupe",
     )
 
 
@@ -526,8 +597,14 @@ def vendor_master_preset(
         )
 
     return _preset_from_entity_type(
-        "Vendor", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="link_and_dedupe",
+        "Vendor",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="link_and_dedupe",
     )
 
 
@@ -560,6 +637,12 @@ def identity_fraud_preset(
         )
 
     return _preset_from_entity_type(
-        "DigitalIdentity", bq_project, source_table, unique_key, updated_at,
-        columns, project_name, link_type="link_and_dedupe",
+        "DigitalIdentity",
+        bq_project,
+        source_table,
+        unique_key,
+        updated_at,
+        columns,
+        project_name,
+        link_type="link_and_dedupe",
     )

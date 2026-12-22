@@ -221,7 +221,8 @@ class TestProjectConfigValidation:
 
     def test_dataset_env_var_allowed(self):
         cfg = ProjectConfig(
-            name="test", bq_project="proj",
+            name="test",
+            bq_project="proj",
             bq_dataset_bronze="${BRONZE_DS}",
         )
         assert cfg.bq_dataset_bronze == "${BRONZE_DS}"
@@ -275,7 +276,8 @@ class TestTargetBandValidation:
     def test_rejects_injection(self):
         with pytest.raises(ValidationError, match="Invalid SQL"):
             HardPositiveDef(
-                left="col", method="exact",
+                left="col",
+                method="exact",
                 target_band="BAND'; DROP TABLE--",
             )
 
@@ -588,11 +590,14 @@ class TestComparisonDecoratorInjection:
     payloads when called directly (not through _validated_call or
     get_comparison_safe). This tests the register() decorator wrapper."""
 
-    @pytest.mark.parametrize("name", sorted(
-        __import__(
-            "bq_entity_resolution.matching.comparisons", fromlist=["COMPARISON_FUNCTIONS"]
-        ).COMPARISON_FUNCTIONS.keys()
-    ))
+    @pytest.mark.parametrize(
+        "name",
+        sorted(
+            __import__(
+                "bq_entity_resolution.matching.comparisons", fromlist=["COMPARISON_FUNCTIONS"]
+            ).COMPARISON_FUNCTIONS.keys()
+        ),
+    )
     def test_rejects_left_injection(self, name):
         from bq_entity_resolution.matching.comparisons import COMPARISON_FUNCTIONS
 
@@ -600,11 +605,14 @@ class TestComparisonDecoratorInjection:
         with pytest.raises(ValueError, match="Invalid SQL"):
             fn(left="col; DROP TABLE", right="valid_col")
 
-    @pytest.mark.parametrize("name", sorted(
-        __import__(
-            "bq_entity_resolution.matching.comparisons", fromlist=["COMPARISON_FUNCTIONS"]
-        ).COMPARISON_FUNCTIONS.keys()
-    ))
+    @pytest.mark.parametrize(
+        "name",
+        sorted(
+            __import__(
+                "bq_entity_resolution.matching.comparisons", fromlist=["COMPARISON_FUNCTIONS"]
+            ).COMPARISON_FUNCTIONS.keys()
+        ),
+    )
     def test_rejects_right_injection(self, name):
         from bq_entity_resolution.matching.comparisons import COMPARISON_FUNCTIONS
 
@@ -612,11 +620,14 @@ class TestComparisonDecoratorInjection:
         with pytest.raises(ValueError, match="Invalid SQL"):
             fn(left="valid_col", right="col' OR '1'='1")
 
-    @pytest.mark.parametrize("name", sorted(
-        __import__(
-            "bq_entity_resolution.matching.comparisons", fromlist=["COMPARISON_FUNCTIONS"]
-        ).COMPARISON_FUNCTIONS.keys()
-    ))
+    @pytest.mark.parametrize(
+        "name",
+        sorted(
+            __import__(
+                "bq_entity_resolution.matching.comparisons", fromlist=["COMPARISON_FUNCTIONS"]
+            ).COMPARISON_FUNCTIONS.keys()
+        ),
+    )
     def test_rejects_dot_notation(self, name):
         from bq_entity_resolution.matching.comparisons import COMPARISON_FUNCTIONS
 
@@ -624,11 +635,14 @@ class TestComparisonDecoratorInjection:
         with pytest.raises(ValueError, match="Invalid SQL"):
             fn(left="table.column", right="valid_col")
 
-    @pytest.mark.parametrize("name", sorted(
-        __import__(
-            "bq_entity_resolution.matching.comparisons", fromlist=["COMPARISON_FUNCTIONS"]
-        ).COMPARISON_FUNCTIONS.keys()
-    ))
+    @pytest.mark.parametrize(
+        "name",
+        sorted(
+            __import__(
+                "bq_entity_resolution.matching.comparisons", fromlist=["COMPARISON_FUNCTIONS"]
+            ).COMPARISON_FUNCTIONS.keys()
+        ),
+    )
     def test_rejects_empty_string(self, name):
         from bq_entity_resolution.matching.comparisons import COMPARISON_FUNCTIONS
 
@@ -715,9 +729,7 @@ class TestExecutorExceptionRedaction:
         from bq_entity_resolution.pipeline.plan import StagePlan
 
         backend = MagicMock()
-        backend.execute.side_effect = Exception(
-            "Error at WHERE email = 'alice@example.com'"
-        )
+        backend.execute.side_effect = Exception("Error at WHERE email = 'alice@example.com'")
         executor = PipelineExecutor(backend=backend)
 
         expr = MagicMock()
@@ -747,9 +759,7 @@ class TestExecutorExceptionRedaction:
             captured["status"] = status
 
         backend = MagicMock()
-        backend.execute.side_effect = Exception(
-            "Error for email = 'bob@secret.com'"
-        )
+        backend.execute.side_effect = Exception("Error for email = 'bob@secret.com'")
         expr = MagicMock()
         expr.render.return_value = "SELECT 1"
 
@@ -785,17 +795,19 @@ class TestLockAcquisitionJitter:
         client = MagicMock()
         # MERGE succeeds but verify shows different holder (lock not acquired)
         client.execute.return_value = MagicMock()
-        client.execute_and_fetch.return_value = [
-            {"lock_holder": "other_pod", "fencing_token": 1}
-        ]
+        client.execute_and_fetch.return_value = [{"lock_holder": "other_pod", "fencing_token": 1}]
 
         lock = PipelineLock(
-            client, "p.d.locks",
-            retry_seconds=10, max_wait_seconds=1,  # Timeout quickly
+            client,
+            "p.d.locks",
+            retry_seconds=10,
+            max_wait_seconds=1,  # Timeout quickly
         )
 
-        with patch("bq_entity_resolution.pipeline.lock.time") as mock_time, \
-             patch("bq_entity_resolution.pipeline.lock.random") as mock_random:
+        with (
+            patch("bq_entity_resolution.pipeline.lock.time") as mock_time,
+            patch("bq_entity_resolution.pipeline.lock.random") as mock_random,
+        ):
             mock_time.monotonic.side_effect = [0.0, 0.0, 0.5, 2.0]
             mock_random.uniform.return_value = 3.0
 
@@ -910,7 +922,8 @@ class TestMandatoryFencing:
 
         with pytest.raises(ValueError, match="Partial fencing"):
             cm.mark_stage_complete(
-                "run_1", "stage_1",
+                "run_1",
+                "stage_1",
                 fencing_token=42,
             )
 
@@ -922,7 +935,8 @@ class TestMandatoryFencing:
 
         with pytest.raises(ValueError, match="Partial fencing"):
             cm.mark_stage_complete(
-                "run_1", "stage_1",
+                "run_1",
+                "stage_1",
                 lock_table="p.d.locks",
             )
 
@@ -934,7 +948,8 @@ class TestMandatoryFencing:
 
         with pytest.raises(ValueError, match="Partial fencing"):
             cm.mark_stage_complete(
-                "run_1", "stage_1",
+                "run_1",
+                "stage_1",
                 fencing_token=42,
                 lock_table="p.d.locks",
             )
@@ -945,7 +960,8 @@ class TestMandatoryFencing:
         client = MagicMock()
         cm = CheckpointManager(client, "p.d.checkpoints")
         cm.mark_stage_complete(
-            "run_1", "stage_1",
+            "run_1",
+            "stage_1",
             fencing_token=42,
             lock_table="p.d.locks",
             pipeline_name="my_pipeline",
@@ -973,23 +989,29 @@ class TestLazyDuckDBImport:
 
     def test_getattr_returns_duckdb_backend(self):
         import bq_entity_resolution
+
         cls = bq_entity_resolution.__getattr__("DuckDBBackend")
         from bq_entity_resolution.backends.duckdb import DuckDBBackend
+
         assert cls is DuckDBBackend
 
     def test_getattr_returns_bigquery_backend(self):
         import bq_entity_resolution
+
         cls = bq_entity_resolution.__getattr__("BigQueryBackend")
         from bq_entity_resolution.backends.bigquery import BigQueryBackend
+
         assert cls is BigQueryBackend
 
     def test_getattr_raises_for_unknown(self):
         import bq_entity_resolution
+
         with pytest.raises(AttributeError, match="no attribute"):
             bq_entity_resolution.__getattr__("NonExistentBackend")
 
     def test_duckdb_in_all(self):
         import bq_entity_resolution
+
         assert "DuckDBBackend" in bq_entity_resolution.__all__
 
 
@@ -998,6 +1020,7 @@ class TestBQMLModelNameValidation:
 
     def test_bqml_model_params_rejects_invalid_model(self):
         from bq_entity_resolution.sql.builders.bqml import BQMLModelParams
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             BQMLModelParams(
                 training_table="p.d.train",
@@ -1006,6 +1029,7 @@ class TestBQMLModelNameValidation:
 
     def test_bqml_model_params_accepts_valid(self):
         from bq_entity_resolution.sql.builders.bqml import BQMLModelParams
+
         params = BQMLModelParams(
             training_table="p.d.train",
             model_name="p.d.my_model",
@@ -1014,6 +1038,7 @@ class TestBQMLModelNameValidation:
 
     def test_bqml_predict_params_rejects_invalid_model(self):
         from bq_entity_resolution.sql.builders.bqml import BQMLPredictParams
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             BQMLPredictParams(
                 model_name="bad model name!",
@@ -1024,6 +1049,7 @@ class TestBQMLModelNameValidation:
 
     def test_bqml_predict_params_validates_columns(self):
         from bq_entity_resolution.sql.builders.bqml import BQMLPredictParams
+
         with pytest.raises(ValueError, match="predict feature column"):
             BQMLPredictParams(
                 model_name="p.d.model",
@@ -1035,6 +1061,7 @@ class TestBQMLModelNameValidation:
 
     def test_bqml_predict_params_validates_comparison_columns(self):
         from bq_entity_resolution.sql.builders.bqml import BQMLPredictParams
+
         with pytest.raises(ValueError, match="predict comparison column"):
             BQMLPredictParams(
                 model_name="p.d.model",
@@ -1046,11 +1073,13 @@ class TestBQMLModelNameValidation:
 
     def test_bqml_evaluate_params_rejects_invalid_model(self):
         from bq_entity_resolution.sql.builders.bqml import BQMLEvaluateParams
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             BQMLEvaluateParams(model_name="not valid!")
 
     def test_embeddings_params_rejects_invalid_model(self):
         from bq_entity_resolution.sql.builders.embeddings import EmbeddingsParams
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             EmbeddingsParams(
                 target_table="p.d.target",
@@ -1062,6 +1091,7 @@ class TestBQMLModelNameValidation:
 
     def test_lsh_params_validates_bucket_prefix(self):
         from bq_entity_resolution.sql.builders.embeddings import LSHParams
+
         with pytest.raises(ValueError, match="LSH bucket prefix"):
             LSHParams(
                 target_table="p.d.target",
@@ -1075,11 +1105,13 @@ class TestBQMLModelNameValidation:
 
     def test_feature_importance_rejects_invalid(self):
         from bq_entity_resolution.sql.builders.bqml import build_feature_importance_sql
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             build_feature_importance_sql("not a valid ref!")
 
     def test_model_weights_rejects_invalid(self):
         from bq_entity_resolution.sql.builders.bqml import build_model_weights_sql
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             build_model_weights_sql("not a valid ref!")
 
@@ -1089,51 +1121,61 @@ class TestBuilderDefenseInDepth:
 
     def test_blocking_path_rejects_injection_in_keys(self):
         from bq_entity_resolution.sql.builders.blocking import BlockingPath
+
         with pytest.raises(ValueError, match="blocking key"):
             BlockingPath(index=0, keys=["valid_key", "l.injected"])
 
     def test_blocking_path_rejects_injection_in_lsh_keys(self):
         from bq_entity_resolution.sql.builders.blocking import BlockingPath
+
         with pytest.raises(ValueError, match="LSH blocking key"):
             BlockingPath(index=0, lsh_keys=["'; DROP TABLE"])
 
     def test_blocking_path_accepts_valid(self):
         from bq_entity_resolution.sql.builders.blocking import BlockingPath
+
         bp = BlockingPath(index=0, keys=["email_hash", "zip_code"])
         assert bp.keys == ["email_hash", "zip_code"]
 
     def test_join_def_rejects_invalid_type(self):
         from bq_entity_resolution.sql.builders.staging import JoinDef
+
         with pytest.raises(ValueError, match="Invalid join type"):
             JoinDef(table="p.d.t", on="a = b", type="EVIL")
 
     def test_join_def_rejects_invalid_alias(self):
         from bq_entity_resolution.sql.builders.staging import JoinDef
+
         with pytest.raises(ValueError, match="join alias"):
             JoinDef(table="p.d.t", on="a = b", alias="'; DROP")
 
     def test_join_def_accepts_valid(self):
         from bq_entity_resolution.sql.builders.staging import JoinDef
+
         j = JoinDef(table="p.d.t", on="a = b", type="LEFT", alias="lookup")
         assert j.alias == "lookup"
 
     def test_partition_cursor_rejects_injection(self):
         from bq_entity_resolution.sql.builders.staging import PartitionCursor
+
         with pytest.raises(ValueError, match="partition cursor column"):
             PartitionCursor(column="a.b", value="x")
 
     def test_hash_cursor_rejects_injection(self):
         from bq_entity_resolution.sql.builders.staging import HashCursor
+
         with pytest.raises(ValueError, match="hash cursor column"):
             HashCursor(column="'; DROP TABLE")
 
     def test_hash_cursor_rejects_invalid_alias(self):
         from bq_entity_resolution.sql.builders.staging import HashCursor
+
         with pytest.raises(ValueError, match="hash cursor alias"):
             HashCursor(column="col", alias="bad alias!")
 
     def test_staging_params_validates_unique_key(self):
         from bq_entity_resolution.sql.builders.staging import StagingParams
+
         with pytest.raises(ValueError, match="staging unique key"):
             StagingParams(
                 target_table="p.d.target",
@@ -1145,6 +1187,7 @@ class TestBuilderDefenseInDepth:
 
     def test_staging_params_validates_columns(self):
         from bq_entity_resolution.sql.builders.staging import StagingParams
+
         with pytest.raises(ValueError, match="staging column"):
             StagingParams(
                 target_table="p.d.target",
@@ -1157,6 +1200,7 @@ class TestBuilderDefenseInDepth:
 
     def test_staging_params_validates_passthrough(self):
         from bq_entity_resolution.sql.builders.staging import StagingParams
+
         with pytest.raises(ValueError, match="staging passthrough column"):
             StagingParams(
                 target_table="p.d.target",
@@ -1169,21 +1213,25 @@ class TestBuilderDefenseInDepth:
 
     def test_feature_expr_rejects_injection(self):
         from bq_entity_resolution.sql.builders.features import FeatureExpr
+
         with pytest.raises(ValueError, match="feature expression name"):
             FeatureExpr(name="'; DROP TABLE", expression="1")
 
     def test_feature_expr_accepts_valid(self):
         from bq_entity_resolution.sql.builders.features import FeatureExpr
+
         fe = FeatureExpr(name="email_clean", expression="LOWER(email)")
         assert fe.name == "email_clean"
 
     def test_custom_join_validates_alias(self):
         from bq_entity_resolution.sql.builders.features import CustomJoin
+
         with pytest.raises(ValueError, match="custom join alias"):
             CustomJoin(table="p.d.t", alias="'; DROP", on="a = b")
 
     def test_gold_output_validates_scoring_columns(self):
         from bq_entity_resolution.sql.builders.gold_output import GoldOutputParams
+
         with pytest.raises(ValueError, match="gold output scoring column"):
             GoldOutputParams(
                 target_table="p.d.target",
@@ -1195,6 +1243,7 @@ class TestBuilderDefenseInDepth:
 
     def test_gold_output_validates_partition_column(self):
         from bq_entity_resolution.sql.builders.gold_output import GoldOutputParams
+
         with pytest.raises(ValueError, match="gold output partition column"):
             GoldOutputParams(
                 target_table="p.d.target",
@@ -1206,16 +1255,19 @@ class TestBuilderDefenseInDepth:
 
     def test_score_band_validates_name(self):
         from bq_entity_resolution.sql.builders.comparison.models import ScoreBand
+
         with pytest.raises(ValueError, match="score band name"):
             ScoreBand(name="'; DROP", min_score=0.5)
 
     def test_score_band_accepts_valid(self):
         from bq_entity_resolution.sql.builders.comparison.models import ScoreBand
+
         sb = ScoreBand(name="HIGH", min_score=0.8)
         assert sb.name == "HIGH"
 
     def test_hard_positive_validates_target_band(self):
         from bq_entity_resolution.sql.builders.comparison.models import HardPositive
+
         with pytest.raises(ValueError, match="hard positive target band"):
             HardPositive(
                 sql_condition="1=1",
@@ -1224,6 +1276,7 @@ class TestBuilderDefenseInDepth:
 
     def test_hard_positive_accepts_valid(self):
         from bq_entity_resolution.sql.builders.comparison.models import HardPositive
+
         hp = HardPositive(sql_condition="1=1", target_band="HIGH")
         assert hp.target_band == "HIGH"
 
@@ -1235,6 +1288,7 @@ class TestWatermarkBuilderValidation:
         from bq_entity_resolution.sql.builders.watermark import (
             build_create_watermark_table_sql,
         )
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             build_create_watermark_table_sql("not valid!")
 
@@ -1242,6 +1296,7 @@ class TestWatermarkBuilderValidation:
         from bq_entity_resolution.sql.builders.watermark import (
             build_read_watermark_sql,
         )
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             build_read_watermark_sql("not valid!", "source")
 
@@ -1249,17 +1304,21 @@ class TestWatermarkBuilderValidation:
         from bq_entity_resolution.sql.builders.watermark import (
             build_update_watermark_sql,
         )
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             build_update_watermark_sql(
-                "not valid!", "src",
+                "not valid!",
+                "src",
                 [{"column": "c", "value": "v", "type": "STRING"}],
-                "run1", "2025-01-01",
+                "run1",
+                "2025-01-01",
             )
 
     def test_create_checkpoint_rejects_invalid(self):
         from bq_entity_resolution.sql.builders.watermark import (
             build_create_checkpoint_table_sql,
         )
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             build_create_checkpoint_table_sql("not valid!")
 
@@ -1267,6 +1326,7 @@ class TestWatermarkBuilderValidation:
         from bq_entity_resolution.sql.builders.watermark import (
             build_fenced_watermark_update_sql,
         )
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             build_fenced_watermark_update_sql(
                 watermark_table="not valid!",
@@ -1283,6 +1343,7 @@ class TestWatermarkBuilderValidation:
         from bq_entity_resolution.sql.builders.watermark import (
             build_fenced_checkpoint_insert_sql,
         )
+
         with pytest.raises(ValueError, match="Invalid table reference"):
             build_fenced_checkpoint_insert_sql(
                 checkpoint_table="not valid!",

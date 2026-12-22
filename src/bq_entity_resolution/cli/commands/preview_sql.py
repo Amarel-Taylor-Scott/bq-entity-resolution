@@ -36,9 +36,7 @@ def preview_sql(config: str, defaults: str | None, tier: str, stage: str) -> Non
             click.echo(f"Tier '{tier}' not found. Available: {available}", err=True)
             sys.exit(1)
 
-        tier_index = next(
-            i for i, t in enumerate(cfg.matching_tiers) if t.name == tier
-        )
+        tier_index = next(i for i, t in enumerate(cfg.matching_tiers) if t.name == tier)
 
         if stage in ("all", "blocking"):
             blocking_stage = BlockingStage(tier_cfg, tier_index, cfg)

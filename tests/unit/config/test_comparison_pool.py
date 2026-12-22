@@ -21,30 +21,41 @@ def _minimal_config(**overrides) -> PipelineConfig:
     """Build a minimal PipelineConfig for pool tests."""
     defaults = dict(
         project=ProjectConfig(name="test", bq_project="proj"),
-        sources=[SourceConfig(
-            name="src",
-            table="proj.ds.src",
-            unique_key="id",
-            updated_at="updated_at",
-            columns=[ColumnMapping(name="email"), ColumnMapping(name="name")],
-        )],
+        sources=[
+            SourceConfig(
+                name="src",
+                table="proj.ds.src",
+                unique_key="id",
+                updated_at="updated_at",
+                columns=[ColumnMapping(name="email"), ColumnMapping(name="name")],
+            )
+        ],
         feature_engineering=FeatureEngineeringConfig(
-            blocking_keys=[BlockingKeyDef(
-                name="bk_email",
-                function="farm_fingerprint",
-                inputs=["email"],
-            )],
+            blocking_keys=[
+                BlockingKeyDef(
+                    name="bk_email",
+                    function="farm_fingerprint",
+                    inputs=["email"],
+                )
+            ],
         ),
-        matching_tiers=[MatchingTierConfig(
-            name="exact",
-            blocking=TierBlockingConfig(
-                paths=[BlockingPathDef(keys=["bk_email"])],
-            ),
-            comparisons=[ComparisonDef(
-                left="email", right="email", method="exact", weight=5.0,
-            )],
-            threshold=ThresholdConfig(method="sum", min_score=3.0),
-        )],
+        matching_tiers=[
+            MatchingTierConfig(
+                name="exact",
+                blocking=TierBlockingConfig(
+                    paths=[BlockingPathDef(keys=["bk_email"])],
+                ),
+                comparisons=[
+                    ComparisonDef(
+                        left="email",
+                        right="email",
+                        method="exact",
+                        weight=5.0,
+                    )
+                ],
+                threshold=ThresholdConfig(method="sum", min_score=3.0),
+            )
+        ],
     )
     defaults.update(overrides)
     return PipelineConfig(**defaults)
@@ -58,17 +69,22 @@ class TestComparisonPoolResolution:
         config = _minimal_config(
             comparison_pool={
                 "email_exact": ComparisonDef(
-                    left="email", right="email", method="exact", weight=5.0,
+                    left="email",
+                    right="email",
+                    method="exact",
+                    weight=5.0,
                 ),
             },
-            matching_tiers=[MatchingTierConfig(
-                name="exact",
-                blocking=TierBlockingConfig(
-                    paths=[BlockingPathDef(keys=["bk_email"])],
-                ),
-                comparisons=[ComparisonDef(ref="email_exact")],
-                threshold=ThresholdConfig(method="sum", min_score=3.0),
-            )],
+            matching_tiers=[
+                MatchingTierConfig(
+                    name="exact",
+                    blocking=TierBlockingConfig(
+                        paths=[BlockingPathDef(keys=["bk_email"])],
+                    ),
+                    comparisons=[ComparisonDef(ref="email_exact")],
+                    threshold=ThresholdConfig(method="sum", min_score=3.0),
+                )
+            ],
         )
         comp = config.matching_tiers[0].comparisons[0]
         assert comp.left == "email"
@@ -82,17 +98,22 @@ class TestComparisonPoolResolution:
         config = _minimal_config(
             comparison_pool={
                 "email_exact": ComparisonDef(
-                    left="email", right="email", method="exact", weight=5.0,
+                    left="email",
+                    right="email",
+                    method="exact",
+                    weight=5.0,
                 ),
             },
-            matching_tiers=[MatchingTierConfig(
-                name="fuzzy",
-                blocking=TierBlockingConfig(
-                    paths=[BlockingPathDef(keys=["bk_email"])],
-                ),
-                comparisons=[ComparisonDef(ref="email_exact", weight=2.0)],
-                threshold=ThresholdConfig(method="sum", min_score=1.0),
-            )],
+            matching_tiers=[
+                MatchingTierConfig(
+                    name="fuzzy",
+                    blocking=TierBlockingConfig(
+                        paths=[BlockingPathDef(keys=["bk_email"])],
+                    ),
+                    comparisons=[ComparisonDef(ref="email_exact", weight=2.0)],
+                    threshold=ThresholdConfig(method="sum", min_score=1.0),
+                )
+            ],
         )
         comp = config.matching_tiers[0].comparisons[0]
         assert comp.weight == 2.0  # overridden
@@ -103,14 +124,16 @@ class TestComparisonPoolResolution:
         with pytest.raises(ValueError, match="unknown.*comparison_pool ref.*ghost"):
             _minimal_config(
                 comparison_pool={},
-                matching_tiers=[MatchingTierConfig(
-                    name="exact",
-                    blocking=TierBlockingConfig(
-                        paths=[BlockingPathDef(keys=["bk_email"])],
-                    ),
-                    comparisons=[ComparisonDef(ref="ghost")],
-                    threshold=ThresholdConfig(method="sum", min_score=1.0),
-                )],
+                matching_tiers=[
+                    MatchingTierConfig(
+                        name="exact",
+                        blocking=TierBlockingConfig(
+                            paths=[BlockingPathDef(keys=["bk_email"])],
+                        ),
+                        comparisons=[ComparisonDef(ref="ghost")],
+                        threshold=ThresholdConfig(method="sum", min_score=1.0),
+                    )
+                ],
             )
 
     def test_inline_comparisons_still_work(self):
@@ -118,7 +141,10 @@ class TestComparisonPoolResolution:
         config = _minimal_config(
             comparison_pool={
                 "email_exact": ComparisonDef(
-                    left="email", right="email", method="exact", weight=5.0,
+                    left="email",
+                    right="email",
+                    method="exact",
+                    weight=5.0,
                 ),
             },
         )
@@ -131,23 +157,30 @@ class TestComparisonPoolResolution:
         config = _minimal_config(
             comparison_pool={
                 "email_exact": ComparisonDef(
-                    left="email", right="email", method="exact", weight=5.0,
+                    left="email",
+                    right="email",
+                    method="exact",
+                    weight=5.0,
                 ),
             },
-            matching_tiers=[MatchingTierConfig(
-                name="exact",
-                blocking=TierBlockingConfig(
-                    paths=[BlockingPathDef(keys=["bk_email"])],
-                ),
-                comparisons=[
-                    ComparisonDef(ref="email_exact"),
-                    ComparisonDef(
-                        left="name", right="name",
-                        method="jaro_winkler", weight=2.0,
+            matching_tiers=[
+                MatchingTierConfig(
+                    name="exact",
+                    blocking=TierBlockingConfig(
+                        paths=[BlockingPathDef(keys=["bk_email"])],
                     ),
-                ],
-                threshold=ThresholdConfig(method="sum", min_score=3.0),
-            )],
+                    comparisons=[
+                        ComparisonDef(ref="email_exact"),
+                        ComparisonDef(
+                            left="name",
+                            right="name",
+                            method="jaro_winkler",
+                            weight=2.0,
+                        ),
+                    ],
+                    threshold=ThresholdConfig(method="sum", min_score=3.0),
+                )
+            ],
         )
         comps = config.matching_tiers[0].comparisons
         assert len(comps) == 2
@@ -158,7 +191,10 @@ class TestComparisonPoolResolution:
         """Multiple tiers can reference the same pool entries with different weights."""
         pool = {
             "email_exact": ComparisonDef(
-                left="email", right="email", method="exact", weight=5.0,
+                left="email",
+                right="email",
+                method="exact",
+                weight=5.0,
             ),
         }
         config = _minimal_config(
@@ -193,18 +229,23 @@ class TestComparisonPoolResolution:
     def test_pool_entry_not_contaminated_by_override(self):
         """Pool entry is not mutated when a tier overrides a field."""
         pool_entry = ComparisonDef(
-            left="email", right="email", method="exact", weight=5.0,
+            left="email",
+            right="email",
+            method="exact",
+            weight=5.0,
         )
         config = _minimal_config(
             comparison_pool={"email_exact": pool_entry},
-            matching_tiers=[MatchingTierConfig(
-                name="exact",
-                blocking=TierBlockingConfig(
-                    paths=[BlockingPathDef(keys=["bk_email"])],
-                ),
-                comparisons=[ComparisonDef(ref="email_exact", weight=3.0)],
-                threshold=ThresholdConfig(method="sum", min_score=1.0),
-            )],
+            matching_tiers=[
+                MatchingTierConfig(
+                    name="exact",
+                    blocking=TierBlockingConfig(
+                        paths=[BlockingPathDef(keys=["bk_email"])],
+                    ),
+                    comparisons=[ComparisonDef(ref="email_exact", weight=3.0)],
+                    threshold=ThresholdConfig(method="sum", min_score=1.0),
+                )
+            ],
         )
         # Original pool entry unchanged
         assert pool_entry.weight == 5.0
@@ -216,7 +257,10 @@ class TestComparisonPoolResolution:
         config = _minimal_config(
             comparison_pool={
                 "email_exact": ComparisonDef(
-                    left="email", right="email", method="exact", weight=5.0,
+                    left="email",
+                    right="email",
+                    method="exact",
+                    weight=5.0,
                 ),
             },
         )

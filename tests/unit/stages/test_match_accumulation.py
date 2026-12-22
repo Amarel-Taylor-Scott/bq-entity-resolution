@@ -5,10 +5,10 @@ Validates that the stage produces correct SQL for:
 - Subsequent tiers (INSERT INTO with dedup)
 """
 
-
 from bq_entity_resolution.stages.match_accumulation import MatchAccumulationStage
 
 # -- Minimal config fixture --
+
 
 class _NS:
     def __init__(self, **kw):

@@ -25,6 +25,7 @@ from bq_entity_resolution.sql.utils import validate_identifier, validate_table_r
 @dataclass(frozen=True)
 class EMLevel:
     """A comparison level for EM estimation."""
+
     label: str
     sql_expr: str
     has_expr: bool = True
@@ -36,6 +37,7 @@ class EMLevel:
 @dataclass(frozen=True)
 class EMComparison:
     """A comparison definition for EM estimation."""
+
     name: str
     left: str
     right: str
@@ -48,6 +50,7 @@ class EMComparison:
 @dataclass(frozen=True)
 class EMParams:
     """Parameters for EM estimation SQL generation."""
+
     candidates_table: str
     source_table: str
     comparisons: list[EMComparison]
@@ -83,9 +86,7 @@ def build_em_estimation_sql(params: EMParams) -> SQLExpression:
     # Variable declarations
     lines.append("DECLARE iteration INT64 DEFAULT 0;")
     lines.append("DECLARE max_delta FLOAT64 DEFAULT 1.0;")
-    lines.append(
-        f"DECLARE match_prior FLOAT64 DEFAULT {params.initial_match_proportion};"
-    )
+    lines.append(f"DECLARE match_prior FLOAT64 DEFAULT {params.initial_match_proportion};")
     lines.append("DECLARE log_likelihood FLOAT64 DEFAULT 0.0;")
     lines.append("DECLARE prev_log_likelihood FLOAT64 DEFAULT -1e18;")
     lines.append("")
@@ -113,12 +114,8 @@ def build_em_estimation_sql(params: EMParams) -> SQLExpression:
     )
     lines.append(f"  LIMIT {params.sample_size}")
     lines.append(") c")
-    lines.append(
-        f"INNER JOIN `{params.source_table}` l ON c.{LEFT_ENTITY_UID} = l.{ENTITY_UID}"
-    )
-    lines.append(
-        f"INNER JOIN `{params.source_table}` r ON c.{RIGHT_ENTITY_UID} = r.{ENTITY_UID};"
-    )
+    lines.append(f"INNER JOIN `{params.source_table}` l ON c.{LEFT_ENTITY_UID} = l.{ENTITY_UID}")
+    lines.append(f"INNER JOIN `{params.source_table}` r ON c.{RIGHT_ENTITY_UID} = r.{ENTITY_UID};")
     lines.append("")
 
     # Step 2: Initialize parameter table
@@ -130,9 +127,7 @@ def build_em_estimation_sql(params: EMParams) -> SQLExpression:
     lines.append(");")
     lines.append("")
 
-    lines.append(
-        "INSERT INTO _em_params (comparison_name, level_label, m_prob, u_prob) VALUES"
-    )
+    lines.append("INSERT INTO _em_params (comparison_name, level_label, m_prob, u_prob) VALUES")
 
     init_values: list[str] = []
     for comp_name, level_label in all_levels:
@@ -163,12 +158,8 @@ def build_em_estimation_sql(params: EMParams) -> SQLExpression:
         alias = f"mp_{col}"
         lines.append("      + CASE")
         lines.append(f"          WHEN p.{col} = 1.0")
-        lines.append(
-            f"          THEN LN(GREATEST({alias}.m_prob, 0.001))"
-        )
-        lines.append(
-            f"          ELSE LN(GREATEST(1.0 - {alias}.m_prob, 0.001))"
-        )
+        lines.append(f"          THEN LN(GREATEST({alias}.m_prob, 0.001))")
+        lines.append(f"          ELSE LN(GREATEST(1.0 - {alias}.m_prob, 0.001))")
         lines.append("        END")
 
     lines.append("    ) AS log_match,")
@@ -181,12 +172,8 @@ def build_em_estimation_sql(params: EMParams) -> SQLExpression:
         alias = f"mp_{col}"
         lines.append("      + CASE")
         lines.append(f"          WHEN p.{col} = 1.0")
-        lines.append(
-            f"          THEN LN(GREATEST({alias}.u_prob, 0.001))"
-        )
-        lines.append(
-            f"          ELSE LN(GREATEST(1.0 - {alias}.u_prob, 0.001))"
-        )
+        lines.append(f"          THEN LN(GREATEST({alias}.u_prob, 0.001))")
+        lines.append(f"          ELSE LN(GREATEST(1.0 - {alias}.u_prob, 0.001))")
         lines.append("        END")
 
     lines.append("    ) AS log_nonmatch")
@@ -198,10 +185,7 @@ def build_em_estimation_sql(params: EMParams) -> SQLExpression:
         alias = f"mp_{col}"
         lines.append("  CROSS JOIN (")
         lines.append("    SELECT m_prob, u_prob FROM _em_params")
-        lines.append(
-            f"    WHERE comparison_name = '{comp_name}' "
-            f"AND level_label = '{level_label}'"
-        )
+        lines.append(f"    WHERE comparison_name = '{comp_name}' AND level_label = '{level_label}'")
         lines.append(f"  ) {alias}")
 
     lines.append(";")
@@ -254,23 +238,19 @@ def build_em_estimation_sql(params: EMParams) -> SQLExpression:
         m_step_parts.append("    )) AS u_prob")
         m_step_parts.append("  FROM _em_pairs")
 
-    lines.append("\n  UNION ALL\n".join(
-        "\n".join(chunk)
-        for chunk in [
-            m_step_parts[i:i + 14]
-            for i in range(0, len(m_step_parts), 14)
-        ]
-    ))
+    lines.append(
+        "\n  UNION ALL\n".join(
+            "\n".join(chunk)
+            for chunk in [m_step_parts[i : i + 14] for i in range(0, len(m_step_parts), 14)]
+        )
+    )
 
     lines.append(";")
     lines.append("")
 
     # Check convergence
     lines.append("  SET max_delta = (")
-    lines.append(
-        "    SELECT COALESCE(MAX(ABS(n.m_prob - o.m_prob) "
-        "+ ABS(n.u_prob - o.u_prob)), 0)"
-    )
+    lines.append("    SELECT COALESCE(MAX(ABS(n.m_prob - o.m_prob) + ABS(n.u_prob - o.u_prob)), 0)")
     lines.append("    FROM _em_params_new n")
     lines.append("    JOIN _em_params o USING (comparison_name, level_label)")
     lines.append("  );")
@@ -283,21 +263,15 @@ def build_em_estimation_sql(params: EMParams) -> SQLExpression:
 
     # Update match prior
     lines.append("  SET match_prior = (")
-    lines.append(
-        "    SELECT GREATEST(0.001, LEAST(0.999, AVG(match_weight))) "
-        "FROM _em_pairs"
-    )
+    lines.append("    SELECT GREATEST(0.001, LEAST(0.999, AVG(match_weight))) FROM _em_pairs")
     lines.append("  );")
     lines.append("")
 
     # Convergence check
     lines.append(f"  IF iteration >= {params.max_iterations}")
+    lines.append(f"     OR max_delta < {params.convergence_threshold}")
     lines.append(
-        f"     OR max_delta < {params.convergence_threshold}"
-    )
-    lines.append(
-        f"     OR ABS(log_likelihood - prev_log_likelihood) "
-        f"< {params.convergence_threshold} THEN"
+        f"     OR ABS(log_likelihood - prev_log_likelihood) < {params.convergence_threshold} THEN"
     )
     lines.append("    LEAVE;")
     lines.append("  END IF;")
@@ -321,6 +295,7 @@ def build_em_estimation_sql(params: EMParams) -> SQLExpression:
 @dataclass(frozen=True)
 class LabelEstimationParams:
     """Parameters for estimating m/u from labeled pairs."""
+
     labeled_pairs_table: str
     source_table: str
     # [{name, left, right, levels: [{label, sql_expr, has_expr}]}]
@@ -361,17 +336,13 @@ def build_estimate_from_labels_sql(
                 "  ) AS u_probability,",
                 "  SAFE_DIVIDE(COUNTIF(lp.is_match), COUNT(*)) AS match_rate",
                 f"FROM `{params.labeled_pairs_table}` lp",
-                f"INNER JOIN `{params.source_table}` l "
-                f"ON lp.{LEFT_ENTITY_UID} = l.{ENTITY_UID}",
-                f"INNER JOIN `{params.source_table}` r "
-                f"ON lp.{RIGHT_ENTITY_UID} = r.{ENTITY_UID}",
+                f"INNER JOIN `{params.source_table}` l ON lp.{LEFT_ENTITY_UID} = l.{ENTITY_UID}",
+                f"INNER JOIN `{params.source_table}` r ON lp.{RIGHT_ENTITY_UID} = r.{ENTITY_UID}",
             ]
             parts.append("\n".join(part_lines))
 
     if not parts:
-        return SQLExpression.from_raw(
-            "SELECT CAST(NULL AS STRING) AS comparison_name WHERE FALSE"
-        )
+        return SQLExpression.from_raw("SELECT CAST(NULL AS STRING) AS comparison_name WHERE FALSE")
 
     return SQLExpression.from_raw("\nUNION ALL\n".join(parts))
 

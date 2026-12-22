@@ -1,4 +1,5 @@
 """Tests for entity type templates, registry, and schema.org aliases."""
+
 from __future__ import annotations
 
 import pytest
@@ -27,11 +28,25 @@ class TestRegistry:
 
     def test_builtin_types(self):
         expected = {
-            "Thing", "Person", "Organization", "PostalAddress",
-            "InsuredEntity", "FinancialAccount", "Patient",
-            "Subscriber", "ServiceLocation", "Carrier", "Property",
-            "Vehicle", "Device", "Merchant", "Student", "Guest",
-            "Claimant", "Vendor", "DigitalIdentity",
+            "Thing",
+            "Person",
+            "Organization",
+            "PostalAddress",
+            "InsuredEntity",
+            "FinancialAccount",
+            "Patient",
+            "Subscriber",
+            "ServiceLocation",
+            "Carrier",
+            "Property",
+            "Vehicle",
+            "Device",
+            "Merchant",
+            "Student",
+            "Guest",
+            "Claimant",
+            "Vendor",
+            "DigitalIdentity",
         }
         assert expected <= set(ENTITY_TYPE_TEMPLATES.keys())
 
@@ -131,9 +146,14 @@ class TestOrganizationTemplate:
 class TestPostalAddressTemplate:
     def test_has_address_roles(self):
         t = get_entity_type("PostalAddress")
-        assert t.valid_roles == frozenset({
-            "address_line_1", "city", "state", "zip_code",
-        })
+        assert t.valid_roles == frozenset(
+            {
+                "address_line_1",
+                "city",
+                "state",
+                "zip_code",
+            }
+        )
 
     def test_no_parent(self):
         t = get_entity_type("PostalAddress")
@@ -365,9 +385,18 @@ class TestNewEntityTypes:
     # -- Registration checks -------------------------------------------------
 
     _NEW_TYPES = [
-        "Subscriber", "ServiceLocation", "Carrier", "Property",
-        "Vehicle", "Device", "Merchant", "Student", "Guest",
-        "Claimant", "Vendor", "DigitalIdentity",
+        "Subscriber",
+        "ServiceLocation",
+        "Carrier",
+        "Property",
+        "Vehicle",
+        "Device",
+        "Merchant",
+        "Student",
+        "Guest",
+        "Claimant",
+        "Vendor",
+        "DigitalIdentity",
     ]
 
     def test_all_new_types_registered(self):

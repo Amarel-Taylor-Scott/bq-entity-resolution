@@ -21,9 +21,7 @@ def test_geo_within_km_generates_st_distance():
 
 def test_geo_within_km_null_checks():
     """geo_within_km includes null checks for all four columns."""
-    result = COMPARISON_FUNCTIONS["geo_within_km"](
-        "lat", "lat", left_lon="lon", right_lon="lon"
-    )
+    result = COMPARISON_FUNCTIONS["geo_within_km"]("lat", "lat", left_lon="lon", right_lon="lon")
     assert "l.lat IS NOT NULL" in result
     assert "r.lat IS NOT NULL" in result
     assert "l.lon IS NOT NULL" in result

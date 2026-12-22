@@ -135,11 +135,14 @@ from bq_entity_resolution.watermark.manager import WatermarkManager
 def __getattr__(name: str) -> Any:
     if name == "BigQueryBackend":
         from bq_entity_resolution.backends.bigquery import BigQueryBackend
+
         return BigQueryBackend
     if name == "DuckDBBackend":
         from bq_entity_resolution.backends.duckdb import DuckDBBackend
+
         return DuckDBBackend
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     "__version__",

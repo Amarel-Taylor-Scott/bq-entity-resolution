@@ -40,9 +40,7 @@ def coalesce_func(inputs: list[str], **_: Any) -> str:
 @register("concat")
 def concat_func(inputs: list[str], separator: str = " ", **_: Any) -> str:
     """Concatenate columns with separator."""
-    parts = f", '{separator}', ".join(
-        f"COALESCE(CAST({c} AS STRING), '')" for c in inputs
-    )
+    parts = f", '{separator}', ".join(f"COALESCE(CAST({c} AS STRING), '')" for c in inputs)
     return f"CONCAT({parts})"
 
 

@@ -1,6 +1,5 @@
 """Tests for the pipeline validator."""
 
-
 from bq_entity_resolution.pipeline.dag import StageDAG
 from bq_entity_resolution.pipeline.validator import (
     ContractViolation,
@@ -80,14 +79,8 @@ class TestValidateDagContracts:
         """Root stage inputs are treated as external (no violation)."""
         root = DummyStage(
             "root",
-            inputs={
-                "source": TableRef(
-                    name="raw", fq_name="proj.raw.customers"
-                )
-            },
-            outputs={
-                "out": TableRef(name="staged", fq_name="p.d.staged")
-            },
+            inputs={"source": TableRef(name="raw", fq_name="proj.raw.customers")},
+            outputs={"out": TableRef(name="staged", fq_name="p.d.staged")},
         )
         dag = StageDAG.from_stages([root])
         violations = validate_dag_contracts(dag)
@@ -102,9 +95,7 @@ class TestValidateDagContracts:
             inputs={"in": TableRef(name="ext", fq_name="p.d.external")},
         )
         dag = StageDAG.from_stages([a, b], explicit_edges={"b": ["a"]})
-        violations = validate_dag_contracts(
-            dag, external_tables={"p.d.external"}
-        )
+        violations = validate_dag_contracts(dag, external_tables={"p.d.external"})
         errors = [v for v in violations if v.severity == "error"]
         assert errors == []
 
@@ -141,9 +132,7 @@ class TestValidateDagContracts:
 
 class TestContractViolation:
     def test_creation(self):
-        v = ContractViolation(
-            stage_name="test", message="broken", severity="error"
-        )
+        v = ContractViolation(stage_name="test", message="broken", severity="error")
         assert v.stage_name == "test"
         assert v.message == "broken"
         assert v.severity == "error"

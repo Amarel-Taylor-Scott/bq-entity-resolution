@@ -64,11 +64,10 @@ def exact_diacritics_insensitive(left: str, right: str, **_: Any) -> str:
     COST: 5 -- Unicode normalization + regex per pair.
     Pre-compute remove_diacritics() as a feature for better performance.
     """
+
     def _strip(col: str) -> str:
-        return (
-            f"REGEXP_REPLACE(NORMALIZE({col}, NFD), "
-            f"r'\\\\p{{M}}', '')"
-        )
+        return f"REGEXP_REPLACE(NORMALIZE({col}, NFD), r'\\\\p{{M}}', '')"
+
     return (
         f"(UPPER({_strip(f'l.{left}')}) = UPPER({_strip(f'r.{right}')}) "
         f"AND l.{left} IS NOT NULL AND r.{right} IS NOT NULL)"
@@ -101,9 +100,7 @@ def levenshtein(left: str, right: str, max_distance: int = 2, **_: Any) -> str:
 
 
 @register("levenshtein_normalized")
-def levenshtein_normalized(
-    left: str, right: str, threshold: float = 0.8, **_: Any
-) -> str:
+def levenshtein_normalized(left: str, right: str, threshold: float = 0.8, **_: Any) -> str:
     """Normalized edit distance similarity >= threshold."""
     return (
         f"(1.0 - SAFE_DIVIDE("
@@ -127,9 +124,7 @@ def levenshtein_score(left: str, right: str, **_: Any) -> str:
 
 
 @register("levenshtein_length_aware")
-def levenshtein_length_aware(
-    left: str, right: str, threshold: float = 0.8, **_: Any
-) -> str:
+def levenshtein_length_aware(left: str, right: str, threshold: float = 0.8, **_: Any) -> str:
     """Length-aware normalized edit distance similarity >= threshold.
 
     Unlike ``levenshtein_normalized`` which divides by GREATEST(len_l, len_r),
@@ -241,9 +236,7 @@ def jaro_winkler(
 
 
 @register("jaro_winkler_score")
-def jaro_winkler_score(
-    left: str, right: str, udf_dataset: str = "", **_: Any
-) -> str:
+def jaro_winkler_score(left: str, right: str, udf_dataset: str = "", **_: Any) -> str:
     """Jaro-Winkler similarity score (BigQuery JS UDF)."""
     ds = udf_dataset or _UDF_DATASET_PLACEHOLDER
     return (
@@ -287,9 +280,7 @@ def soundex_match(left: str, right: str, **_: Any) -> str:
 
 
 @register("metaphone_match")
-def metaphone_match(
-    left: str, right: str, udf_dataset: str = "", **_: Any
-) -> str:
+def metaphone_match(left: str, right: str, udf_dataset: str = "", **_: Any) -> str:
     """Metaphone codes match (BigQuery JS UDF).
 
     Requires a ``metaphone(STRING) -> STRING`` UDF in udf_dataset.
@@ -305,9 +296,7 @@ def metaphone_match(
 
 
 @register("double_metaphone_match")
-def double_metaphone_match(
-    left: str, right: str, udf_dataset: str = "", **_: Any
-) -> str:
+def double_metaphone_match(left: str, right: str, udf_dataset: str = "", **_: Any) -> str:
     """Double Metaphone match: primary or alternate codes overlap.
 
     Requires ``double_metaphone_primary(STRING) -> STRING`` and
@@ -342,10 +331,7 @@ def contains(left: str, right: str, **_: Any) -> str:
 @register("starts_with")
 def starts_with(left: str, right: str, **_: Any) -> str:
     """Left value starts with right value."""
-    return (
-        f"(STARTS_WITH(l.{left}, r.{right}) "
-        f"AND l.{left} IS NOT NULL AND r.{right} IS NOT NULL)"
-    )
+    return f"(STARTS_WITH(l.{left}, r.{right}) AND l.{left} IS NOT NULL AND r.{right} IS NOT NULL)"
 
 
 @register("abbreviation_match")

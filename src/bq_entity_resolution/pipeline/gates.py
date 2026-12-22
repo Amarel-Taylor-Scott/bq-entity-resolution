@@ -83,10 +83,7 @@ class OutputNotEmptyGate(DataQualityGate):
                 if count == 0:
                     return GateResult(
                         passed=False,
-                        message=(
-                            f"Output '{key}' ({ref.fq_name}) is empty "
-                            f"(0 rows)"
-                        ),
+                        message=(f"Output '{key}' ({ref.fq_name}) is empty (0 rows)"),
                         severity=self._severity,
                     )
             except Exception as exc:
@@ -99,14 +96,13 @@ class OutputNotEmptyGate(DataQualityGate):
                     raise
                 logger.warning(
                     "Gate check failed for output '%s' (%s): %s",
-                    key, ref.fq_name, exc,
+                    key,
+                    ref.fq_name,
+                    exc,
                 )
                 return GateResult(
                     passed=False,
-                    message=(
-                        f"Output '{key}' ({ref.fq_name}) does not exist "
-                        f"or cannot be queried"
-                    ),
+                    message=(f"Output '{key}' ({ref.fq_name}) does not exist or cannot be queried"),
                     severity=self._severity,
                 )
 
@@ -138,9 +134,7 @@ class ClusterSizeGate(DataQualityGate):
     ) -> GateResult:
         cluster_ref = outputs.get("clusters")
         if not cluster_ref or not cluster_ref.fq_name:
-            return GateResult(
-                passed=True, message="No cluster table to check"
-            )
+            return GateResult(passed=True, message="No cluster table to check")
 
         try:
             rows = backend.execute_and_fetch(
@@ -152,14 +146,11 @@ class ClusterSizeGate(DataQualityGate):
             )
             if rows and rows[0].get("max_size", 0) > self._max_cluster_size:
                 max_size = rows[0]["max_size"]
-                severity = (
-                    "error" if self._abort_on_explosion else "warning"
-                )
+                severity = "error" if self._abort_on_explosion else "warning"
                 return GateResult(
                     passed=False,
                     message=(
-                        f"Max cluster size {max_size} exceeds threshold "
-                        f"{self._max_cluster_size}"
+                        f"Max cluster size {max_size} exceeds threshold {self._max_cluster_size}"
                     ),
                     severity=severity,
                 )
@@ -174,9 +165,7 @@ class ClusterSizeGate(DataQualityGate):
                 severity="warning",
             )
 
-        return GateResult(
-            passed=True, message="Cluster sizes within limits"
-        )
+        return GateResult(passed=True, message="Cluster sizes within limits")
 
 
 class DataQualityScoreGate(DataQualityGate):
@@ -210,10 +199,7 @@ class DataQualityScoreGate(DataQualityGate):
         # query the placeholder_detection_log and blocking metrics tables.
         return GateResult(
             passed=True,
-            message=(
-                f"Data quality score gate active (min={self._min_score},"
-                f" stage={stage_name})"
-            ),
+            message=(f"Data quality score gate active (min={self._min_score}, stage={stage_name})"),
         )
 
 
@@ -226,28 +212,25 @@ def default_gates(config: PipelineConfig | None = None) -> list[DataQualityGate]
     - Cluster explosion detection (if configured)
     """
     gates: list[DataQualityGate] = [
-        OutputNotEmptyGate(
-            "blocking_", severity="error", output_key="candidates"
-        ),
+        OutputNotEmptyGate("blocking_", severity="error", output_key="candidates"),
         OutputNotEmptyGate("matching_", severity="warning"),
     ]
 
     if config:
         cq = getattr(config.monitoring, "cluster_quality", None)
         if cq and getattr(cq, "enabled", False):
-            gates.append(ClusterSizeGate(
-                max_cluster_size=getattr(
-                    cq, "alert_max_cluster_size", 100
-                ),
-                abort_on_explosion=getattr(
-                    cq, "abort_on_explosion", False
-                ),
-            ))
+            gates.append(
+                ClusterSizeGate(
+                    max_cluster_size=getattr(cq, "alert_max_cluster_size", 100),
+                    abort_on_explosion=getattr(cq, "abort_on_explosion", False),
+                )
+            )
 
         # Data quality score gate
         min_dq = getattr(
             getattr(config, "monitoring", None),
-            "min_data_quality_score", 0,
+            "min_data_quality_score",
+            0,
         )
         if min_dq and min_dq > 0:
             gates.append(DataQualityScoreGate(min_score=min_dq))

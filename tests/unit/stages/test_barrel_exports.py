@@ -42,9 +42,7 @@ class TestBarrelExports:
         """__all__ includes all expected stage class names."""
         all_names = set(stages_module.__all__)
         for name in EXPECTED_STAGES:
-            assert name in all_names, (
-                f"Stage '{name}' is missing from stages.__all__"
-            )
+            assert name in all_names, f"Stage '{name}' is missing from stages.__all__"
 
     def test_no_extra_unexpected_exports(self):
         """__all__ only contains expected exports (no typos or removed items)."""

@@ -98,12 +98,14 @@ class BlockingStage(Stage):
         lsh_table = None
         if any(p.lsh_keys for p in paths):
             from bq_entity_resolution.naming import lsh_buckets_table
+
             lsh_table = lsh_buckets_table(self._config)
 
         # Determine canonical table for cross-batch
         canonical_table = None
         if blocking.cross_batch:
             from bq_entity_resolution.naming import canonical_index_table
+
             canonical_table = canonical_index_table(self._config)
 
         params = BlockingParams(
@@ -126,8 +128,7 @@ class BlockingStage(Stage):
             limit_desc = f" (limit={p.candidate_limit})" if p.candidate_limit else ""
             path_details.append(f"path[{p.index}]: [{keys_desc}]{lsh_desc}{limit_desc}")
         logger.info(
-            "Blocking summary for tier '%s': %d path(s), cross_batch=%s, "
-            "excluded_pairs=%s. %s",
+            "Blocking summary for tier '%s': %d path(s), cross_batch=%s, excluded_pairs=%s. %s",
             tier.name,
             len(paths),
             blocking.cross_batch,
@@ -140,7 +141,5 @@ class BlockingStage(Stage):
     def validate(self) -> list[str]:
         errors = []
         if not self._tier.blocking.paths:
-            errors.append(
-                f"Tier '{self._tier.name}' has no blocking paths defined"
-            )
+            errors.append(f"Tier '{self._tier.name}' has no blocking paths defined")
         return errors

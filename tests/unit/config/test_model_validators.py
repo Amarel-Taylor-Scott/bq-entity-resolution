@@ -23,6 +23,7 @@ from bq_entity_resolution.config.schema import (
 # HardNegativeDef right-column normalization
 # ---------------------------------------------------------------------------
 
+
 class TestHardNegativeDefNormalization:
     """HardNegativeDef._normalize_right: right=None -> right=left."""
 
@@ -57,6 +58,7 @@ class TestHardNegativeDefNormalization:
 # HardPositiveDef right-column normalization
 # ---------------------------------------------------------------------------
 
+
 class TestHardPositiveDefNormalization:
     """HardPositiveDef._normalize_right: right=None -> right=left."""
 
@@ -90,6 +92,7 @@ class TestHardPositiveDefNormalization:
 # SoftSignalDef right-column normalization
 # ---------------------------------------------------------------------------
 
+
 class TestSoftSignalDefNormalization:
     """SoftSignalDef._normalize_right: right=None -> right=left."""
 
@@ -114,15 +117,14 @@ class TestSoftSignalDefNormalization:
         assert ss.bonus == 2.5
 
     def test_entity_type_condition(self):
-        ss = SoftSignalDef(
-            left="col", method="exact", entity_type_condition="personal"
-        )
+        ss = SoftSignalDef(left="col", method="exact", entity_type_condition="personal")
         assert ss.entity_type_condition == "personal"
 
 
 # ---------------------------------------------------------------------------
 # ScaleConfig clustering column limit
 # ---------------------------------------------------------------------------
+
 
 class TestScaleConfigValidation:
     """ScaleConfig rejects >4 clustering columns per BigQuery limit."""
@@ -164,6 +166,7 @@ class TestScaleConfigValidation:
 # IncrementalConfig cursor_columns
 # ---------------------------------------------------------------------------
 
+
 class TestIncrementalConfigValidation:
     """IncrementalConfig rejects empty cursor_columns."""
 
@@ -202,6 +205,7 @@ class TestIncrementalConfigValidation:
 # ---------------------------------------------------------------------------
 # SourceConfig batch_size
 # ---------------------------------------------------------------------------
+
 
 class TestSourceConfigBatchSize:
     """SourceConfig rejects batch_size < 1."""

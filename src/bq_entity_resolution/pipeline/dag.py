@@ -81,11 +81,7 @@ class StageDAG:
 
     def get_dependents(self, name: str) -> list[str]:
         """Get stages that depend on the given stage."""
-        return [
-            n.stage.name
-            for n in self._nodes.values()
-            if name in n.dependencies
-        ]
+        return [n.stage.name for n in self._nodes.values() if name in n.dependencies]
 
     @classmethod
     def from_stages(
@@ -122,23 +118,20 @@ class StageDAG:
             for dep_name in explicit_edges.get(stage.name, []):
                 deps.add(dep_name)
 
-            nodes.append(StageNode(
-                stage=stage,
-                dependencies=tuple(sorted(deps)),
-            ))
+            nodes.append(
+                StageNode(
+                    stage=stage,
+                    dependencies=tuple(sorted(deps)),
+                )
+            )
 
         return cls(nodes)
 
     def _topological_sort(self) -> list[str]:
         """Kahn's algorithm for topological ordering."""
-        in_degree = {
-            name: len(node.dependencies)
-            for name, node in self._nodes.items()
-        }
+        in_degree = {name: len(node.dependencies) for name, node in self._nodes.items()}
 
-        queue = sorted(
-            name for name, deg in in_degree.items() if deg == 0
-        )
+        queue = sorted(name for name, deg in in_degree.items() if deg == 0)
         order: list[str] = []
 
         while queue:
@@ -153,9 +146,7 @@ class StageDAG:
 
         if len(order) != len(self._nodes):
             remaining = sorted(set(self._nodes) - set(order))
-            raise ValueError(
-                f"Cycle detected in stage DAG involving: {remaining}"
-            )
+            raise ValueError(f"Cycle detected in stage DAG involving: {remaining}")
 
         return order
 
@@ -284,8 +275,7 @@ def build_pipeline_dag(
                 del explicit_edges[name]
             else:
                 explicit_edges[name] = [
-                    dep for dep in explicit_edges[name]
-                    if dep not in exclude_stages
+                    dep for dep in explicit_edges[name] if dep not in exclude_stages
                 ]
 
     return StageDAG.from_stages(stages, explicit_edges)

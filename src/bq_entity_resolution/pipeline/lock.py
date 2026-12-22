@@ -95,10 +95,7 @@ class PipelineLock:
         )
         self._client.execute(ddl, job_label="ensure_lock_table")
         # Migrate existing tables that lack fencing_token column
-        alter_sql = (
-            f"ALTER TABLE `{self._lock_table}` "
-            f"ADD COLUMN IF NOT EXISTS fencing_token INT64"
-        )
+        alter_sql = f"ALTER TABLE `{self._lock_table}` ADD COLUMN IF NOT EXISTS fencing_token INT64"
         try:
             self._client.execute(alter_sql, job_label="migrate_lock_table")
         except Exception as exc:
@@ -113,7 +110,8 @@ class PipelineLock:
             else:
                 logger.warning(
                     "Unexpected error during lock table migration: %s",
-                    exc, exc_info=True,
+                    exc,
+                    exc_info=True,
                 )
 
     def acquire(self, pipeline_name: str) -> bool:
@@ -167,7 +165,8 @@ class PipelineLock:
             except Exception:
                 logger.warning(
                     "Lock MERGE failed for '%s'; will verify ownership",
-                    pipeline_name, exc_info=True,
+                    pipeline_name,
+                    exc_info=True,
                 )
 
             # Verify we hold the lock (read-after-write consistency)
@@ -177,9 +176,7 @@ class PipelineLock:
                 f"WHERE pipeline_name = '{safe_name}' "
                 f"LIMIT 1"
             )
-            rows = self._client.execute_and_fetch(
-                verify_sql, job_label="verify_lock"
-            )
+            rows = self._client.execute_and_fetch(verify_sql, job_label="verify_lock")
 
             if rows and rows[0]["lock_holder"] == self._holder_id:
                 self._fencing_token = rows[0].get("fencing_token")
@@ -224,9 +221,9 @@ class PipelineLock:
             self._fencing_token = None
         except Exception:
             logger.warning(
-                "Failed to release lock for '%s'. "
-                "Fencing token preserved for potential retry.",
-                pipeline_name, exc_info=True,
+                "Failed to release lock for '%s'. Fencing token preserved for potential retry.",
+                pipeline_name,
+                exc_info=True,
             )
 
     def refresh(self, pipeline_name: str) -> None:
@@ -239,10 +236,7 @@ class PipelineLock:
         ttl = self._ttl_minutes
         safe_name = validate_safe_value(pipeline_name, "pipeline_name")
         safe_holder = validate_safe_value(self._holder_id, "holder_id")
-        where_parts = (
-            f"WHERE pipeline_name = '{safe_name}' "
-            f"AND lock_holder = '{safe_holder}'"
-        )
+        where_parts = f"WHERE pipeline_name = '{safe_name}' AND lock_holder = '{safe_holder}'"
         if self._fencing_token is not None:
             where_parts += f" AND fencing_token = {self._fencing_token}"
 
@@ -282,9 +276,7 @@ class PipelineLock:
             f"LIMIT 1"
         )
         try:
-            rows = self._client.execute_and_fetch(
-                check_sql, job_label="verify_lock"
-            )
+            rows = self._client.execute_and_fetch(check_sql, job_label="verify_lock")
             return bool(rows)
         except Exception:
             logger.warning("Failed to verify lock", exc_info=True)

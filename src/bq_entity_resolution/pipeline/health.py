@@ -67,12 +67,12 @@ class HealthProbe:
             if self._consecutive_failures >= 5:
                 logger.error(
                     "Failed to write health probe to %s (%d consecutive failures)",
-                    self._path, self._consecutive_failures, exc_info=True,
+                    self._path,
+                    self._consecutive_failures,
+                    exc_info=True,
                 )
             else:
-                logger.warning(
-                    "Failed to write health probe to %s", self._path, exc_info=True
-                )
+                logger.warning("Failed to write health probe to %s", self._path, exc_info=True)
 
     def mark_unhealthy(self) -> None:
         """Remove the health file to signal unhealthy status."""

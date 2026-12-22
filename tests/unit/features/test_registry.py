@@ -1,6 +1,5 @@
 """Tests for feature function registry."""
 
-
 from bq_entity_resolution.features.registry import FEATURE_FUNCTIONS
 
 
@@ -104,22 +103,45 @@ def test_phone_last_four():
 def test_all_functions_registered():
     """Ensure we have a good set of built-in functions."""
     expected = {
-        "name_clean", "soundex", "first_letter", "char_length",
-        "extract_salutation", "phone_standardize", "email_domain",
-        "farm_fingerprint", "farm_fingerprint_concat", "left",
-        "right", "upper_trim", "address_standardize", "identity",
-        "concat", "coalesce", "nullif_empty",
+        "name_clean",
+        "soundex",
+        "first_letter",
+        "char_length",
+        "extract_salutation",
+        "phone_standardize",
+        "email_domain",
+        "farm_fingerprint",
+        "farm_fingerprint_concat",
+        "left",
+        "right",
+        "upper_trim",
+        "address_standardize",
+        "identity",
+        "concat",
+        "coalesce",
+        "nullif_empty",
         # New ER best practice functions
-        "nickname_canonical", "nickname_match_key",
-        "sorted_name_tokens", "sorted_name_fingerprint",
-        "zip5", "zip3", "phone_last_four",
-        "year_of_date", "date_to_string",
+        "nickname_canonical",
+        "nickname_match_key",
+        "sorted_name_tokens",
+        "sorted_name_fingerprint",
+        "zip5",
+        "zip3",
+        "phone_last_four",
+        "year_of_date",
+        "date_to_string",
         "strip_business_suffix",
         # Geo-spatial features
-        "geo_hash", "lat_lon_bucket", "haversine_distance",
+        "geo_hash",
+        "lat_lon_bucket",
+        "haversine_distance",
         # DOB / SSN / Phone identity features
-        "dob_year", "age_from_dob", "ssn_last_four", "ssn_clean",
-        "dob_mmdd", "phone_area_code",
+        "dob_year",
+        "age_from_dob",
+        "ssn_last_four",
+        "ssn_clean",
+        "dob_mmdd",
+        "phone_area_code",
         # Phonetic features
         "metaphone",
     }

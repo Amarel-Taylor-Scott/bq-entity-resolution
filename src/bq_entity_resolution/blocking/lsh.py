@@ -13,10 +13,7 @@ from bq_entity_resolution.config.schema import LSHConfig
 
 def lsh_bucket_columns(lsh_config: LSHConfig) -> list[str]:
     """Return the list of LSH bucket column names."""
-    return [
-        f"{lsh_config.bucket_column_prefix}_{i}"
-        for i in range(lsh_config.num_hash_tables)
-    ]
+    return [f"{lsh_config.bucket_column_prefix}_{i}" for i in range(lsh_config.num_hash_tables)]
 
 
 def lsh_blocking_condition(
@@ -60,6 +57,6 @@ def estimate_collision_probability(
 
     theta = math.acos(max(-1.0, min(1.0, similarity)))
     p_one_func = 1.0 - theta / math.pi
-    p_one_table = p_one_func ** num_functions
+    p_one_table = p_one_func**num_functions
     p_any_table = 1.0 - (1.0 - p_one_table) ** num_tables
     return p_any_table

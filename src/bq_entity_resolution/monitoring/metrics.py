@@ -150,8 +150,7 @@ class MetricsCollector:
             logger.info("Metrics persisted to %s", table)
         except Exception:
             logger.error(
-                "Failed to persist metrics to %s. "
-                "Metrics were logged but not written to BigQuery.",
+                "Failed to persist metrics to %s. Metrics were logged but not written to BigQuery.",
                 table,
                 exc_info=True,
             )

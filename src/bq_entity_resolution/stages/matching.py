@@ -63,6 +63,7 @@ def _resolve_entity_type_sql_value(condition: str) -> str:
         return _ENTITY_TYPE_MAP[lower]
     # Check registered entity type templates
     from bq_entity_resolution.config.entity_types import ENTITY_TYPE_TEMPLATES
+
     for name in ENTITY_TYPE_TEMPLATES:
         if name.lower() == lower:
             return name.upper()
@@ -140,9 +141,9 @@ class MatchingStage(Stage):
             func = COMPARISON_FUNCTIONS.get(comp.method)
             if func is None:
                 logger.warning(
-                    "Unknown comparison method '%s' for column '%s' — skipping. "
-                    "Available: %s",
-                    comp.method, comp.left,
+                    "Unknown comparison method '%s' for column '%s' — skipping. Available: %s",
+                    comp.method,
+                    comp.left,
                     sorted(COMPARISON_FUNCTIONS.keys())[:10],
                 )
                 continue
@@ -154,7 +155,9 @@ class MatchingStage(Stage):
             except Exception as exc:
                 logger.warning(
                     "Skipping comparison '%s' (method=%s): %s",
-                    comp.left, comp.method, exc,
+                    comp.left,
+                    comp.method,
+                    exc,
                 )
                 continue
             comparisons.append(
@@ -202,7 +205,7 @@ class MatchingStage(Stage):
         comparisons: list[ComparisonDef] = []
         for comp in tier.comparisons:
             levels: list[ComparisonLevel] = []
-            for level in (comp.levels or []):
+            for level in comp.levels or []:
                 m_val = level.m if level.m is not None else 0.9
                 u_val = level.u if level.u is not None else 0.1
                 # Compute log_weight from m/u if not explicitly set
@@ -298,6 +301,7 @@ class MatchingStage(Stage):
         """Resolve the TF stats table if any comparison uses TF adjustment."""
         if any(c.tf_enabled for c in comparisons):
             from bq_entity_resolution.naming import term_frequency_table
+
             return term_frequency_table(self._config)
         return None
 
@@ -398,17 +402,12 @@ class MatchingStage(Stage):
         condition = getattr(signal, "entity_type_condition", None)
         if not condition:
             return sql_cond
-        et_col = getattr(
-            self._config.feature_engineering, "entity_type_column", ""
-        )
+        et_col = getattr(self._config.feature_engineering, "entity_type_column", "")
         if not et_col:
             return sql_cond
         # Map friendly name to SQL value (e.g. "personal" -> "PERSON")
         sql_value = sql_escape(_resolve_entity_type_sql_value(condition))
-        return (
-            f"(l.{et_col} = '{sql_value}' AND r.{et_col} = '{sql_value}' "
-            f"AND ({sql_cond}))"
-        )
+        return f"(l.{et_col} = '{sql_value}' AND r.{et_col} = '{sql_value}' AND ({sql_cond}))"
 
     @staticmethod
     def _hard_negative_sql(hn: Any) -> str:
@@ -435,7 +434,9 @@ class MatchingStage(Stage):
             except Exception as exc:
                 logger.warning(
                     "Hard negative SQL failed (left=%s, method=%s): %s",
-                    left, method, exc,
+                    left,
+                    method,
+                    exc,
                 )
         return ""
 
@@ -470,20 +471,19 @@ class MatchingStage(Stage):
             except Exception as exc:
                 logger.warning(
                     "Signal SQL failed (left=%s, method=%s): %s",
-                    left, method, exc,
+                    left,
+                    method,
+                    exc,
                 )
         return ""
 
     def validate(self) -> list[str]:
         errors = []
         if not self._tier.comparisons:
-            errors.append(
-                f"Tier '{self._tier.name}' has no comparisons defined"
-            )
+            errors.append(f"Tier '{self._tier.name}' has no comparisons defined")
         for comp in self._tier.comparisons:
             if comp.method not in COMPARISON_FUNCTIONS:
                 errors.append(
-                    f"Unknown comparison method: '{comp.method}' "
-                    f"in tier '{self._tier.name}'"
+                    f"Unknown comparison method: '{comp.method}' in tier '{self._tier.name}'"
                 )
         return errors

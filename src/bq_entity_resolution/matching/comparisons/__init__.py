@@ -74,62 +74,62 @@ COMPARISON_COSTS: dict[str, int] = {
     "exact_or_null": 1,
     "different": 1,
     "null_either": 1,
-    "numeric_within": 1,       # ABS(INT64 - INT64) — fast arithmetic
-    "date_within_days": 1,     # DATE_DIFF — fast on DATE type (INT32 internal)
-    "date_within_months": 1,   # DATE_DIFF MONTH — same cost as days
-    "date_within_years": 1,    # DATE_DIFF YEAR — same cost as days
+    "numeric_within": 1,  # ABS(INT64 - INT64) — fast arithmetic
+    "date_within_days": 1,  # DATE_DIFF — fast on DATE type (INT32 internal)
+    "date_within_months": 1,  # DATE_DIFF MONTH — same cost as days
+    "date_within_years": 1,  # DATE_DIFF YEAR — same cost as days
     "exact_case_insensitive": 2,  # UPPER() per row adds STRING allocation
-    "length_mismatch": 2,     # CHAR_LENGTH → INT64 comparison
-    "length_ratio": 2,         # LEAST/GREATEST CHAR_LENGTH + division
+    "length_mismatch": 2,  # CHAR_LENGTH → INT64 comparison
+    "length_ratio": 2,  # LEAST/GREATEST CHAR_LENGTH + division
     "length_ratio_score": 2,
-    "numeric_ratio": 2,       # SAFE_DIVIDE on FLOAT64 — fast arithmetic
+    "numeric_ratio": 2,  # SAFE_DIVIDE on FLOAT64 — fast arithmetic
     "numeric_ratio_score": 2,
-    "numeric_percent_diff": 2, # ABS + SAFE_DIVIDE — fast arithmetic
-    "age_difference": 2,       # Two DATE_DIFFs + subtraction
-    "date_overlap": 2,         # Four date comparisons — all INT32
-    "date_overlap_score": 3,   # Date arithmetic + GREATEST/LEAST + division
+    "numeric_percent_diff": 2,  # ABS + SAFE_DIVIDE — fast arithmetic
+    "age_difference": 2,  # Two DATE_DIFFs + subtraction
+    "date_overlap": 2,  # Four date comparisons — all INT32
+    "date_overlap_score": 3,  # Date arithmetic + GREATEST/LEAST + division
     # Tier 2: simple string ops — O(n) where n = string length
-    "soundex_match": 3,        # SOUNDEX computes 4-char code, then STRING =
-    "starts_with": 5,          # STARTS_WITH — prefix scan, early exit
-    "contains": 5,             # STRPOS — substring scan both directions
-    "abbreviation_match": 5,   # STARTS_WITH + CHAR_LENGTH
+    "soundex_match": 3,  # SOUNDEX computes 4-char code, then STRING =
+    "starts_with": 5,  # STARTS_WITH — prefix scan, early exit
+    "contains": 5,  # STRPOS — substring scan both directions
+    "abbreviation_match": 5,  # STARTS_WITH + CHAR_LENGTH
     "exact_diacritics_insensitive": 5,  # NORMALIZE(NFD) + REGEXP_REPLACE per pair
-    "regex_match": 5,          # REGEXP_CONTAINS — regex engine per value
+    "regex_match": 5,  # REGEXP_CONTAINS — regex engine per value
     # Tier 3: O(n*m) edit distance — quadratic in string length
     # For a 20-char name, this is ~400 character comparisons per pair.
     "levenshtein": 10,
     "levenshtein_normalized": 12,  # edit_distance + division
     "levenshtein_score": 12,
-    "levenshtein_length_aware": 12,       # EDIT_DISTANCE + LEAST division
+    "levenshtein_length_aware": 12,  # EDIT_DISTANCE + LEAST division
     "levenshtein_length_aware_score": 12,
     # Tier 4: UDF calls (JS execution overhead ~10-50x native)
     # Each call serializes data to V8 JS engine and back.
-    "metaphone_match": 15,     # JS UDF called twice (left + right)
+    "metaphone_match": 15,  # JS UDF called twice (left + right)
     "double_metaphone_match": 15,  # JS UDF called 4x (primary + alternate)
-    "initials_match": 15,      # UNNEST + STRING_AGG subquery per side
-    "jaccard_ngram": 15,       # Character n-gram Jaccard — UNNEST + COUNTIF
+    "initials_match": 15,  # UNNEST + STRING_AGG subquery per side
+    "jaccard_ngram": 15,  # Character n-gram Jaccard — UNNEST + COUNTIF
     "jaccard_ngram_score": 15,
-    "jaro_winkler": 20,        # JS UDF — most expensive string comparison
+    "jaro_winkler": 20,  # JS UDF — most expensive string comparison
     "jaro_winkler_score": 20,
     # Tier 5: complex subqueries / ML / geo — avoid at scale if possible
-    "geo_within_km": 25,       # ST_DISTANCE — geodesic math per pair
+    "geo_within_km": 25,  # ST_DISTANCE — geodesic math per pair
     "geo_distance_score": 25,
-    "token_set_match": 30,     # UNNEST + IN + COUNTIF subquery per pair
+    "token_set_match": 30,  # UNNEST + IN + COUNTIF subquery per pair
     "token_set_score": 30,
     "manhattan_distance": 45,  # ML.DISTANCE MANHATTAN — L1 norm on arrays
     "manhattan_distance_score": 45,
-    "cosine_similarity": 50,   # ML.DISTANCE COSINE — vector math on FLOAT64 arrays
+    "cosine_similarity": 50,  # ML.DISTANCE COSINE — vector math on FLOAT64 arrays
     "cosine_similarity_score": 50,
     "euclidean_distance": 50,  # ML.DISTANCE EUCLIDEAN — L2 norm on arrays
     "euclidean_distance_score": 50,
     # Tier 5 (continued): token-based comparisons — correlated UNNEST subqueries
-    "token_sort_ratio": 25,       # ARRAY sort + EDIT_DISTANCE on sorted strings
+    "token_sort_ratio": 25,  # ARRAY sort + EDIT_DISTANCE on sorted strings
     "token_sort_ratio_score": 25,
-    "dice_coefficient": 30,       # SPLIT + UNNEST + COUNTIF intersection per pair
+    "dice_coefficient": 30,  # SPLIT + UNNEST + COUNTIF intersection per pair
     "dice_coefficient_score": 30,
-    "overlap_coefficient": 30,    # SPLIT + UNNEST + COUNTIF / MIN(|A|, |B|)
+    "overlap_coefficient": 30,  # SPLIT + UNNEST + COUNTIF / MIN(|A|, |B|)
     "overlap_coefficient_score": 30,
-    "monge_elkan": 35,            # Nested UNNEST + CROSS JOIN + EDIT_DISTANCE
+    "monge_elkan": 35,  # Nested UNNEST + CROSS JOIN + EDIT_DISTANCE
     "monge_elkan_score": 35,
 }
 
@@ -169,8 +169,7 @@ def register(name: str) -> Callable[[ComparisonFunction], ComparisonFunction]:
         with _lock:
             if name in COMPARISON_FUNCTIONS:
                 logger.warning(
-                    "Comparison function '%s' registered by %s is being "
-                    "overwritten by %s",
+                    "Comparison function '%s' registered by %s is being overwritten by %s",
                     name,
                     getattr(COMPARISON_FUNCTIONS[name], "__module__", "?"),
                     getattr(func, "__module__", "?"),
@@ -214,12 +213,14 @@ def load_comparison_plugins() -> None:
 
 # Comparison methods that require BigQuery JavaScript UDFs.
 # Used by config validation to reject these methods when allow_udfs=False.
-UDF_COMPARISON_METHODS: frozenset[str] = frozenset({
-    "jaro_winkler",
-    "jaro_winkler_score",
-    "metaphone_match",
-    "double_metaphone_match",
-})
+UDF_COMPARISON_METHODS: frozenset[str] = frozenset(
+    {
+        "jaro_winkler",
+        "jaro_winkler_score",
+        "metaphone_match",
+        "double_metaphone_match",
+    }
+)
 
 # UDF dataset placeholder — replaced at SQL generation time by the matching engine
 # when it resolves the {udf_dataset} variable from config

@@ -58,8 +58,6 @@ class TestFeatureEngineeringConfigCompound:
         assert cfg.compound_detection.enabled is False
 
     def test_compound_from_dict(self):
-        cfg = FeatureEngineeringConfig(
-            compound_detection={"enabled": True, "action": "split"}
-        )
+        cfg = FeatureEngineeringConfig(compound_detection={"enabled": True, "action": "split"})
         assert cfg.compound_detection.enabled is True
         assert cfg.compound_detection.action == "split"

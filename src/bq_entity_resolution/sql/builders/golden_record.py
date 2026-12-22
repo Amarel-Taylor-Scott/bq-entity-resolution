@@ -167,10 +167,7 @@ def build_golden_record_cte(params: GoldenRecordParams) -> SQLExpression:
 
     # First, compute completeness scores
     scoring_cols = params.scoring_columns or params.source_columns
-    score_terms = [
-        f"CASE WHEN {col} IS NOT NULL THEN 1 ELSE 0 END"
-        for col in scoring_cols
-    ]
+    score_terms = [f"CASE WHEN {col} IS NOT NULL THEN 1 ELSE 0 END" for col in scoring_cols]
     score_expr = " + ".join(score_terms) if score_terms else "0"
 
     # Source priority rank
@@ -212,9 +209,7 @@ def build_golden_record_cte(params: GoldenRecordParams) -> SQLExpression:
         if col in vote_columns:
             # Use the voted value, with FIRST_VALUE as fallback
             fallback_order = (
-                f"{COMPLETENESS_SCORE} DESC, "
-                f"{SOURCE_UPDATED_AT} DESC, "
-                f"{ENTITY_UID} ASC"
+                f"{COMPLETENESS_SCORE} DESC, {SOURCE_UPDATED_AT} DESC, {ENTITY_UID} ASC"
             )
             field_exprs.append(
                 f"    COALESCE(\n"

@@ -63,47 +63,87 @@ class TestPreviewSQLCommand:
 
     def test_preview_blocking(self, runner):
         """preview-sql --stage blocking produces SQL output."""
-        result = runner.invoke(cli, [
-            "preview-sql", "--config", SAMPLE_CONFIG,
-            "--tier", "exact", "--stage", "blocking",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "preview-sql",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "exact",
+                "--stage",
+                "blocking",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "BLOCKING SQL" in result.output
 
     def test_preview_matching(self, runner):
         """preview-sql --stage matching produces SQL output."""
-        result = runner.invoke(cli, [
-            "preview-sql", "--config", SAMPLE_CONFIG,
-            "--tier", "exact", "--stage", "matching",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "preview-sql",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "exact",
+                "--stage",
+                "matching",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "MATCHING SQL" in result.output
 
     def test_preview_all_stages(self, runner):
         """preview-sql --stage all produces both blocking and matching."""
-        result = runner.invoke(cli, [
-            "preview-sql", "--config", SAMPLE_CONFIG,
-            "--tier", "fuzzy", "--stage", "all",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "preview-sql",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "fuzzy",
+                "--stage",
+                "all",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "BLOCKING SQL" in result.output
         assert "MATCHING SQL" in result.output
 
     def test_preview_unknown_tier(self, runner):
         """preview-sql with unknown tier shows error."""
-        result = runner.invoke(cli, [
-            "preview-sql", "--config", SAMPLE_CONFIG,
-            "--tier", "nonexistent", "--stage", "all",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "preview-sql",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "nonexistent",
+                "--stage",
+                "all",
+            ],
+        )
         assert result.exit_code != 0
         assert "not found" in result.output
 
     def test_preview_sql_generates_valid_content(self, runner):
         """preview-sql produces SQL with expected keywords."""
-        result = runner.invoke(cli, [
-            "preview-sql", "--config", SAMPLE_CONFIG,
-            "--tier", "fuzzy", "--stage", "blocking",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "preview-sql",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "fuzzy",
+                "--stage",
+                "blocking",
+            ],
+        )
         assert result.exit_code == 0
         # Blocking SQL should reference candidate generation
         output_upper = result.output.upper()
@@ -115,20 +155,32 @@ class TestEstimateParamsCommand:
 
     def test_estimate_params_no_training(self, runner):
         """estimate-params with no training config shows appropriate message."""
-        result = runner.invoke(cli, [
-            "estimate-params", "--config", SAMPLE_CONFIG,
-            "--tier", "exact",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "estimate-params",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "exact",
+            ],
+        )
         # Should indicate no training configured
         assert result.exit_code != 0
         assert "No training configured" in result.output or "training" in result.output.lower()
 
     def test_estimate_params_unknown_tier(self, runner):
         """estimate-params with unknown tier shows error."""
-        result = runner.invoke(cli, [
-            "estimate-params", "--config", SAMPLE_CONFIG,
-            "--tier", "nonexistent",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "estimate-params",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "nonexistent",
+            ],
+        )
         assert result.exit_code != 0
         assert "not found" in result.output
 
@@ -138,19 +190,31 @@ class TestReviewQueueCommand:
 
     def test_review_queue_generates_sql(self, runner):
         """review-queue generates active learning SQL."""
-        result = runner.invoke(cli, [
-            "review-queue", "--config", SAMPLE_CONFIG,
-            "--tier", "fuzzy",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "review-queue",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "fuzzy",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "REVIEW QUEUE SQL" in result.output
 
     def test_review_queue_unknown_tier(self, runner):
         """review-queue with unknown tier shows error."""
-        result = runner.invoke(cli, [
-            "review-queue", "--config", SAMPLE_CONFIG,
-            "--tier", "nonexistent",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "review-queue",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "nonexistent",
+            ],
+        )
         assert result.exit_code != 0
         assert "not found" in result.output
 
@@ -160,29 +224,46 @@ class TestProfileCommand:
 
     def test_profile_default_source(self, runner):
         """profile uses first source by default."""
-        result = runner.invoke(cli, [
-            "profile", "--config", SAMPLE_CONFIG,
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "profile",
+                "--config",
+                SAMPLE_CONFIG,
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "PROFILING SQL" in result.output
         assert "test_source" in result.output
 
     def test_profile_specific_columns(self, runner):
         """profile with --columns limits to those columns."""
-        result = runner.invoke(cli, [
-            "profile", "--config", SAMPLE_CONFIG,
-            "--columns", "email,phone",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "profile",
+                "--config",
+                SAMPLE_CONFIG,
+                "--columns",
+                "email,phone",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "email" in result.output
         assert "phone" in result.output
 
     def test_profile_unknown_source(self, runner):
         """profile with unknown source shows error."""
-        result = runner.invoke(cli, [
-            "profile", "--config", SAMPLE_CONFIG,
-            "--source", "nonexistent",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "profile",
+                "--config",
+                SAMPLE_CONFIG,
+                "--source",
+                "nonexistent",
+            ],
+        )
         assert result.exit_code != 0
         assert "not found" in result.output
 
@@ -192,37 +273,67 @@ class TestAnalyzeCommand:
 
     def test_analyze_contribution(self, runner):
         """analyze --analysis contribution generates SQL."""
-        result = runner.invoke(cli, [
-            "analyze", "--config", SAMPLE_CONFIG,
-            "--tier", "fuzzy", "--analysis", "contribution",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "analyze",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "fuzzy",
+                "--analysis",
+                "contribution",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "WEIGHT CONTRIBUTION" in result.output
 
     def test_analyze_threshold(self, runner):
         """analyze --analysis threshold generates SQL."""
-        result = runner.invoke(cli, [
-            "analyze", "--config", SAMPLE_CONFIG,
-            "--tier", "fuzzy", "--analysis", "threshold",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "analyze",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "fuzzy",
+                "--analysis",
+                "threshold",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "THRESHOLD SWEEP" in result.output
 
     def test_analyze_impact(self, runner):
         """analyze --analysis impact generates SQL."""
-        result = runner.invoke(cli, [
-            "analyze", "--config", SAMPLE_CONFIG,
-            "--tier", "fuzzy", "--analysis", "impact",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "analyze",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "fuzzy",
+                "--analysis",
+                "impact",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "WEIGHT IMPACT" in result.output
 
     def test_analyze_unknown_tier(self, runner):
         """analyze with unknown tier shows error."""
-        result = runner.invoke(cli, [
-            "analyze", "--config", SAMPLE_CONFIG,
-            "--tier", "nonexistent",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "analyze",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "nonexistent",
+            ],
+        )
         assert result.exit_code != 0
         assert "not found" in result.output
 
@@ -232,29 +343,51 @@ class TestIngestLabelsCommand:
 
     def test_ingest_labels_dry_run(self, runner):
         """ingest-labels --dry-run generates SQL without executing."""
-        result = runner.invoke(cli, [
-            "ingest-labels", "--config", SAMPLE_CONFIG,
-            "--tier", "fuzzy", "--dry-run",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "ingest-labels",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "fuzzy",
+                "--dry-run",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "LABEL INGESTION SQL" in result.output
 
     def test_ingest_labels_dry_run_with_retrain(self, runner):
         """ingest-labels --dry-run --retrain shows both ingestion and reestimation SQL."""
-        result = runner.invoke(cli, [
-            "ingest-labels", "--config", SAMPLE_CONFIG,
-            "--tier", "fuzzy", "--dry-run", "--retrain",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "ingest-labels",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "fuzzy",
+                "--dry-run",
+                "--retrain",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "LABEL INGESTION SQL" in result.output
         assert "REESTIMATION SQL" in result.output
 
     def test_ingest_labels_unknown_tier(self, runner):
         """ingest-labels with unknown tier shows error."""
-        result = runner.invoke(cli, [
-            "ingest-labels", "--config", SAMPLE_CONFIG,
-            "--tier", "nonexistent", "--dry-run",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "ingest-labels",
+                "--config",
+                SAMPLE_CONFIG,
+                "--tier",
+                "nonexistent",
+                "--dry-run",
+            ],
+        )
         assert result.exit_code != 0
         assert "not found" in result.output
 
@@ -264,37 +397,63 @@ class TestRunCommand:
 
     def test_run_dry_run(self, runner):
         """run --dry-run generates SQL preview without connecting to BQ."""
-        result = runner.invoke(cli, [
-            "run", "--config", SAMPLE_CONFIG, "--dry-run",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "run",
+                "--config",
+                SAMPLE_CONFIG,
+                "--dry-run",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "DRY RUN" in result.output
 
     def test_run_dry_run_with_tier_filter(self, runner):
         """run --dry-run --tier exact filters to specific tier."""
-        result = runner.invoke(cli, [
-            "run", "--config", SAMPLE_CONFIG,
-            "--dry-run", "--tier", "exact",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "run",
+                "--config",
+                SAMPLE_CONFIG,
+                "--dry-run",
+                "--tier",
+                "exact",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "Running 1/2 tier(s)" in result.output
         assert "DRY RUN" in result.output
 
     def test_run_dry_run_unknown_tier(self, runner):
         """run --dry-run with unknown tier shows error."""
-        result = runner.invoke(cli, [
-            "run", "--config", SAMPLE_CONFIG,
-            "--dry-run", "--tier", "nonexistent",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "run",
+                "--config",
+                SAMPLE_CONFIG,
+                "--dry-run",
+                "--tier",
+                "nonexistent",
+            ],
+        )
         assert result.exit_code != 0
         assert "No matching tiers found" in result.output
 
     def test_run_full_refresh_dry_run(self, runner):
         """run --full-refresh --dry-run works."""
-        result = runner.invoke(cli, [
-            "run", "--config", SAMPLE_CONFIG,
-            "--full-refresh", "--dry-run",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "run",
+                "--config",
+                SAMPLE_CONFIG,
+                "--full-refresh",
+                "--dry-run",
+            ],
+        )
         assert result.exit_code == 0, f"Failed: {result.output}"
         assert "DRY RUN" in result.output
 

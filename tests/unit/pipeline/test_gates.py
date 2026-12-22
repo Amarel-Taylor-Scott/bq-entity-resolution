@@ -1,6 +1,5 @@
 """Tests for data quality gates."""
 
-
 from bq_entity_resolution.pipeline.gates import (
     ClusterSizeGate,
     DataQualityScoreGate,
@@ -57,24 +56,14 @@ class TestOutputNotEmptyGate:
     def test_passes_when_rows_exist(self):
         backend = MockBackend(row_counts={"p.d.candidates": 100})
         gate = OutputNotEmptyGate("blocking_", output_key="candidates")
-        outputs = {
-            "candidates": TableRef(
-                name="candidates", fq_name="p.d.candidates"
-            )
-        }
+        outputs = {"candidates": TableRef(name="candidates", fq_name="p.d.candidates")}
         result = gate.check("blocking_exact", backend, outputs)
         assert result.passed
 
     def test_fails_when_empty(self):
         backend = MockBackend(row_counts={"p.d.candidates": 0})
-        gate = OutputNotEmptyGate(
-            "blocking_", severity="error", output_key="candidates"
-        )
-        outputs = {
-            "candidates": TableRef(
-                name="candidates", fq_name="p.d.candidates"
-            )
-        }
+        gate = OutputNotEmptyGate("blocking_", severity="error", output_key="candidates")
+        outputs = {"candidates": TableRef(name="candidates", fq_name="p.d.candidates")}
         result = gate.check("blocking_exact", backend, outputs)
         assert not result.passed
         assert result.severity == "error"
@@ -83,11 +72,7 @@ class TestOutputNotEmptyGate:
     def test_fails_when_table_not_found(self):
         backend = MockBackend()  # No tables registered
         gate = OutputNotEmptyGate("blocking_")
-        outputs = {
-            "candidates": TableRef(
-                name="candidates", fq_name="p.d.missing"
-            )
-        }
+        outputs = {"candidates": TableRef(name="candidates", fq_name="p.d.missing")}
         result = gate.check("blocking_exact", backend, outputs)
         assert not result.passed
         assert "does not exist" in result.message
@@ -95,9 +80,7 @@ class TestOutputNotEmptyGate:
     def test_skips_non_matching_output_key(self):
         backend = MockBackend(row_counts={"p.d.other": 0})
         gate = OutputNotEmptyGate("blocking_", output_key="candidates")
-        outputs = {
-            "other": TableRef(name="other", fq_name="p.d.other")
-        }
+        outputs = {"other": TableRef(name="other", fq_name="p.d.other")}
         result = gate.check("blocking_exact", backend, outputs)
         assert result.passed  # Skipped, not checked
 
@@ -112,47 +95,25 @@ class TestClusterSizeGate:
         assert not gate.applies_to("blocking_exact")
 
     def test_passes_within_limits(self):
-        backend = MockBackend(
-            fetch_results=[{"max_size": 50}]
-        )
+        backend = MockBackend(fetch_results=[{"max_size": 50}])
         gate = ClusterSizeGate(max_cluster_size=100)
-        outputs = {
-            "clusters": TableRef(
-                name="clusters", fq_name="p.d.clusters"
-            )
-        }
+        outputs = {"clusters": TableRef(name="clusters", fq_name="p.d.clusters")}
         result = gate.check("clustering", backend, outputs)
         assert result.passed
 
     def test_fails_on_explosion(self):
-        backend = MockBackend(
-            fetch_results=[{"max_size": 500}]
-        )
-        gate = ClusterSizeGate(
-            max_cluster_size=100, abort_on_explosion=True
-        )
-        outputs = {
-            "clusters": TableRef(
-                name="clusters", fq_name="p.d.clusters"
-            )
-        }
+        backend = MockBackend(fetch_results=[{"max_size": 500}])
+        gate = ClusterSizeGate(max_cluster_size=100, abort_on_explosion=True)
+        outputs = {"clusters": TableRef(name="clusters", fq_name="p.d.clusters")}
         result = gate.check("clustering", backend, outputs)
         assert not result.passed
         assert result.severity == "error"
         assert "500" in result.message
 
     def test_warning_when_not_abort(self):
-        backend = MockBackend(
-            fetch_results=[{"max_size": 200}]
-        )
-        gate = ClusterSizeGate(
-            max_cluster_size=100, abort_on_explosion=False
-        )
-        outputs = {
-            "clusters": TableRef(
-                name="clusters", fq_name="p.d.clusters"
-            )
-        }
+        backend = MockBackend(fetch_results=[{"max_size": 200}])
+        gate = ClusterSizeGate(max_cluster_size=100, abort_on_explosion=False)
+        outputs = {"clusters": TableRef(name="clusters", fq_name="p.d.clusters")}
         result = gate.check("clustering", backend, outputs)
         assert not result.passed
         assert result.severity == "warning"
@@ -188,9 +149,7 @@ class TestDefaultGates:
             )
         )
         gates = default_gates(config)
-        cluster_gates = [
-            g for g in gates if isinstance(g, ClusterSizeGate)
-        ]
+        cluster_gates = [g for g in gates if isinstance(g, ClusterSizeGate)]
         assert len(cluster_gates) == 1
 
 

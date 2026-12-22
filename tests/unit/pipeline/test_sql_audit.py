@@ -26,7 +26,9 @@ def _minimal_config(**overrides):
         project=ProjectConfig(name="test", bq_project="proj", watermark_dataset="er_meta"),
         sources=[
             SourceConfig(
-                name="src", table="proj.ds.tbl", unique_key="id",
+                name="src",
+                table="proj.ds.tbl",
+                unique_key="id",
                 updated_at="updated_at",
                 columns=[ColumnMapping(name="id"), ColumnMapping(name="name")],
             ),
@@ -34,7 +36,8 @@ def _minimal_config(**overrides):
         feature_engineering=FeatureEngineeringConfig(
             blocking_keys=[
                 BlockingKeyDef(
-                    name="bk1", function="farm_fingerprint",
+                    name="bk1",
+                    function="farm_fingerprint",
                     inputs=["name"],
                 ),
             ],
@@ -97,6 +100,7 @@ def test_sql_audit_inserts_rows():
 def test_sql_log_entry_structure():
     """PipelineContext.log_sql creates entries with stage, step, sql, timestamp."""
     from datetime import datetime
+
     config = _minimal_config()
     ctx = PipelineContext(
         run_id="test_run",

@@ -72,7 +72,8 @@ class CanonicalIndexInitStage(Stage):
             source_table=self.inputs["featured"].fq_name,
             cluster_by=(
                 getattr(scale, "canonical_index_clustering", ["entity_uid"])
-                if scale else ["entity_uid"]
+                if scale
+                else ["entity_uid"]
             ),
             partition_by=getattr(scale, "canonical_index_partition_by", None) if scale else None,
         )

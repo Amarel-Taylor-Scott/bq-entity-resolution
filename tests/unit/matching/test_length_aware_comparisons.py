@@ -14,6 +14,7 @@ from bq_entity_resolution.matching.comparisons import COMPARISON_FUNCTIONS
 # Registry checks
 # ---------------------------------------------------------------------------
 
+
 class TestRegistration:
     """All new functions must be discoverable via the comparison registry."""
 
@@ -36,6 +37,7 @@ class TestRegistration:
 # ---------------------------------------------------------------------------
 # levenshtein_length_aware
 # ---------------------------------------------------------------------------
+
 
 class TestLevenshteinLengthAware:
     """Tests for levenshtein_length_aware comparison."""
@@ -94,6 +96,7 @@ class TestLevenshteinLengthAware:
 # levenshtein_length_aware_score
 # ---------------------------------------------------------------------------
 
+
 class TestLevenshteinLengthAwareScore:
     """Tests for levenshtein_length_aware_score comparison."""
 
@@ -137,6 +140,7 @@ class TestLevenshteinLengthAwareScore:
 # ---------------------------------------------------------------------------
 # length_ratio
 # ---------------------------------------------------------------------------
+
 
 class TestLengthRatio:
     """Tests for length_ratio comparison."""
@@ -187,6 +191,7 @@ class TestLengthRatio:
 # length_ratio_score
 # ---------------------------------------------------------------------------
 
+
 class TestLengthRatioScore:
     """Tests for length_ratio_score comparison."""
 
@@ -228,6 +233,7 @@ class TestLengthRatioScore:
 # ---------------------------------------------------------------------------
 # exact_diacritics_insensitive
 # ---------------------------------------------------------------------------
+
 
 class TestExactDiacriticsInsensitive:
     """Tests for exact_diacritics_insensitive comparison."""
@@ -279,41 +285,51 @@ class TestExactDiacriticsInsensitive:
 # Cross-function consistency
 # ---------------------------------------------------------------------------
 
+
 class TestCrossFunctionConsistency:
     """Verify consistent patterns across all new functions."""
 
-    @pytest.mark.parametrize("name", [
-        "levenshtein_length_aware",
-        "levenshtein_length_aware_score",
-        "length_ratio",
-        "length_ratio_score",
-        "exact_diacritics_insensitive",
-    ])
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "levenshtein_length_aware",
+            "levenshtein_length_aware_score",
+            "length_ratio",
+            "length_ratio_score",
+            "exact_diacritics_insensitive",
+        ],
+    )
     def test_all_return_strings(self, name):
         fn = COMPARISON_FUNCTIONS[name]
         result = fn("col", "col")
         assert isinstance(result, str)
         assert len(result) > 0
 
-    @pytest.mark.parametrize("name", [
-        "levenshtein_length_aware",
-        "levenshtein_length_aware_score",
-        "length_ratio",
-        "length_ratio_score",
-        "exact_diacritics_insensitive",
-    ])
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "levenshtein_length_aware",
+            "levenshtein_length_aware_score",
+            "length_ratio",
+            "length_ratio_score",
+            "exact_diacritics_insensitive",
+        ],
+    )
     def test_all_handle_null(self, name):
         fn = COMPARISON_FUNCTIONS[name]
         result = fn("x", "x")
         assert "IS NOT NULL" in result
 
-    @pytest.mark.parametrize("name", [
-        "levenshtein_length_aware",
-        "levenshtein_length_aware_score",
-        "length_ratio",
-        "length_ratio_score",
-        "exact_diacritics_insensitive",
-    ])
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "levenshtein_length_aware",
+            "levenshtein_length_aware_score",
+            "length_ratio",
+            "length_ratio_score",
+            "exact_diacritics_insensitive",
+        ],
+    )
     def test_all_accept_kwargs(self, name):
         """All registry functions accept **kwargs for forward compatibility."""
         fn = COMPARISON_FUNCTIONS[name]

@@ -169,10 +169,12 @@ class TestGoldenRecordCTE:
     """Tests for field-level golden record assembly."""
 
     def test_basic_cte_generation(self):
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["first_name", "last_name", "email"],
-            scoring_columns=["first_name", "last_name", "email"],
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["first_name", "last_name", "email"],
+                scoring_columns=["first_name", "last_name", "email"],
+            )
+        ).render()
         assert "clustered_scored" in cte
         assert "golden_fields" in cte
         assert "FIRST_VALUE(first_name IGNORE NULLS)" in cte
@@ -181,45 +183,51 @@ class TestGoldenRecordCTE:
         assert "completeness_score" in cte
 
     def test_most_recent_strategy(self):
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["phone"],
-            field_strategies=[
-                FieldStrategy(column="phone", strategy="most_recent"),
-            ],
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["phone"],
+                field_strategies=[
+                    FieldStrategy(column="phone", strategy="most_recent"),
+                ],
+            )
+        ).render()
         assert "FIRST_VALUE(phone IGNORE NULLS)" in cte
         assert "source_updated_at DESC" in cte
 
     def test_source_priority_strategy(self):
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["email"],
-            field_strategies=[
-                FieldStrategy(
-                    column="email",
-                    strategy="source_priority",
-                    source_priority=["crm", "erp"],
-                ),
-            ],
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["email"],
+                field_strategies=[
+                    FieldStrategy(
+                        column="email",
+                        strategy="source_priority",
+                        source_priority=["crm", "erp"],
+                    ),
+                ],
+            )
+        ).render()
         assert "FIRST_VALUE(email IGNORE NULLS)" in cte
         assert "CASE source_name" in cte
         assert "'crm'" in cte
         assert "'erp'" in cte
 
     def test_mixed_strategies(self):
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["first_name", "phone", "email"],
-            field_strategies=[
-                FieldStrategy(column="phone", strategy="most_recent"),
-                FieldStrategy(
-                    column="email",
-                    strategy="source_priority",
-                    source_priority=["crm"],
-                ),
-            ],
-            default_strategy="most_complete",
-            scoring_columns=["first_name", "phone", "email"],
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["first_name", "phone", "email"],
+                field_strategies=[
+                    FieldStrategy(column="phone", strategy="most_recent"),
+                    FieldStrategy(
+                        column="email",
+                        strategy="source_priority",
+                        source_priority=["crm"],
+                    ),
+                ],
+                default_strategy="most_complete",
+                scoring_columns=["first_name", "phone", "email"],
+            )
+        ).render()
         # first_name uses default (most_complete) = completeness_score DESC
         assert "completeness_score DESC" in cte
         # phone uses most_recent = source_updated_at DESC
@@ -228,20 +236,24 @@ class TestGoldenRecordCTE:
         assert "CASE source_name" in cte
 
     def test_rn_column_for_dedup(self):
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["name"],
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["name"],
+            )
+        ).render()
         assert "ROW_NUMBER()" in cte
         assert "rn" in cte
 
     def test_most_common_strategy(self):
         """most_common strategy uses majority vote via GROUP BY + COUNT."""
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["city", "state"],
-            field_strategies=[
-                FieldStrategy(column="city", strategy="most_common"),
-            ],
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["city", "state"],
+                field_strategies=[
+                    FieldStrategy(column="city", strategy="most_common"),
+                ],
+            )
+        ).render()
         # Should generate a vote CTE for city
         assert "vote_city AS" in cte
         assert "COUNT(*)" in cte
@@ -260,16 +272,18 @@ class TestGoldenRecordCTE:
 
     def test_weighted_vote_strategy(self):
         """weighted_vote strategy uses exponential time decay."""
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["phone"],
-            field_strategies=[
-                FieldStrategy(
-                    column="phone",
-                    strategy="weighted_vote",
-                    decay_rate=0.05,
-                ),
-            ],
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["phone"],
+                field_strategies=[
+                    FieldStrategy(
+                        column="phone",
+                        strategy="weighted_vote",
+                        decay_rate=0.05,
+                    ),
+                ],
+            )
+        ).render()
         # Should generate a vote CTE with exponential decay
         assert "vote_phone AS" in cte
         assert "EXP(-0.05" in cte
@@ -284,25 +298,29 @@ class TestGoldenRecordCTE:
 
     def test_weighted_vote_default_decay_rate(self):
         """weighted_vote uses default decay_rate of 0.01 when not specified."""
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["email"],
-            field_strategies=[
-                FieldStrategy(column="email", strategy="weighted_vote"),
-            ],
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["email"],
+                field_strategies=[
+                    FieldStrategy(column="email", strategy="weighted_vote"),
+                ],
+            )
+        ).render()
         assert "EXP(-0.01" in cte
 
     def test_mixed_vote_and_nonvote_strategies(self):
         """Mix of vote-based and non-vote strategies in same golden record."""
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["first_name", "city", "phone", "email"],
-            field_strategies=[
-                FieldStrategy(column="city", strategy="most_common"),
-                FieldStrategy(column="phone", strategy="weighted_vote", decay_rate=0.02),
-                FieldStrategy(column="email", strategy="most_recent"),
-            ],
-            default_strategy="most_complete",
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["first_name", "city", "phone", "email"],
+                field_strategies=[
+                    FieldStrategy(column="city", strategy="most_common"),
+                    FieldStrategy(column="phone", strategy="weighted_vote", decay_rate=0.02),
+                    FieldStrategy(column="email", strategy="most_recent"),
+                ],
+                default_strategy="most_complete",
+            )
+        ).render()
         # Vote CTEs for city and phone
         assert "vote_city AS" in cte
         assert "vote_phone AS" in cte
@@ -321,23 +339,27 @@ class TestGoldenRecordCTE:
 
     def test_vote_cte_qualify_picks_top_value(self):
         """Vote CTEs use QUALIFY ROW_NUMBER() to pick the winning value."""
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["city"],
-            field_strategies=[
-                FieldStrategy(column="city", strategy="most_common"),
-            ],
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["city"],
+                field_strategies=[
+                    FieldStrategy(column="city", strategy="most_common"),
+                ],
+            )
+        ).render()
         assert "QUALIFY ROW_NUMBER() OVER" in cte
         assert "PARTITION BY cluster_id" in cte
 
     def test_vote_fallback_to_first_value(self):
         """Vote-based columns fall back to FIRST_VALUE if vote CTE is NULL."""
-        cte = build_golden_record_cte(GoldenRecordParams(
-            source_columns=["city"],
-            field_strategies=[
-                FieldStrategy(column="city", strategy="most_common"),
-            ],
-        )).render()
+        cte = build_golden_record_cte(
+            GoldenRecordParams(
+                source_columns=["city"],
+                field_strategies=[
+                    FieldStrategy(column="city", strategy="most_common"),
+                ],
+            )
+        ).render()
         # COALESCE(vote.voted_value, FIRST_VALUE(...))
         assert "COALESCE(" in cte
         assert "FIRST_VALUE(city IGNORE NULLS)" in cte

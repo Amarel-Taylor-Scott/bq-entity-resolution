@@ -24,23 +24,51 @@ def address_standardize(inputs: list[str], **_: Any) -> str:
     col = inputs[0]
     # Build nested REGEXP_REPLACE chain for street type standardization
     replacements = [
-        ("STREET", "ST"), ("AVENUE", "AVE"), ("BOULEVARD", "BLVD"),
-        ("DRIVE", "DR"), ("LANE", "LN"), ("ROAD", "RD"),
-        ("HIGHWAY", "HWY"), ("PARKWAY", "PKWY"), ("PLACE", "PL"),
-        ("CIRCLE", "CIR"), ("COURT", "CT"), ("TERRACE", "TER"),
-        ("TRAIL", "TRL"), ("WAY", "WAY"), ("SQUARE", "SQ"),
-        ("EXPRESSWAY", "EXPY"), ("FREEWAY", "FWY"), ("TURNPIKE", "TPKE"),
-        ("PIKE", "PIKE"), ("ALLEY", "ALY"), ("CROSSING", "XING"),
-        ("CRESCENT", "CRES"), ("HEIGHTS", "HTS"), ("JUNCTION", "JCT"),
-        ("LOOP", "LOOP"), ("RIDGE", "RDG"), ("VALLEY", "VLY"),
-        ("POINT", "PT"), ("GROVE", "GRV"), ("GARDENS", "GDNS"),
+        ("STREET", "ST"),
+        ("AVENUE", "AVE"),
+        ("BOULEVARD", "BLVD"),
+        ("DRIVE", "DR"),
+        ("LANE", "LN"),
+        ("ROAD", "RD"),
+        ("HIGHWAY", "HWY"),
+        ("PARKWAY", "PKWY"),
+        ("PLACE", "PL"),
+        ("CIRCLE", "CIR"),
+        ("COURT", "CT"),
+        ("TERRACE", "TER"),
+        ("TRAIL", "TRL"),
+        ("WAY", "WAY"),
+        ("SQUARE", "SQ"),
+        ("EXPRESSWAY", "EXPY"),
+        ("FREEWAY", "FWY"),
+        ("TURNPIKE", "TPKE"),
+        ("PIKE", "PIKE"),
+        ("ALLEY", "ALY"),
+        ("CROSSING", "XING"),
+        ("CRESCENT", "CRES"),
+        ("HEIGHTS", "HTS"),
+        ("JUNCTION", "JCT"),
+        ("LOOP", "LOOP"),
+        ("RIDGE", "RDG"),
+        ("VALLEY", "VLY"),
+        ("POINT", "PT"),
+        ("GROVE", "GRV"),
+        ("GARDENS", "GDNS"),
         # Common direction abbreviations
-        ("NORTH", "N"), ("SOUTH", "S"), ("EAST", "E"), ("WEST", "W"),
-        ("NORTHEAST", "NE"), ("NORTHWEST", "NW"),
-        ("SOUTHEAST", "SE"), ("SOUTHWEST", "SW"),
+        ("NORTH", "N"),
+        ("SOUTH", "S"),
+        ("EAST", "E"),
+        ("WEST", "W"),
+        ("NORTHEAST", "NE"),
+        ("NORTHWEST", "NW"),
+        ("SOUTHEAST", "SE"),
+        ("SOUTHWEST", "SW"),
         # Unit designators
-        ("APARTMENT", "APT"), ("SUITE", "STE"), ("BUILDING", "BLDG"),
-        ("FLOOR", "FL"), ("DEPARTMENT", "DEPT"),
+        ("APARTMENT", "APT"),
+        ("SUITE", "STE"),
+        ("BUILDING", "BLDG"),
+        ("FLOOR", "FL"),
+        ("DEPARTMENT", "DEPT"),
     ]
     # Start with UPPER
     expr = f"UPPER({col})"
@@ -68,7 +96,4 @@ def extract_street_name(inputs: list[str], **_: Any) -> str:
 def extract_unit_number(inputs: list[str], **_: Any) -> str:
     """Extract apartment/suite/unit number."""
     col = inputs[0]
-    return (
-        f"REGEXP_EXTRACT(UPPER({col}), "
-        f"r'(?:APT|SUITE|STE|UNIT|#|NO)\\\\.?\\\\s*(\\\\w+)')"
-    )
+    return f"REGEXP_EXTRACT(UPPER({col}), r'(?:APT|SUITE|STE|UNIT|#|NO)\\\\.?\\\\s*(\\\\w+)')"

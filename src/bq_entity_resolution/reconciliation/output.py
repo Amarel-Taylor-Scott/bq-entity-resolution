@@ -16,10 +16,7 @@ def completeness_score_expr(columns: list[str], alias: str = "") -> str:
     Score = count of non-null columns. Higher = more complete.
     """
     prefix = f"{alias}." if alias else ""
-    parts = [
-        f"CASE WHEN {prefix}{col} IS NOT NULL THEN 1 ELSE 0 END"
-        for col in columns
-    ]
+    parts = [f"CASE WHEN {prefix}{col} IS NOT NULL THEN 1 ELSE 0 END" for col in columns]
     return " + ".join(parts) if parts else "0"
 
 

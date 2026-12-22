@@ -98,8 +98,7 @@ def test_features_builder_executes(backend):
     assert backend.row_count("featured_test") == 5
 
     rows = backend.execute_and_fetch(
-        "SELECT upper_first, full_name, bk_last_upper "
-        "FROM featured_test WHERE entity_uid = 'e1'"
+        "SELECT upper_first, full_name, bk_last_upper FROM featured_test WHERE entity_uid = 'e1'"
     )
     assert rows[0]["upper_first"] == "JOHN"
     assert rows[0]["full_name"] == "JOHN SMITH"
@@ -115,9 +114,7 @@ def test_term_frequency_builder_executes(backend):
     )
     backend.execute(expr.render())
 
-    rows = backend.execute_and_fetch(
-        "SELECT * FROM tf_stats ORDER BY term_frequency_value"
-    )
+    rows = backend.execute_and_fetch("SELECT * FROM tf_stats ORDER BY term_frequency_value")
     # Doe (1), Johnson (1), Smith (3) => frequencies: 0.2, 0.2, 0.6
     assert len(rows) == 3
     smith_row = [r for r in rows if r["term_frequency_value"] == "Smith"][0]
@@ -187,8 +184,7 @@ def test_sum_scoring_builder_executes(backend):
             ComparisonDef(
                 name="name_exact",
                 sql_expr=(
-                    "l.first_name_clean = r.first_name_clean"
-                    " AND l.first_name_clean IS NOT NULL"
+                    "l.first_name_clean = r.first_name_clean AND l.first_name_clean IS NOT NULL"
                 ),
                 weight=2.0,
             ),
@@ -204,9 +200,7 @@ def test_sum_scoring_builder_executes(backend):
     expr = build_sum_scoring_sql(params)
     backend.execute(expr.render())
 
-    rows = backend.execute_and_fetch(
-        "SELECT * FROM matches_sum ORDER BY match_total_score DESC"
-    )
+    rows = backend.execute_and_fetch("SELECT * FROM matches_sum ORDER BY match_total_score DESC")
     assert len(rows) > 0
     # All matched pairs should have score >= 1.0
     for row in rows:
@@ -277,9 +271,7 @@ def test_fs_scoring_builder_executes(backend):
     expr = build_fellegi_sunter_sql(params)
     backend.execute(expr.render())
 
-    rows = backend.execute_and_fetch(
-        "SELECT * FROM matches_fs ORDER BY match_total_score DESC"
-    )
+    rows = backend.execute_and_fetch("SELECT * FROM matches_fs ORDER BY match_total_score DESC")
     assert len(rows) > 0
     for row in rows:
         assert row["match_total_score"] >= -10.0
@@ -319,9 +311,7 @@ def test_active_learning_builder_executes(backend):
     expr = build_active_learning_sql(params)
     backend.execute(expr.render())
 
-    rows = backend.execute_and_fetch(
-        "SELECT * FROM review_queue ORDER BY match_uncertainty ASC"
-    )
+    rows = backend.execute_and_fetch("SELECT * FROM review_queue ORDER BY match_uncertainty ASC")
     # e2-e4 pair (confidence 0.55) is closest to 0.5
     assert len(rows) > 0
     assert rows[0]["match_uncertainty"] < rows[-1]["match_uncertainty"] or len(rows) == 1
@@ -330,39 +320,42 @@ def test_active_learning_builder_executes(backend):
 def test_end_to_end_pipeline_builders(backend):
     """End-to-end: blocking -> scoring -> output using all builders."""
     # Step 1: Blocking
-    blocking = build_blocking_sql(BlockingParams(
-        target_table="p.d.e2e_candidates",
-        source_table="p.d.featured",
-        blocking_paths=[BlockingPath(index=0, keys=["name_soundex"])],
-        tier_name="e2e",
-    ))
+    blocking = build_blocking_sql(
+        BlockingParams(
+            target_table="p.d.e2e_candidates",
+            source_table="p.d.featured",
+            blocking_paths=[BlockingPath(index=0, keys=["name_soundex"])],
+            tier_name="e2e",
+        )
+    )
     backend.execute(blocking.render())
 
     # Step 2: Sum scoring
-    scoring = build_sum_scoring_sql(SumScoringParams(
-        tier_name="e2e",
-        tier_index=0,
-        matches_table="p.d.e2e_matches",
-        candidates_table="p.d.e2e_candidates",
-        source_table="p.d.featured",
-        comparisons=[
-            ComparisonDef(
-                name="name",
-                sql_expr=(
-                    "l.first_name_clean = r.first_name_clean"
-                    " AND l.first_name_clean IS NOT NULL"
+    scoring = build_sum_scoring_sql(
+        SumScoringParams(
+            tier_name="e2e",
+            tier_index=0,
+            matches_table="p.d.e2e_matches",
+            candidates_table="p.d.e2e_candidates",
+            source_table="p.d.featured",
+            comparisons=[
+                ComparisonDef(
+                    name="name",
+                    sql_expr=(
+                        "l.first_name_clean = r.first_name_clean AND l.first_name_clean IS NOT NULL"
+                    ),
+                    weight=2.0,
                 ),
-                weight=2.0,
-            ),
-            ComparisonDef(
-                name="dob",
-                sql_expr="l.dob = r.dob AND l.dob IS NOT NULL",
-                weight=1.5,
-            ),
-        ],
-        threshold=Threshold(min_score=1.0),
-        max_possible_score=3.5,
-    ))
+                ComparisonDef(
+                    name="dob",
+                    sql_expr="l.dob = r.dob AND l.dob IS NOT NULL",
+                    weight=1.5,
+                ),
+            ],
+            threshold=Threshold(min_score=1.0),
+            max_possible_score=3.5,
+        )
+    )
     backend.execute(scoring.render())
 
     matches = backend.row_count("e2e_matches")
@@ -394,17 +387,19 @@ def test_end_to_end_pipeline_builders(backend):
     """)
 
     # Step 4: Gold output
-    gold = build_gold_output_sql(GoldOutputParams(
-        target_table="p.d.e2e_resolved",
-        source_table="p.d.featured",
-        cluster_table="p.d.e2e_clusters",
-        matches_table="p.d.e2e_matches",
-        canonical_method="completeness",
-        scoring_columns=["first_name", "last_name", "email"],
-        source_columns=["first_name", "last_name", "dob", "email"],
-        include_match_metadata=True,
-        entity_id_prefix="test",
-    ))
+    gold = build_gold_output_sql(
+        GoldOutputParams(
+            target_table="p.d.e2e_resolved",
+            source_table="p.d.featured",
+            cluster_table="p.d.e2e_clusters",
+            matches_table="p.d.e2e_matches",
+            canonical_method="completeness",
+            scoring_columns=["first_name", "last_name", "email"],
+            source_columns=["first_name", "last_name", "dob", "email"],
+            include_match_metadata=True,
+            entity_id_prefix="test",
+        )
+    )
     backend.execute(gold.render())
 
     resolved_count = backend.row_count("e2e_resolved")

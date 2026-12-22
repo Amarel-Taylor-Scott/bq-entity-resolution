@@ -66,7 +66,7 @@ class TestHashCursorInStaging:
         sql = build_staging_sql(params).render()
 
         assert "ORDER BY" in sql
-        order_section = sql[sql.index("ORDER BY"):]
+        order_section = sql[sql.index("ORDER BY") :]
         assert "_hash_partition" in order_section
 
     def test_custom_modulus(self):

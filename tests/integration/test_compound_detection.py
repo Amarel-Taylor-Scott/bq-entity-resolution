@@ -36,13 +36,9 @@ def db():
     """Create an in-memory DuckDB connection with test data."""
     conn = duckdb.connect(":memory:")
     # Create test table
-    conn.execute(
-        "CREATE TABLE test_names (id INT, first_name VARCHAR)"
-    )
+    conn.execute("CREATE TABLE test_names (id INT, first_name VARCHAR)")
     for i, (name, _, _) in enumerate(SAMPLE_NAMES):
-        conn.execute(
-            "INSERT INTO test_names VALUES (?, ?)", [i, name]
-        )
+        conn.execute("INSERT INTO test_names VALUES (?, ?)", [i, name])
     return conn
 
 
@@ -80,8 +76,7 @@ class TestCompoundPatternDuckDB:
             SAMPLE_NAMES, results
         ):
             assert result_pattern == expected_pattern, (
-                f"Expected pattern='{expected_pattern}' for '{name}', "
-                f"got '{result_pattern}'"
+                f"Expected pattern='{expected_pattern}' for '{name}', got '{result_pattern}'"
             )
 
 
