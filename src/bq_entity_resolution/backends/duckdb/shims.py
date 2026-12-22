@@ -91,11 +91,11 @@ def _register_phonetic_udfs(conn: duckdb.DuckDBPyConnection) -> None:
         return result.ljust(4, "0")
 
     try:
-        conn.create_function(
+        conn.create_function(  # type: ignore[call-overload]
             "SOUNDEX", _soundex,
-            ["VARCHAR"],  # type: ignore[list-item]
-            "VARCHAR",  # type: ignore[arg-type]
-            null_handling="special",  # type: ignore[arg-type]
+            ["VARCHAR"],
+            "VARCHAR",
+            null_handling="special",
         )
     except Exception as e:
         logger.debug("Failed to register SOUNDEX UDF: %s", e)
@@ -121,23 +121,23 @@ def _register_phonetic_udfs(conn: duckdb.DuckDBPyConnection) -> None:
                 return None
             return doublemetaphone(s.strip())[1] or None
 
-        conn.create_function(
+        conn.create_function(  # type: ignore[call-overload]
             "metaphone", _metaphone,
-            ["VARCHAR"],  # type: ignore[list-item]
-            "VARCHAR",  # type: ignore[arg-type]
-            null_handling="special",  # type: ignore[arg-type]
+            ["VARCHAR"],
+            "VARCHAR",
+            null_handling="special",
         )
-        conn.create_function(
+        conn.create_function(  # type: ignore[call-overload]
             "double_metaphone_primary", _dm_primary,
-            ["VARCHAR"],  # type: ignore[list-item]
-            "VARCHAR",  # type: ignore[arg-type]
-            null_handling="special",  # type: ignore[arg-type]
+            ["VARCHAR"],
+            "VARCHAR",
+            null_handling="special",
         )
-        conn.create_function(
+        conn.create_function(  # type: ignore[call-overload]
             "double_metaphone_alternate", _dm_alternate,
-            ["VARCHAR"],  # type: ignore[list-item]
-            "VARCHAR",  # type: ignore[arg-type]
-            null_handling="special",  # type: ignore[arg-type]
+            ["VARCHAR"],
+            "VARCHAR",
+            null_handling="special",
         )
     except ImportError:
         logger.debug("metaphone library not available; using SOUNDEX fallback")

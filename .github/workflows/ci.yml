@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
+    branches: [main, master]
 
 permissions:
   contents: read
@@ -32,7 +32,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: pip install -e ".[dev]"
+        # mypy needs duckdb and metaphone installed to check the local backend
+        run: pip install -e ".[dev,local]"
       - name: Mypy
         run: python -m mypy src/
 
@@ -65,17 +66,6 @@ jobs:
 
   test-bqemulator:
     runs-on: ubuntu-latest
-    services:
-      bq-emulator:
-        image: ghcr.io/goccy/bigquery-emulator:latest
-        ports:
-          - 9050:9050
-          - 9060:9060
-        options: >-
-          --health-cmd "curl -f http://localhost:9050/ || true"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -83,6 +73,19 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -e ".[dev,local]"
+      # A service container cannot be given a command here, and the emulator
+      # exits at once without --project, so start it as a step.
+      - name: Start BQ emulator
+        run: |
+          docker run -d --name bq-emulator -p 9050:9050 -p 9060:9060 \
+            ghcr.io/goccy/bigquery-emulator:latest \
+            --project=test-project --dataset=test_dataset
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://localhost:9050/; then exit 0; fi
+            sleep 2
+          done
+          docker logs bq-emulator
+          exit 1
       - name: Run BQ emulator tests
         env:
           BQEMU_HOST: localhost
@@ -99,7 +102,11 @@ jobs:
       - name: Install dependencies
         run: pip install -e ".[dev]" pip-audit
       - name: Audit dependencies
-        run: pip-audit --strict
+        # The project itself is not on PyPI, so audit its installed
+        # dependencies only. --strict still fails on anything unauditable.
+        run: |
+          pip freeze --exclude-editable > audit-requirements.txt
+          pip-audit --strict --no-deps --disable-pip -r audit-requirements.txt
 
   build:
     runs-on: ubuntu-latest
