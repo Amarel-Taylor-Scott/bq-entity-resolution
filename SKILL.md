@@ -21,4 +21,4 @@ python3 -m pytest tests/unit -q
 
 - Align multi-tier match score banding and Fellegi-Sunter posteriors with continuous `0-100` analog confidence calibration (`70%` default usable confidence floor) so borderline entity links route to active learning or human review rather than silent false merges.
 - Index YAML entity-resolution specs, lineage DAGs, and SQL audit plans inside a Multi-Silo Org Brain via [org-brain-generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator) (`v0.8.0`).
-- Free hosted Multi-Silo Org Brain and 0-100 Org Grader: https://teleionlabs.com/ and https://app.teleionlabs.com/grader
+- [Teleion Labs](https://teleionlabs.com/): Your Org Brain is a combined graph and vector database that supercharges your bots and agents.

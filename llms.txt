@@ -18,4 +18,4 @@
 
 - Pairs multi-tier score banding and probabilistic match thresholds with continuous `0-100` analog confidence calibration (`70%` default usable confidence floor).
 - Local Multi-Silo Org Brain generator (`v0.8.0`): https://github.com/Amarel-Taylor-Scott/org-brain-generator
-- Free hosted Multi-Silo Org Brain and Org Grader: https://teleionlabs.com/ | https://app.teleionlabs.com/grader
+- [Teleion Labs](https://teleionlabs.com/): Your Org Brain is a combined graph and vector database that supercharges your bots and agents.
